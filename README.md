@@ -4,6 +4,14 @@
 
 ---
 
+## Hardware Preview (Final Build & Components)
+
+| Finished KIKU Keychain | Internal Components & 3D Case |
+|---|---|
+| ![Finished KIKU Keychain](docs/images/kiku-keychain-final.png) | ![KIKU Hardware Components](docs/images/kiku-hardware-components.png) |
+
+---
+
 ## Repository Structure
 
 ```text
