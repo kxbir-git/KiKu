@@ -42,17 +42,37 @@ Kiku/
 
 ---
 
-## Step-by-Step Hardware Wiring (ESP32-C3 SuperMini)
+## Circuit Schematic & Hardware Wiring Guide
 
-| Component Pin | ESP32-C3 Pin | Notes |
-|---|---|---|
-| **OLED `VCC`** | `3V3` | Use 3.3V |
-| **OLED `GND`** | `GND` | Common ground |
-| **OLED `SDA`** | `GPIO 8` | I2C Data |
-| **OLED `SCL`** | `GPIO 9` | I2C Clock |
-| **Buzzer `+`** | `GPIO 4` | PWM audio output |
-| **Buzzer `-`** | `GND` | Common ground |
-| **Battery `+` / `-`** | `TP4056 B+ / B-` | `TP4056 OUT+` → Slide Switch → `ESP32 5V` |
+![KIKU Circuit Schematic](docs/images/kiku-circuit-schematic.png)
+
+```mermaid
+flowchart LR
+  LIPO["300mAh LiPo Battery"] -->|"B+ / B-"| TP["TP4056 USB-C Charger"]
+  TP -->|"OUT+"| SW["Slide Switch (ON/OFF)"]
+  SW -->|"5V"| ESP["ESP32-C3 SuperMini"]
+  TP -->|"OUT- (GND)"| ESP
+  ESP -->|"3V3 / GND / GPIO8(SDA) / GPIO9(SCL)"| OLED["0.96 I2C SSD1306 OLED"]
+  ESP -->|"GPIO4(+) / GND(-)"| BUZ["Passive Piezo Buzzer"]
+```
+
+### Pin-by-Pin Wiring Table
+
+| Component Pin | ESP32-C3 Pin | Wire Color | Notes |
+|---|---|---|---|
+| **OLED `VCC`** | `3V3` | Red | Use 3.3V regulated output |
+| **OLED `GND`** | `GND` | Black | Common ground |
+| **OLED `SDA`** | `GPIO 8` | Blue | I2C Data (`I2C_SDA_PIN = 8`) |
+| **OLED `SCL`** | `GPIO 9` | Yellow | I2C Clock (`I2C_SCL_PIN = 9`) |
+| **Buzzer `+`** | `GPIO 4` | Orange | PWM audio (`BUZZER_PIN = 4`) |
+| **Buzzer `-`** | `GND` | Black | Common ground |
+| **Battery `+` / `-`** | `TP4056 B+ / B-` | Red / Black | `TP4056 OUT+` → Slide Switch → `ESP32 5V` |
+
+### Step-by-Step Assembly
+1. **Power Stage:** Solder the 300mAh LiPo `+` and `-` leads to `B+` and `B-` on the TP4056 charger. Wire `OUT+` through the mini slide switch to the ESP32-C3 `5V` pin, and `OUT-` to `GND`.
+2. **Display (I2C):** Solder 4 short 30AWG wires from the 0.96" OLED (`VCC`, `GND`, `SDA`, `SCL`) to `3V3`, `GND`, `GPIO 8`, and `GPIO 9`.
+3. **Buzzer (Audio):** Solder the passive piezo buzzer `+` to `GPIO 4` and `-` to `GND`.
+4. **Enclosure:** Seat the OLED into the front window of `case/keychain_case.scad`, stack the ESP32-C3 + LiPo behind it with Kapton/insulating tape, align the USB-C port with the bottom cutout, and snap the back cover shut.
 
 ---
 
