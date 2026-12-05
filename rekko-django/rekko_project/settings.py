@@ -1,6 +1,7 @@
 """Django settings for rekko_project."""
 
 import os
+import shutil
 from pathlib import Path
 import dj_database_url
 from dotenv import load_dotenv
@@ -68,6 +69,18 @@ WSGI_APPLICATION = "rekko_project.wsgi.application"
 DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 if DATABASE_URL:
     DATABASES = {"default": dj_database_url.parse(DATABASE_URL, conn_max_age=600)}
+elif os.getenv("VERCEL"):
+    # Vercel's /var/task filesystem is read-only; /tmp is writable.
+    TMP_DB = Path("/tmp/db.sqlite3")
+    BUNDLED_DB = BASE_DIR / "db.sqlite3"
+    if not TMP_DB.exists() and BUNDLED_DB.exists():
+        shutil.copy2(BUNDLED_DB, TMP_DB)
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": TMP_DB,
+        }
+    }
 else:
     DATABASES = {
         "default": {
