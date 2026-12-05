@@ -44,6 +44,8 @@ Kiku/
 
 ## Circuit Schematic & Hardware Wiring Guide
 
+![Complete KIKU Smart Keychain Hardware System](docs/images/kiku-breadboard-wiring.png)
+
 ![KIKU Circuit Schematic](docs/images/kiku-circuit-schematic.png)
 
 ```mermaid
