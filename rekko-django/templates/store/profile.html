@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Your Profile — REKKO{% endblock %}
+
+{% block content %}
+<section class="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+  <div class="flex items-center justify-between border-b border-black/10 pb-4">
+    <div>
+      <h1 class="font-display font-bold text-3xl uppercase">{{ user.username }}</h1>
+      <p class="text-sm text-black/60">Order History</p>
+    </div>
+    <a href="{% url 'logout' %}" class="px-4 py-2 rounded-full border border-black/20 text-xs font-semibold hover:bg-rekkoInk hover:text-ivory transition">
+      Logout
+    </a>
+  </div>
+
+  {% if orders %}
+    <div class="space-y-4">
+      {% for order in orders %}
+        <div class="rounded-2xl border border-black/10 bg-ivory2/60 p-5 space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="font-bold">Order #{{ order.id }}</span>
+            <span class="px-3 py-1 rounded-full bg-rekkoInk text-ivory font-mono text-xs">{{ order.order_status }}</span>
+          </div>
+          <div class="text-xs text-black/60">{{ order.created_at|date:"M d, Y" }} · {{ order.get_payment_method_display }}</div>
+          <div class="text-sm font-semibold">Total: Rs.{{ order.total_amount }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-sm text-black/60">You haven't placed any orders yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

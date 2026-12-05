@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Order Confirmed — REKKO{% endblock %}
+
+{% block content %}
+<section class="max-w-xl mx-auto px-4 sm:px-6 py-16 text-center space-y-5">
+  <div class="inline-flex px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-800 font-mono text-xs uppercase font-bold">
+    Order #{{ order.id }} Confirmed
+  </div>
+  <h1 class="font-display font-bold text-4xl uppercase">Thank you, {{ order.full_name }}!</h1>
+  <p class="text-black/70 text-sm">
+    Payment: <strong>{{ order.get_payment_method_display }}</strong> ({{ order.payment_status }})
+    {% if order.transaction_id %} · Tx: <code class="font-mono">{{ order.transaction_id }}</code>{% endif %}
+  </p>
+
+  <div class="rounded-2xl border border-black/10 bg-ivory2 p-6 text-left space-y-2 text-sm">
+    {% for item in order.items.all %}
+      <div class="flex justify-between">
+        <span>{{ item.product_name }} ({{ item.color }}) × {{ item.quantity }}</span>
+        <span>Rs.{{ item.line_total }}</span>
+      </div>
+    {% endfor %}
+    <div class="flex justify-between font-bold border-t border-black/10 pt-2">
+      <span>Total Paid / Due</span>
+      <span>Rs.{{ order.total_amount }}</span>
+    </div>
+  </div>
+
+  <a href="{% url 'home' %}" class="inline-block px-7 py-3 rounded-full bg-rekkoInk text-ivory font-semibold text-sm">
+    Back to Store
+  </a>
+</section>
+{% endblock %}

@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kiku // Smart Keychain Companion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #06070d;
+      --bg-gradient: radial-gradient(circle at 15% 15%, rgba(0, 245, 212, 0.14), transparent 40%),
+                     radial-gradient(circle at 85% 20%, rgba(247, 37, 133, 0.14), transparent 42%),
+                     radial-gradient(circle at 50% 90%, rgba(163, 230, 53, 0.08), transparent 45%);
+      --glass-bg: rgba(15, 19, 32, 0.68);
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --glass-highlight: rgba(0, 245, 212, 0.25);
+
+      --text-primary: #f1f5f9;
+      --text-muted: #94a3b8;
+
+      --neon-cyan: #00f5d4;
+      --neon-magenta: #f72585;
+      --neon-lime: #a3e635;
+      --neon-amber: #fbbf24;
+      --danger: #ff4d6d;
+
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-dark);
+      background-image: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding-bottom: 32px;
+    }
+
+    h1, h2, h3 {
+      font-family: "Poppins", sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    /* Subtle cyberpunk grid overlay */
+    .cyber-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image:
+        linear-gradient(rgba(0, 245, 212, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 245, 212, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Glassmorphism Card */
+    .card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-primary);
+    }
+
+    .card-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Top Header & Live Robotic Eyes */
+    .hero-card {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      border-color: rgba(0, 245, 212, 0.22);
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .oled-screen {
+      width: 84px;
+      height: 50px;
+      border-radius: 12px;
+      background: #03050a;
+      border: 2px solid #1e293b;
+      box-shadow: 0 0 18px rgba(0, 245, 212, 0.25), inset 0 0 10px rgba(0, 245, 212, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .eyes-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.2s ease;
+    }
+
+    .eye {
+      width: 14px;
+      height: 16px;
+      background: var(--neon-cyan);
+      border-radius: 4px;
+      box-shadow: 0 0 8px var(--neon-cyan);
+      transition: all 0.18s ease;
+    }
+
+    .mouth {
+      width: 16px;
+      height: 3px;
+      background: var(--neon-cyan);
+      border-radius: 2px;
+      opacity: 0.85;
+      transition: all 0.18s ease;
+    }
+
+    /* Live Eye States */
+    .oled-screen.blink .eye { height: 3px; border-radius: 2px; }
+    .oled-screen.happy .eye { height: 7px; border-radius: 8px 8px 0 0; }
+    .oled-screen.happy .mouth { width: 20px; height: 6px; border-radius: 0 0 10px 10px; }
+    .oled-screen.sad .eye { height: 10px; transform: rotate(-10deg); background: #60a5fa; box-shadow: 0 0 8px #60a5fa; }
+    .oled-screen.sad .eye:last-child { transform: rotate(10deg); }
+    .oled-screen.sad .mouth { width: 14px; height: 5px; border-radius: 10px 10px 0 0; }
+    .oled-screen.angry .eye { height: 10px; background: var(--neon-magenta); box-shadow: 0 0 8px var(--neon-magenta); transform: rotate(14deg); }
+    .oled-screen.angry .eye:last-child { transform: rotate(-14deg); }
+    .oled-screen.angry .mouth { background: var(--neon-magenta); width: 18px; }
+    .oled-screen.sleep .eye { height: 2px; opacity: 0.6; }
+    .oled-screen.sleep .mouth { width: 6px; height: 6px; border-radius: 50%; }
+    .oled-screen.look-left .eyes-row { transform: translateX(-8px); }
+    .oled-screen.look-right .eyes-row { transform: translateX(8px); }
+    .oled-screen.confused .eye:first-child { height: 18px; }
+    .oled-screen.confused .eye:last-child { height: 8px; }
+    .oled-screen.confused .mouth { transform: rotate(-10deg); }
+
+    .brand-text h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #fff, var(--neon-cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--danger);
+      box-shadow: 0 0 8px var(--danger);
+      transition: all 0.25s ease;
+    }
+
+    .status-dot.connected {
+      background: var(--neon-lime);
+      box-shadow: 0 0 10px var(--neon-lime);
+    }
+
+    .status-dot.sim {
+      background: var(--neon-amber);
+      box-shadow: 0 0 10px var(--neon-amber);
+    }
+
+    .hero-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-connect {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      padding: 11px 18px;
+      border-radius: var(--radius-md);
+      font-family: "Poppins", sans-serif;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: #031312;
+      background: linear-gradient(135deg, var(--neon-cyan), #38bdf8);
+      box-shadow: 0 6px 20px rgba(0, 245, 212, 0.3);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .btn-connect:active { transform: scale(0.98); }
+    .btn-connect.connected {
+      background: linear-gradient(135deg, var(--neon-magenta), #fb7185);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(247, 37, 133, 0.3);
+    }
+
+    /* Toggle Switch */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider-round {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      transition: 0.25s;
+    }
+
+    .slider-round::before {
+      content: "";
+      position: absolute;
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: #e2e8f0;
+      border-radius: 50%;
+      transition: 0.25s;
+    }
+
+    .switch input:checked + .slider-round {
+      background: rgba(0, 245, 212, 0.25);
+      border-color: var(--neon-cyan);
+    }
+
+    .switch input:checked + .slider-round::before {
+      transform: translateX(22px);
+      background: var(--neon-cyan);
+      box-shadow: 0 0 8px var(--neon-cyan);
+    }
+
+    /* Battery Progress Bar */
+    .battery-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .battery-track {
+      flex: 1;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .battery-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-lime));
+      box-shadow: 0 0 12px rgba(163, 230, 53, 0.5);
+      transition: width 0.4s ease, background 0.4s ease;
+    }
+
+    .battery-pct {
+      font-family: "Poppins", sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      min-width: 44px;
+      text-align: right;
+      color: var(--neon-lime);
+    }
+
+    /* Button Grids */
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 480px) {
+      .btn-grid.five-col {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .btn-grid.four-col {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .action-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-primary);
+      padding: 12px 10px;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.18s ease;
+    }
+
+    .action-btn:hover {
+      border-color: rgba(0, 245, 212, 0.45);
+      background: rgba(0, 245, 212, 0.1);
+    }
+
+    .action-btn:active {
+      transform: scale(0.97);
+    }
+
+    .action-btn.active {
+      border-color: var(--neon-cyan);
+      background: rgba(0, 245, 212, 0.16);
+      box-shadow: 0 0 16px rgba(0, 245, 212, 0.22);
+      color: #fff;
+    }
+
+    .action-btn.magenta:hover {
+      border-color: rgba(247, 37, 133, 0.55);
+      background: rgba(247, 37, 133, 0.14);
+    }
+
+    /* Brightness Slider */
+    .range-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .range-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+    }
+
+    .range-val {
+      color: var(--neon-cyan);
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--neon-cyan);
+      box-shadow: 0 0 10px var(--neon-cyan);
+      cursor: pointer;
+    }
+
+    .smartwatch-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .btn-find {
+      appearance: none;
+      width: 100%;
+      border: 1px solid rgba(247, 37, 133, 0.5);
+      background: linear-gradient(135deg, rgba(247, 37, 133, 0.22), rgba(168, 85, 247, 0.2));
+      color: #fff;
+      padding: 13px;
+      border-radius: var(--radius-md);
+      font-family: "Poppins", sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.18s ease;
+    }
+
+    .btn-find:hover {
+      box-shadow: 0 0 20px rgba(247, 37, 133, 0.35);
+    }
+
+    /* Notification Sender */
+    .notify-form {
+      display: flex;
+      gap: 10px;
+    }
+
+    .notify-input {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(4, 6, 12, 0.75);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .notify-input:focus {
+      border-color: var(--neon-cyan);
+    }
+
+    .btn-send {
+      appearance: none;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 0 18px;
+      background: var(--neon-lime);
+      color: #071303;
+      font-family: "Poppins", sans-serif;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-send:hover {
+      box-shadow: 0 0 16px rgba(163, 230, 53, 0.45);
+    }
+
+    /* Console / Log */
+    .console-box {
+      background: rgba(3, 5, 10, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      height: 150px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .log-line { color: #cbd5e1; word-break: break-word; }
+    .log-line.tx { color: var(--neon-cyan); }
+    .log-line.rx { color: var(--neon-lime); }
+    .log-line.err { color: var(--danger); }
+    .log-line.sim { color: var(--neon-amber); }
+
+    .btn-clear {
+      appearance: none;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-muted);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="cyber-grid"></div>
+
+  <main class="app">
+    <!-- 1. Connection & Live Eye Preview -->
+    <section class="card hero-card">
+      <div class="hero-top">
+        <div class="brand-wrap">
+          <div class="oled-screen" id="oledPreview" aria-label="Live Eye Preview">
+            <div class="eyes-row">
+              <div class="eye"></div>
+              <div class="eye"></div>
+            </div>
+            <div class="mouth"></div>
+          </div>
+          <div class="brand-text">
+            <h1>Kiku Keychain</h1>
+            <div class="status-badge">
+              <span class="status-dot" id="statusDot"></span>
+              <span id="statusText">Disconnected</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-controls">
+        <button class="btn-connect" id="connectBtn">Connect Device</button>
+        <div class="toggle-row">
+          <span class="card-subtitle">Simulation Mode</span>
+          <label class="switch" title="Enable Simulation Mode when testing without hardware">
+            <input type="checkbox" id="simToggle" />
+            <span class="slider-round"></span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Battery Status -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">🔋 Battery Status</span>
+        <button class="btn-clear" id="refreshBatteryBtn">Refresh</button>
+      </div>
+      <div class="battery-row">
+        <div class="battery-track">
+          <div class="battery-fill" id="batteryFill"></div>
+        </div>
+        <span class="battery-pct" id="batteryPct">--%</span>
+      </div>
+    </section>
+
+    <!-- 3. Face Selector -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">🤖 Face Selector</h2>
+          <p class="card-subtitle">Change the keychain's OLED/TFT expression</p>
+        </div>
+      </div>
+      <div class="btn-grid five-col">
+        <button class="action-btn" data-face="happy">😊 Happy</button>
+        <button class="action-btn" data-face="sad">😢 Sad</button>
+        <button class="action-btn" data-face="angry">😠 Angry</button>
+        <button class="action-btn" data-face="sleep">😴 Sleep</button>
+        <button class="action-btn active" data-face="normal">👀 Normal</button>
+      </div>
+    </section>
+
+    <!-- 4. Animation Triggers -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">✨ Animation Triggers</h2>
+          <p class="card-subtitle">One-shot eye movements and reactions</p>
+        </div>
+      </div>
+      <div class="btn-grid four-col">
+        <button class="action-btn magenta" data-anim="blink">😉 Blink</button>
+        <button class="action-btn magenta" data-anim="look-left">👀 Look Left</button>
+        <button class="action-btn magenta" data-anim="look-right">👀 Look Right</button>
+        <button class="action-btn magenta" data-anim="confused">😵‍💫 Confused</button>
+      </div>
+    </section>
+
+    <!-- 5. Smartwatch Features -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">⌚ Smartwatch Controls</h2>
+      </div>
+      <div class="smartwatch-stack">
+        <div class="range-wrap">
+          <div class="range-header">
+            <span>Screen Brightness</span>
+            <span class="range-val" id="brightnessVal">80%</span>
+          </div>
+          <input type="range" id="brightnessSlider" min="0" max="100" value="80" />
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div style="font-size: 0.9rem; font-weight: 500;">Always-On Display (AOD)</div>
+            <div class="card-subtitle">Keep eyes dimly visible when idle</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="aodToggle" checked />
+            <span class="slider-round"></span>
+          </label>
+        </div>
+
+        <button class="btn-find" id="findBtn">🔊 Find My Keychain (Beep)</button>
+      </div>
+    </section>
+
+    <!-- 6. Notification Sender -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">💬 Notification Sender</h2>
+          <p class="card-subtitle">Push a custom text alert to the keychain screen</p>
+        </div>
+      </div>
+      <form class="notify-form" id="notifyForm">
+        <input
+          type="text"
+          class="notify-input"
+          id="notifyInput"
+          placeholder="Type message (e.g., Grab keys!)"
+          maxlength="64"
+          required
+        />
+        <button type="submit" class="btn-send">Send</button>
+      </form>
+    </section>
+
+    <!-- 7. Console / Log Area -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">📟 Console / BLE Log</h2>
+        <button class="btn-clear" id="clearLogBtn">Clear</button>
+      </div>
+      <div class="console-box" id="consoleBox"></div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // BLE CONFIGURATION — REPLACE PLACEHOLDER UUIDs WITH YOUR ESP32 UUIDs
+    // =========================================================================
+    // Standard Bluetooth SIG Battery Service (0x180F) & Level Characteristic (0x2A19)
+    const BATTERY_SERVICE_UUID = "0000180f-0000-1000-8000-00805f9b34fb";
+    const BATTERY_LEVEL_CHAR_UUID = "00002a19-0000-1000-8000-00805f9b34fb";
+
+    // Custom Command Service (e.g., Nordic UART Service or your own custom 128-bit UUID)
+    // TODO: Replace these with the exact Service & Characteristic UUIDs flashed on your ESP32
+    const KEYCHAIN_SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+    const KEYCHAIN_RX_CHAR_UUID = "6e400002-b5a3-f393-e0a9-e50e24dcca9e"; // Write commands to ESP32
+    const KEYCHAIN_TX_CHAR_UUID = "6e400003-b5a3-f393-e0a9-e50e24dcca9e"; // Receive notifications from ESP32
+
+    // Optional: Filter by device name prefix (change "SmartKeychain" if your ESP32 advertises another name)
+    const DEVICE_NAME_PREFIX = "SmartKeychain";
+
+    // =========================================================================
+    // APPLICATION STATE & DOM REFERENCES
+    // =========================================================================
+    let bleDevice = null;
+    let rxChar = null;
+    let batteryChar = null;
+    let simMode = false;
+
+    const connectBtn = document.getElementById("connectBtn");
+    const simToggle = document.getElementById("simToggle");
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+    const oledPreview = document.getElementById("oledPreview");
+
+    const batteryFill = document.getElementById("batteryFill");
+    const batteryPct = document.getElementById("batteryPct");
+    const refreshBatteryBtn = document.getElementById("refreshBatteryBtn");
+
+    const brightnessSlider = document.getElementById("brightnessSlider");
+    const brightnessVal = document.getElementById("brightnessVal");
+    const aodToggle = document.getElementById("aodToggle");
+    const findBtn = document.getElementById("findBtn");
+
+    const notifyForm = document.getElementById("notifyForm");
+    const notifyInput = document.getElementById("notifyInput");
+    const consoleBox = document.getElementById("consoleBox");
+    const clearLogBtn = document.getElementById("clearLogBtn");
+
+    // =========================================================================
+    // LOGGING & UI HELPERS
+    // =========================================================================
+    function addLog(message, type = "info") {
+      const time = new Date().toLocaleTimeString([], { hour12: false });
+      const line = document.createElement("div");
+      line.className = `log-line ${type}`;
+      line.textContent = `[${time}] ${message}`;
+      consoleBox.appendChild(line);
+      consoleBox.scrollTop = consoleBox.scrollHeight;
+      console.log(`[Kiku][${type.toUpperCase()}] ${message}`);
+    }
+
+    function updateConnectionUI(state) {
+      statusDot.classList.remove("connected", "sim");
+      connectBtn.classList.remove("connected");
+
+      if (state === "connected") {
+        statusDot.classList.add("connected");
+        statusText.textContent = `Connected (${bleDevice?.name || "ESP32"})`;
+        connectBtn.textContent = "Disconnect";
+        connectBtn.classList.add("connected");
+      } else if (state === "sim") {
+        statusDot.classList.add("sim");
+        statusText.textContent = "Simulation Mode Active";
+        connectBtn.textContent = "Connect Device";
+      } else {
+        statusText.textContent = "Disconnected";
+        connectBtn.textContent = "Connect Device";
+      }
+    }
+
+    function updateBatteryUI(level) {
+      const clamped = Math.max(0, Math.min(100, Number(level) || 0));
+      batteryFill.style.width = `${clamped}%`;
+      batteryPct.textContent = `${clamped}%`;
+
+      if (clamped <= 20) {
+        batteryFill.style.background = "linear-gradient(90deg, #ff4d6d, #f72585)";
+        batteryPct.style.color = "#ff4d6d";
+      } else if (clamped <= 50) {
+        batteryFill.style.background = "linear-gradient(90deg, #fbbf24, #f59e0b)";
+        batteryPct.style.color = "#fbbf24";
+      } else {
+        batteryFill.style.background = "linear-gradient(90deg, var(--neon-cyan), var(--neon-lime))";
+        batteryPct.style.color = "var(--neon-lime)";
+      }
+    }
+
+    function setPreviewState(stateClass, temporary = false) {
+      const previous = [...oledPreview.classList].filter((c) => c !== "oled-screen");
+      oledPreview.className = "oled-screen";
+      if (stateClass && stateClass !== "normal") {
+        oledPreview.classList.add(stateClass);
+      }
+      if (temporary) {
+        setTimeout(() => {
+          oledPreview.className = "oled-screen";
+          previous.forEach((c) => oledPreview.classList.add(c));
+        }, 700);
+      }
+    }
+
+    // =========================================================================
+    // WEB BLUETOOTH CONNECTION & COMMAND SENDER
+    // =========================================================================
+    async function connectBLE() {
+      if (!navigator.bluetooth) {
+        addLog("Web Bluetooth not supported in this browser. Enabling Simulation Mode.", "err");
+        simToggle.checked = true;
+        simMode = true;
+        updateConnectionUI("sim");
+        updateBatteryUI(87);
+        return;
+      }
+
+      if (bleDevice && bleDevice.gatt.connected) {
+        bleDevice.gatt.disconnect();
+        return;
+      }
+
+      try {
+        addLog("Requesting Bluetooth device...");
+        bleDevice = await navigator.bluetooth.requestDevice({
+          filters: [
+            { services: [KEYCHAIN_SERVICE_UUID] },
+            { namePrefix: DEVICE_NAME_PREFIX }
+          ],
+          optionalServices: [BATTERY_SERVICE_UUID, KEYCHAIN_SERVICE_UUID]
+        });
+
+        bleDevice.addEventListener("gattserverdisconnected", () => {
+          rxChar = null;
+          batteryChar = null;
+          updateConnectionUI(simMode ? "sim" : "disconnected");
+          addLog("BLE device disconnected.", "err");
+        });
+
+        addLog(`Connecting to ${bleDevice.name || "device"}...`);
+        const server = await bleDevice.gatt.connect();
+
+        // 1. Bind Custom Keychain Command Service
+        const cmdService = await server.getPrimaryService(KEYCHAIN_SERVICE_UUID);
+        rxChar = await cmdService.getCharacteristic(KEYCHAIN_RX_CHAR_UUID);
+
+        try {
+          const txChar = await cmdService.getCharacteristic(KEYCHAIN_TX_CHAR_UUID);
+          await txChar.startNotifications();
+          txChar.addEventListener("characteristicvaluechanged", (event) => {
+            const text = new TextDecoder().decode(event.target.value);
+            addLog(`ESP32: ${text}`, "rx");
+          });
+        } catch {
+          addLog("TX notify characteristic optional/unavailable.", "info");
+        }
+
+        // 2. Bind Standard Battery Service (0x180F)
+        try {
+          const batService = await server.getPrimaryService(BATTERY_SERVICE_UUID);
+          batteryChar = await batService.getCharacteristic(BATTERY_LEVEL_CHAR_UUID);
+          await readBatteryLevel();
+        } catch {
+          addLog("Battery service (0x180F) not found on device.", "info");
+        }
+
+        simToggle.checked = false;
+        simMode = false;
+        updateConnectionUI("connected");
+        addLog("Connected successfully!", "rx");
+      } catch (err) {
+        if (err.name === "NotFoundError") {
+          addLog("Pairing cancelled by user.", "err");
+        } else {
+          addLog(`BLE Error: ${err.message}`, "err");
+        }
+      }
+    }
+
+    async function readBatteryLevel() {
+      if (simMode) {
+        const mockLevel = Math.floor(65 + Math.random() * 35);
+        updateBatteryUI(mockLevel);
+        addLog(`[SIM] Battery read: ${mockLevel}%`, "sim");
+        return;
+      }
+      if (!batteryChar) {
+        addLog("Cannot read battery: not connected.", "err");
+        return;
+      }
+      try {
+        const value = await batteryChar.readValue();
+        const level = value.getUint8(0);
+        updateBatteryUI(level);
+        addLog(`Battery level: ${level}%`, "rx");
+      } catch (err) {
+        addLog(`Battery read failed: ${err.message}`, "err");
+      }
+    }
+
+    async function sendCommand(payload, label) {
+      const jsonStr = JSON.stringify(payload);
+
+      if (simMode) {
+        addLog(`Sent (SIM): ${label} -> ${jsonStr}`, "sim");
+        return;
+      }
+
+      if (!rxChar || !bleDevice?.gatt?.connected) {
+        addLog(`Not connected. Enable Simulation Mode or connect ESP32 to send: ${label}`, "err");
+        return;
+      }
+
+      try {
+        const data = new TextEncoder().encode(jsonStr);
+        if (rxChar.properties.writeWithoutResponse) {
+          await rxChar.writeValueWithoutResponse(data);
+        } else {
+          await rxChar.writeValue(data);
+        }
+        addLog(`Sent: ${label}`, "tx");
+      } catch (err) {
+        addLog(`Write failed (${label}): ${err.message}`, "err");
+      }
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    connectBtn.addEventListener("click", connectBLE);
+
+    simToggle.addEventListener("change", (e) => {
+      simMode = e.target.checked;
+      if (simMode) {
+        updateConnectionUI("sim");
+        updateBatteryUI(88);
+        addLog("Simulation Mode enabled.", "sim");
+      } else {
+        updateConnectionUI(bleDevice?.gatt?.connected ? "connected" : "disconnected");
+        addLog("Simulation Mode disabled.");
+      }
+    });
+
+    refreshBatteryBtn.addEventListener("click", readBatteryLevel);
+
+    // Face Selector
+    document.querySelectorAll("[data-face]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-face]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const face = btn.dataset.face;
+        setPreviewState(face, false);
+        const title = face.charAt(0).toUpperCase() + face.slice(1) + " Face";
+        sendCommand({ cmd: "face", value: face }, title);
+      });
+    });
+
+    // Animation Triggers
+    document.querySelectorAll("[data-anim]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const anim = btn.dataset.anim;
+        setPreviewState(anim, true);
+        sendCommand({ cmd: "anim", value: anim }, `Animation (${anim})`);
+      });
+    });
+
+    // Brightness Slider (debounced BLE write)
+    let brightnessTimer = null;
+    brightnessSlider.addEventListener("input", (e) => {
+      const val = Number(e.target.value);
+      brightnessVal.textContent = `${val}%`;
+      oledPreview.style.opacity = Math.max(0.25, val / 100);
+
+      clearTimeout(brightnessTimer);
+      brightnessTimer = setTimeout(() => {
+        sendCommand({ cmd: "brightness", value: val }, `Brightness ${val}%`);
+      }, 120);
+    });
+
+    // Always-On Display (AOD) Toggle
+    aodToggle.addEventListener("change", (e) => {
+      const enabled = e.target.checked;
+      sendCommand({ cmd: "aod", value: enabled }, `AOD ${enabled ? "ON" : "OFF"}`);
+    });
+
+    // Find My Keychain
+    findBtn.addEventListener("click", () => {
+      sendCommand({ cmd: "beep", value: true }, "Find My Keychain (Beep)");
+    });
+
+    // Notification Sender
+    notifyForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = notifyInput.value.trim();
+      if (!text) return;
+      sendCommand({ cmd: "notify", value: text }, `Notification: "${text}"`);
+      notifyInput.value = "";
+    });
+
+    clearLogBtn.addEventListener("click", () => {
+      consoleBox.innerHTML = "";
+    });
+
+    // Initial boot log
+    if (!navigator.bluetooth) {
+      addLog("Web Bluetooth unavailable in this browser. Toggle Simulation Mode to test.", "err");
+    } else {
+      addLog("Ready. Tap 'Connect Device' or toggle Simulation Mode.");
+    }
+  </script>
+</body>
+</html>

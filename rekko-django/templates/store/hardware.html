@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+{% block title %}KIKU Hardware Studio — Web Bluetooth Control{% endblock %}
+
+{% block content %}
+<section style="max-width: var(--wrap); margin: 0 auto; padding: clamp(28px, 4vw, 56px) var(--pad);" class="space-y-8">
+  <!-- Header & BLE Connection -->
+  <div class="rounded-3xl bg-kikuInk text-ivory p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border-2 border-kikuInk shadow-xl">
+    <div class="flex items-center gap-5">
+      <!-- Live OLED Eye Preview -->
+      <div id="oledPreview" class="w-28 h-16 rounded-2xl bg-black border-2 border-white/20 flex flex-col items-center justify-center gap-1.5 shrink-0 transition-all">
+        <div id="eyesRow" class="flex gap-3 transition-transform duration-200">
+          <span class="eye-box w-3.5 h-4 rounded bg-ivory transition-all"></span>
+          <span class="eye-box w-3.5 h-4 rounded bg-ivory transition-all"></span>
+        </div>
+        <span id="mouthBox" class="w-4 h-1 rounded-full bg-ivory/80 transition-all"></span>
+      </div>
+
+      <div>
+        <div class="mono text-[11px] text-kikuAmber">ESP32-C3 + SSD1306 + Buzzer</div>
+        <h1 class="statement text-3xl sm:text-4xl mt-1">KIKU Hardware UI</h1>
+        <p class="text-xs text-ivory/75 mt-1 flex items-center gap-2">
+          <span id="bleDot" class="w-2.5 h-2.5 rounded-full bg-kikuRed inline-block"></span>
+          <span id="bleStatus">Disconnected</span>
+          <span id="batReadout" class="ml-2 font-mono text-kikuAmber hidden"></span>
+        </p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-4 w-full md:w-auto">
+      <label class="inline-flex items-center gap-2 text-xs font-mono cursor-pointer">
+        <input type="checkbox" id="simToggle" class="accent-kikuAmber w-4 h-4" />
+        Simulation Mode
+      </label>
+      <button id="connectBtn" type="button" class="btn-kilu btn-kiku flex-1 md:flex-none">
+        Connect Keychain (BLE)
+      </button>
+    </div>
+  </div>
+
+  <div class="grid lg:grid-cols-2 gap-6">
+    <!-- Expressions & Animations -->
+    <div class="rounded-3xl border-2 border-black/15 bg-ivory2/70 p-6 space-y-5">
+      <div>
+        <div class="mono text-xs text-black/60">OLED Display</div>
+        <h2 class="font-bold text-xl mt-0.5">Face &amp; Eye Animations</h2>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+        <button type="button" data-face="normal" class="face-btn py-3 px-3 rounded-xl border-2 border-kikuInk bg-kikuInk text-ivory font-semibold text-sm">👀 Normal</button>
+        <button type="button" data-face="happy" class="face-btn py-3 px-3 rounded-xl border-2 border-black/15 bg-white font-semibold text-sm hover:border-kikuInk">😊 Happy</button>
+        <button type="button" data-face="sad" class="face-btn py-3 px-3 rounded-xl border-2 border-black/15 bg-white font-semibold text-sm hover:border-kikuInk">😢 Sad</button>
+        <button type="button" data-face="angry" class="face-btn py-3 px-3 rounded-xl border-2 border-black/15 bg-white font-semibold text-sm hover:border-kikuInk">😠 Angry</button>
+        <button type="button" data-face="sleep" class="face-btn py-3 px-3 rounded-xl border-2 border-black/15 bg-white font-semibold text-sm hover:border-kikuInk">😴 Sleep</button>
+      </div>
+
+      <div class="pt-2 border-t border-black/10">
+        <div class="mono text-[11px] text-black/60 mb-2.5">Quick Triggers</div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button type="button" data-anim="blink" class="anim-btn py-2.5 rounded-xl border border-black/20 bg-ivory text-xs font-semibold hover:bg-kikuInk hover:text-ivory transition">😉 Blink</button>
+          <button type="button" data-anim="look-left" class="anim-btn py-2.5 rounded-xl border border-black/20 bg-ivory text-xs font-semibold hover:bg-kikuInk hover:text-ivory transition">⬅ Look Left</button>
+          <button type="button" data-anim="look-right" class="anim-btn py-2.5 rounded-xl border border-black/20 bg-ivory text-xs font-semibold hover:bg-kikuInk hover:text-ivory transition">➡ Look Right</button>
+          <button type="button" data-anim="confused" class="anim-btn py-2.5 rounded-xl border border-black/20 bg-ivory text-xs font-semibold hover:bg-kikuInk hover:text-ivory transition">😵‍💫 Confused</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Brightness, AOD & Find My Keychain -->
+    <div class="rounded-3xl border-2 border-black/15 bg-ivory2/70 p-6 space-y-5">
+      <div>
+        <div class="mono text-xs text-black/60">Hardware Controls</div>
+        <h2 class="font-bold text-xl mt-0.5">Display &amp; Buzzer</h2>
+      </div>
+
+      <div class="rounded-2xl bg-white border border-black/10 p-4 space-y-2">
+        <div class="flex justify-between text-sm font-semibold">
+          <span>OLED Brightness</span>
+          <span id="brightnessVal" class="text-kikuRed">80%</span>
+        </div>
+        <input id="brightnessSlider" type="range" min="0" max="100" value="80" class="w-full accent-kikuRed cursor-pointer" />
+      </div>
+
+      <div class="rounded-2xl bg-white border border-black/10 p-4 flex items-center justify-between">
+        <div>
+          <div class="font-semibold text-sm">Always-On Display (AOD)</div>
+          <div class="text-xs text-black/60">Keep eyes active while idle</div>
+        </div>
+        <input id="aodToggle" type="checkbox" checked class="w-5 h-5 accent-kikuRed cursor-pointer" />
+      </div>
+
+      <button id="findBtn" type="button" class="btn-kiku w-full">
+        🔊 Find My Keychain (Beep Buzzer)
+      </button>
+    </div>
+
+    <!-- Notification & Call Ringtone Tester -->
+    <div class="rounded-3xl border-2 border-black/15 bg-ivory2/70 p-6 space-y-4">
+      <div>
+        <div class="mono text-xs text-black/60">OLED Alerts &amp; Ringtones</div>
+        <h2 class="font-bold text-xl mt-0.5">Send Notification / Call</h2>
+      </div>
+
+      <form id="notifyForm" class="flex flex-col sm:flex-row gap-2.5">
+        <input id="notifyInput" type="text" required maxlength="60" placeholder="e.g. CALL: Mom or MSG: Hello" class="flex-1 px-4 py-3 rounded-full border border-black/20 bg-white text-sm outline-none" />
+        <button type="submit" class="btn-kiku btn-kiku--sm">Send Alert</button>
+      </form>
+
+      <div class="pt-2 border-t border-black/10 space-y-2">
+        <div class="mono text-[11px] text-black/60">Test Buzzer Ringtones (Synced from Admin)</div>
+        <div class="grid sm:grid-cols-2 gap-2">
+          {% for s in sounds %}
+            <button
+              type="button"
+              onclick="triggerSound('{{ s.synth_tone|escapejs }}', '{{ s.name|escapejs }}')"
+              class="text-left px-3.5 py-2.5 rounded-xl bg-white border border-black/10 hover:border-kikuRed text-xs font-semibold flex justify-between items-center"
+            >
+              <span>🔔 {{ s.name }}</span>
+              <span class="mono text-[10px] text-black/50">{{ s.get_sound_type_display }}</span>
+            </button>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- BLE Activity Console -->
+    <div class="rounded-3xl border-2 border-black/15 bg-kikuInk text-ivory p-6 flex flex-col">
+      <div class="flex justify-between items-center mb-3">
+        <span class="mono text-xs text-kikuAmber">BLE Console Log</span>
+        <button type="button" onclick="document.getElementById('bleLog').innerHTML=''" class="text-xs underline text-ivory/60">Clear</button>
+      </div>
+      <div id="bleLog" class="flex-1 min-h-[160px] max-h-60 overflow-y-auto font-mono text-xs space-y-1 text-ivory/85">
+        <div>[SYSTEM] Ready. Tap "Connect Keychain (BLE)" or enable Simulation Mode.</div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const NUS_SERVICE = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+  const NUS_RX = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
+  const BAT_SERVICE = "0000180f-0000-1000-8000-00805f9b34fb";
+  const BAT_CHAR = "00002a19-0000-1000-8000-00805f9b34fb";
+
+  let bleDevice = null;
+  let rxChar = null;
+  let simMode = false;
+
+  const bleDot = document.getElementById("bleDot");
+  const bleStatus = document.getElementById("bleStatus");
+  const batReadout = document.getElementById("batReadout");
+  const connectBtn = document.getElementById("connectBtn");
+  const simToggle = document.getElementById("simToggle");
+  const bleLog = document.getElementById("bleLog");
+
+  function logBle(msg) {
+    const t = new Date().toLocaleTimeString([], { hour12: false });
+    const row = document.createElement("div");
+    row.textContent = `[${t}] ${msg}`;
+    bleLog.appendChild(row);
+    bleLog.scrollTop = bleLog.scrollHeight;
+  }
+
+  function setStatus(mode, label) {
+    bleDot.className = "w-2.5 h-2.5 rounded-full inline-block " + (
+      mode === "connected" ? "bg-emerald-400" : mode === "sim" ? "bg-kikuAmber" : "bg-kikuRed"
+    );
+    bleStatus.textContent = label;
+    connectBtn.textContent = mode === "connected" ? "Disconnect" : "Connect Keychain (BLE)";
+  }
+
+  async function sendBLE(payload) {
+    const text = typeof payload === "string" ? payload : JSON.stringify(payload);
+    if (simMode) {
+      logBle(`[SIM] TX -> ${text}`);
+      return;
+    }
+    if (!rxChar || !bleDevice?.gatt?.connected) {
+      logBle(`Not connected. Enable Simulation Mode or pair ESP32 to send: ${text}`);
+      return;
+    }
+    await rxChar.writeValue(new TextEncoder().encode(text));
+    logBle(`BLE TX -> ${text}`);
+  }
+
+  connectBtn.addEventListener("click", async () => {
+    if (!navigator.bluetooth) {
+      logBle("Web Bluetooth unavailable here. Enabling Simulation Mode.");
+      simToggle.checked = true;
+      simMode = true;
+      setStatus("sim", "Simulation Mode");
+      batReadout.textContent = "BAT 92%";
+      batReadout.classList.remove("hidden");
+      return;
+    }
+    if (bleDevice?.gatt?.connected) {
+      bleDevice.gatt.disconnect();
+      return;
+    }
+    try {
+      logBle("Scanning for SmartKeychain...");
+      bleDevice = await navigator.bluetooth.requestDevice({
+        filters: [{ namePrefix: "SmartKeychain" }, { services: [NUS_SERVICE] }],
+        optionalServices: [NUS_SERVICE, BAT_SERVICE],
+      });
+      bleDevice.addEventListener("gattserverdisconnected", () => {
+        rxChar = null;
+        setStatus(simMode ? "sim" : "off", simMode ? "Simulation Mode" : "Disconnected");
+        logBle("Disconnected.");
+      });
+      const server = await bleDevice.gatt.connect();
+      const svc = await server.getPrimaryService(NUS_SERVICE);
+      rxChar = await svc.getCharacteristic(NUS_RX);
+      try {
+        const bSvc = await server.getPrimaryService(BAT_SERVICE);
+        const bChar = await bSvc.getCharacteristic(BAT_CHAR);
+        const val = await bChar.readValue();
+        batReadout.textContent = `BAT ${val.getUint8(0)}%`;
+        batReadout.classList.remove("hidden");
+      } catch {}
+      simToggle.checked = false;
+      simMode = false;
+      setStatus("connected", `Connected (${bleDevice.name})`);
+      logBle("Connected!");
+    } catch (err) {
+      logBle(`BLE Error: ${err.message}`);
+    }
+  });
+
+  simToggle.addEventListener("change", (e) => {
+    simMode = e.target.checked;
+    if (simMode) {
+      setStatus("sim", "Simulation Mode");
+      batReadout.textContent = "BAT 92%";
+      batReadout.classList.remove("hidden");
+      logBle("Simulation Mode enabled.");
+    } else {
+      setStatus(bleDevice?.gatt?.connected ? "connected" : "off", bleDevice?.gatt?.connected ? "Connected" : "Disconnected");
+    }
+  });
+
+  document.querySelectorAll(".face-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".face-btn").forEach((b) => {
+        b.className = "face-btn py-3 px-3 rounded-xl border-2 border-black/15 bg-white font-semibold text-sm hover:border-kikuInk";
+      });
+      btn.className = "face-btn py-3 px-3 rounded-xl border-2 border-kikuInk bg-kikuInk text-ivory font-semibold text-sm";
+      sendBLE({ cmd: "face", value: btn.dataset.face });
+    });
+  });
+
+  document.querySelectorAll(".anim-btn").forEach((btn) => {
+    btn.addEventListener("click", () => sendBLE({ cmd: "anim", value: btn.dataset.anim }));
+  });
+
+  let bTimer;
+  document.getElementById("brightnessSlider").addEventListener("input", (e) => {
+    const val = Number(e.target.value);
+    document.getElementById("brightnessVal").textContent = `${val}%`;
+    document.getElementById("oledPreview").style.opacity = Math.max(0.25, val / 100);
+    clearTimeout(bTimer);
+    bTimer = setTimeout(() => sendBLE({ cmd: "brightness", value: val }), 150);
+  });
+
+  document.getElementById("aodToggle").addEventListener("change", (e) => {
+    sendBLE({ cmd: "aod", value: e.target.checked });
+  });
+
+  document.getElementById("findBtn").addEventListener("click", () => {
+    sendBLE({ cmd: "beep", value: true });
+  });
+
+  document.getElementById("notifyForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const val = document.getElementById("notifyInput").value.trim();
+    if (!val) return;
+    sendBLE(val.toUpperCase().startsWith("CALL:") ? val : { cmd: "notify", value: val });
+    document.getElementById("notifyInput").value = "";
+  });
+
+  window.triggerSound = function (preset, name) {
+    logBle(`Sound Trigger: ${name} (${preset})`);
+    sendBLE({ cmd: "sound", value: preset });
+  };
+</script>
+{% endblock %}

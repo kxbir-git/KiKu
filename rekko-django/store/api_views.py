@@ -1,0 +1,142 @@
+import uuid
+from decimal import Decimal
+from django.db import transaction
+from rest_framework import status
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+
+from .models import Coupon, Order, OrderItem, Product, SoundProfile, WaitlistSignup
+from .serializers import OrderSerializer, ProductSerializer, WaitlistSerializer
+
+
+@api_view(["GET"])
+def api_product_list(request):
+    products = Product.objects.select_related("category").all()
+    return Response(ProductSerializer(products, many=True).data)
+
+
+@api_view(["GET"])
+def api_sound_list(request):
+    sounds = SoundProfile.objects.filter(is_active=True)
+    data = [
+        {
+            "id": s.id,
+            "name": s.name,
+            "sound_type": s.sound_type,
+            "sound_type_label": s.get_sound_type_display(),
+            "audio_url": s.audio_file.url if s.audio_file else "",
+            "synth_tone": s.synth_tone,
+            "is_default": s.is_default,
+        }
+        for s in sounds
+    ]
+    return Response(data)
+
+
+@api_view(["POST"])
+def api_waitlist_signup(request):
+    email = (request.data.get("email") or "").strip().lower()
+    interest = request.data.get("product_interest") or "REKKO Merch / Kiki"
+    if not email or "@" not in email:
+        return Response({"message": "Please enter a valid email."}, status=status.HTTP_400_BAD_REQUEST)
+
+    obj, created = WaitlistSignup.objects.get_or_create(
+        email=email, defaults={"product_interest": interest}
+    )
+    msg = "You're on the waitlist!" if created else "You're already on the waitlist!"
+    return Response({"message": msg, "entry": WaitlistSerializer(obj).data}, status=status.HTTP_201_CREATED)
+
+
+@api_view(["POST"])
+def api_validate_coupon(request):
+    code = (request.data.get("code") or "").strip().upper()
+    if not code:
+        return Response({"valid": False, "message": "Coupon code required."}, status=400)
+
+    coupon = Coupon.objects.filter(code=code, active=True).first()
+    if not coupon:
+        return Response({"valid": False, "message": "Invalid or expired coupon."}, status=404)
+
+    return Response({
+        "valid": True,
+        "code": coupon.code,
+        "free_shipping": coupon.free_shipping,
+        "discount_percent": coupon.discount_percent,
+        "message": f"Coupon {coupon.code} applied!",
+    })
+
+
+@api_view(["POST"])
+def api_create_order(request):
+    data = request.data
+    items_data = data.get("items") or []
+    if not items_data:
+        return Response({"message": "Your cart is empty."}, status=status.HTTP_400_BAD_REQUEST)
+
+    required = ["full_name", "email", "phone", "address", "city", "postal_code"]
+    for field in required:
+        if not (data.get(field) or "").strip():
+            return Response({"message": f"{field.replace('_', ' ').title()} is required."}, status=400)
+
+    payment_method = data.get("payment_method", "COD")
+    if payment_method not in ("COD", "TEST_GATEWAY"):
+        payment_method = "COD"
+
+    coupon_code = (data.get("coupon_code") or "").strip().upper()
+    coupon = Coupon.objects.filter(code=coupon_code, active=True).first() if coupon_code else None
+
+    with transaction.atomic():
+        subtotal = Decimal("0.00")
+        order_items = []
+
+        for entry in items_data:
+            product = Product.objects.filter(slug=entry.get("slug")).first()
+            if not product:
+                return Response({"message": f"Product not found: {entry.get('slug')}"}, status=404)
+            qty = max(1, int(entry.get("quantity", 1)))
+            if product.stock < qty:
+                return Response({"message": f"Insufficient stock for {product.name}."}, status=400)
+
+            product.stock -= qty
+            product.save(update_fields=["stock"])
+            subtotal += product.price * qty
+            order_items.append((product, entry.get("color", "Default"), qty))
+
+        discount = Decimal("0.00")
+        if coupon and coupon.discount_percent > 0:
+            discount = (subtotal * Decimal(coupon.discount_percent)) / Decimal("100")
+
+        free_shipping = subtotal >= Decimal("5000") or (coupon and coupon.free_shipping)
+        shipping_fee = Decimal("0.00") if free_shipping else Decimal("250.00")
+        total = max(Decimal("0.00"), subtotal - discount + shipping_fee)
+
+        tx_id = f"TEST_{uuid.uuid4().hex[:10].upper()}" if payment_method == "TEST_GATEWAY" else ""
+        pay_status = "PAID" if payment_method == "TEST_GATEWAY" else "UNPAID"
+
+        order = Order.objects.create(
+            user=request.user if request.user.is_authenticated else None,
+            full_name=data["full_name"].strip(),
+            email=data["email"].strip(),
+            phone=data["phone"].strip(),
+            address=data["address"].strip(),
+            city=data["city"].strip(),
+            postal_code=data["postal_code"].strip(),
+            payment_method=payment_method,
+            payment_status=pay_status,
+            transaction_id=tx_id,
+            coupon_code=coupon.code if coupon else "",
+            shipping_fee=shipping_fee,
+            total_amount=total,
+        )
+
+        for product, color, qty in order_items:
+            OrderItem.objects.create(
+                order=order,
+                product=product,
+                product_name=product.name,
+                color=color,
+                quantity=qty,
+                unit_price=product.price,
+            )
+
+    return Response({"order": OrderSerializer(order).data}, status=status.HTTP_201_CREATED)

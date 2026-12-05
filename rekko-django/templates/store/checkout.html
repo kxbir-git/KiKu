@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Checkout — REKKO{% endblock %}
+
+{% block content %}
+<section class="max-w-5xl mx-auto px-4 sm:px-6 py-12 grid lg:grid-cols-12 gap-10">
+  <!-- Shipping & Payment Form -->
+  <form id="checkoutForm" class="lg:col-span-7 space-y-6">
+    {% csrf_token %}
+    <h1 class="font-display font-bold text-4xl uppercase">Checkout</h1>
+
+    <div id="checkoutError" class="hidden rounded-xl bg-red-100 border border-red-400 text-red-800 px-4 py-3 text-sm"></div>
+
+    <div class="grid sm:grid-cols-2 gap-4">
+      <input name="full_name" required placeholder="Full Name" value="{{ user.get_full_name|default:'' }}" class="sm:col-span-2 px-4 py-3 rounded-xl border border-black/20 bg-white text-sm" />
+      <input name="email" type="email" required placeholder="Email" value="{{ user.email|default:'' }}" class="px-4 py-3 rounded-xl border border-black/20 bg-white text-sm" />
+      <input name="phone" required placeholder="Phone (+92...)" class="px-4 py-3 rounded-xl border border-black/20 bg-white text-sm" />
+      <textarea name="address" required placeholder="Street Address" rows="2" class="sm:col-span-2 px-4 py-3 rounded-xl border border-black/20 bg-white text-sm"></textarea>
+      <input name="city" required placeholder="City" class="px-4 py-3 rounded-xl border border-black/20 bg-white text-sm" />
+      <input name="postal_code" required placeholder="Postal Code" class="px-4 py-3 rounded-xl border border-black/20 bg-white text-sm" />
+    </div>
+
+    <!-- Payment Options -->
+    <div class="space-y-3">
+      <h2 class="font-semibold text-base">Payment Method</h2>
+      <label class="flex items-center gap-3 p-4 rounded-xl border-2 border-black/15 bg-white cursor-pointer">
+        <input type="radio" name="payment_method" value="COD" checked class="accent-rekkoRed" />
+        <div>
+          <div class="font-semibold text-sm">Cash on Delivery (COD)</div>
+          <div class="text-xs text-black/60">Pay in cash when your order arrives</div>
+        </div>
+      </label>
+      <label class="flex items-center gap-3 p-4 rounded-xl border-2 border-black/15 bg-white cursor-pointer">
+        <input type="radio" name="payment_method" value="TEST_GATEWAY" class="accent-rekkoRed" />
+        <div>
+          <div class="font-semibold text-sm">Test Payment Gateway (Razorpay / Stripe Sim)</div>
+          <div class="text-xs text-black/60">Instant simulated card/UPI approval for testing</div>
+        </div>
+      </label>
+    </div>
+
+    <button type="submit" class="w-full py-4 rounded-full bg-rekkoRed text-ivory font-semibold hover:bg-red-700 transition">
+      Place Order →
+    </button>
+  </form>
+
+  <!-- Order Summary -->
+  <aside class="lg:col-span-5 rounded-3xl bg-ivory2 border border-black/10 p-6 h-fit space-y-4">
+    <h2 class="font-display font-bold text-xl">Order Summary</h2>
+    <div id="summaryItems" class="space-y-3 text-sm"></div>
+
+    <div class="flex gap-2 pt-2">
+      <input id="couponInput" placeholder="Coupon code (try KIKUFREE)" class="flex-1 px-3.5 py-2 rounded-full border border-black/20 bg-white text-xs uppercase" />
+      <button type="button" onclick="applyCoupon()" class="px-4 py-2 rounded-full bg-rekkoInk text-ivory text-xs font-semibold">Apply</button>
+    </div>
+    <p id="couponStatus" class="text-xs text-emerald-700 font-medium"></p>
+
+    <div class="border-t border-black/10 pt-3 space-y-1.5 text-sm">
+      <div class="flex justify-between"><span>Subtotal</span><span id="sumSubtotal">Rs.0</span></div>
+      <div class="flex justify-between"><span>Shipping</span><span id="sumShipping">Rs.250</span></div>
+      <div class="flex justify-between font-bold text-base pt-2 border-t border-black/10"><span>Total</span><span id="sumTotal">Rs.0</span></div>
+    </div>
+  </aside>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  let activeCoupon = localStorage.getItem("kiku_coupon") || "";
+
+  function renderSummary() {
+    const cart = getCart();
+    const box = document.getElementById("summaryItems");
+    const subtotal = cart.reduce((s, i) => s + Number(i.price) * i.quantity, 0);
+    const freeShip = subtotal >= 5000 || activeCoupon === "KIKUFREE";
+    const shipping = cart.length === 0 ? 0 : freeShip ? 0 : 250;
+
+    if (activeCoupon) {
+      document.getElementById("couponInput").value = activeCoupon;
+      document.getElementById("couponStatus").textContent = `Coupon ${activeCoupon} applied!`;
+    }
+
+    box.innerHTML = cart.length
+      ? cart.map((i) => `<div class="flex justify-between"><span>${i.name} (${i.color}) × ${i.quantity}</span><span>Rs.${(i.price * i.quantity).toLocaleString()}</span></div>`).join("")
+      : `<p class="text-black/50">Cart is empty.</p>`;
+
+    document.getElementById("sumSubtotal").textContent = `Rs.${subtotal.toLocaleString()}`;
+    document.getElementById("sumShipping").textContent = shipping === 0 ? "FREE" : `Rs.${shipping}`;
+    document.getElementById("sumTotal").textContent = `Rs.${(subtotal + shipping).toLocaleString()}`;
+  }
+
+  async function applyCoupon() {
+    const code = document.getElementById("couponInput").value.trim().toUpperCase();
+    const res = await fetch("/api/coupons/validate/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code }),
+    });
+    const data = await res.json();
+    const statusEl = document.getElementById("couponStatus");
+    if (data.valid) {
+      activeCoupon = data.code;
+      localStorage.setItem("kiku_coupon", activeCoupon);
+      statusEl.textContent = data.message;
+      statusEl.className = "text-xs text-emerald-700 font-medium";
+      renderSummary();
+    } else {
+      statusEl.textContent = data.message;
+      statusEl.className = "text-xs text-rekkoRed font-medium";
+    }
+  }
+
+  document.getElementById("checkoutForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const cart = getCart();
+    const errBox = document.getElementById("checkoutError");
+    errBox.classList.add("hidden");
+
+    const formData = new FormData(e.target);
+    const payload = Object.fromEntries(formData.entries());
+    payload.items = cart;
+    payload.coupon_code = activeCoupon;
+
+    const csrfToken = document.querySelector("[name=csrfmiddlewaretoken]").value;
+    const res = await fetch("/api/orders/", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": csrfToken,
+      },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      errBox.textContent = data.message || "Could not place order.";
+      errBox.classList.remove("hidden");
+      return;
+    }
+
+    localStorage.removeItem("kiku_cart");
+    localStorage.removeItem("kiku_coupon");
+    window.location.href = `/order/${data.order.id}/confirmation/`;
+  });
+
+  document.addEventListener("DOMContentLoaded", renderSummary);
+</script>
+{% endblock %}

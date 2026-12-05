@@ -1,0 +1,415 @@
+{% extends "admin/index.html" %}
+{% load kiku_admin_stats %}
+
+{% block content %}
+{% get_kilu_dashboard_stats as stats %}
+
+<style>
+  .kiku-hero {
+    background: linear-gradient(135deg, #141414 0%, #242424 100%);
+    color: #FEF5E1;
+    border-radius: 20px;
+    padding: 24px 28px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+    box-shadow: 0 10px 30px rgba(20, 20, 20, 0.16);
+  }
+  .kiku-hero__title {
+    font-family: "Archivo", sans-serif;
+    font-weight: 800;
+    font-stretch: 62%;
+    text-transform: uppercase;
+    font-size: 28px;
+    line-height: 1;
+    margin: 0 0 6px 0;
+    color: #FEF5E1;
+  }
+  .kiku-hero__sub {
+    font-size: 13px;
+    color: rgba(254, 245, 225, 0.72);
+    margin: 0;
+  }
+  .kiku-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .kiku-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none !important;
+    transition: transform 0.15s ease, opacity 0.2s ease;
+  }
+  .kiku-pill:hover { transform: translateY(-1px); opacity: 0.92; }
+  .kiku-pill--red { background: #ED4027; color: #FEF5E1 !important; }
+  .kiku-pill--light { background: rgba(254, 245, 225, 0.14); color: #FEF5E1 !important; border: 1px solid rgba(254, 245, 225, 0.22); }
+
+  .kiku-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+  .kiku-kpi {
+    background: #ffffff;
+    border: 1.5px solid rgba(20, 20, 20, 0.12);
+    border-radius: 18px;
+    padding: 18px 20px;
+    box-shadow: 0 4px 14px rgba(20, 20, 20, 0.04);
+  }
+  .kiku-kpi__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .kiku-kpi__label {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    color: rgba(20, 20, 20, 0.58);
+  }
+  .kiku-kpi__icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    background: #FEF5E1;
+  }
+  .kiku-kpi__val {
+    font-family: "Archivo", sans-serif;
+    font-weight: 800;
+    font-size: 32px;
+    line-height: 1;
+    color: #141414;
+  }
+  .kiku-kpi__sub {
+    font-size: 12px;
+    color: #ED4027;
+    margin-top: 8px;
+    font-weight: 600;
+  }
+
+  .kiku-two-col {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 20px;
+    margin-bottom: 22px;
+  }
+  @media (max-width: 960px) {
+    .kiku-two-col { grid-template-columns: 1fr; }
+  }
+
+  .kiku-card {
+    background: #ffffff;
+    border: 1.5px solid rgba(20, 20, 20, 0.12);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(20, 20, 20, 0.04);
+  }
+  .kiku-card__head {
+    padding: 14px 18px;
+    background: #F4E9D0;
+    border-bottom: 1px solid rgba(20, 20, 20, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .kiku-card__head h2 {
+    margin: 0;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #141414;
+  }
+  .kiku-card__body { padding: 18px; }
+
+  /* 7-day bar chart */
+  .kiku-chart {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+    align-items: end;
+    height: 120px;
+    padding-top: 10px;
+  }
+  .kiku-bar-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+  .kiku-bar {
+    width: 100%;
+    max-width: 34px;
+    border-radius: 8px 8px 4px 4px;
+    background: linear-gradient(180deg, #ED4027 0%, #FEB31D 100%);
+    transition: height 0.3s ease;
+  }
+  .kiku-bar-lbl {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    color: rgba(20, 20, 20, 0.6);
+  }
+
+  /* Quick Management Tiles */
+  .kiku-hub-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 520px) {
+    .kiku-hero { padding: 18px; }
+    .kiku-hero__title { font-size: 22px; }
+    .kiku-kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .kiku-kpi { padding: 14px; }
+    .kiku-kpi__val { font-size: 24px; }
+    .kiku-hub-grid { grid-template-columns: 1fr; }
+  }
+  .kiku-hub-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 13px 14px;
+    border-radius: 14px;
+    border: 1.5px solid rgba(20, 20, 20, 0.1);
+    background: #FAF6EC;
+    text-decoration: none !important;
+    color: #141414 !important;
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .kiku-hub-tile:hover { border-color: #ED4027; transform: translateY(-1px); }
+  .kiku-hub-tile b { font-size: 13px; }
+  .kiku-hub-tile span { font-size: 11px; color: rgba(20, 20, 20, 0.6); }
+
+  /* Status Badges */
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .badge--paid { background: #dcfce7; color: #166534; }
+  .badge--unpaid { background: #fef3c7; color: #92400e; }
+  .badge--status { background: #F4E9D0; color: #141414; }
+
+  .kiku-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .kiku-table th, .kiku-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(20, 20, 20, 0.08);
+    text-align: left;
+  }
+  .kiku-table th {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    color: rgba(20, 20, 20, 0.55);
+  }
+  .kiku-advanced summary {
+    cursor: pointer;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    text-transform: uppercase;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: #F4E9D0;
+    color: #141414;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+</style>
+
+<!-- Welcome Command Header -->
+<div class="kiku-hero">
+  <div>
+    <h2 class="kiku-hero__title">KIKU Command Center</h2>
+    <p class="kiku-hero__sub">
+      Active Theme: <strong>{{ stats.settings_obj.get_default_theme_display }}</strong> ·
+      Fonts: <strong>{{ stats.settings_obj.display_font }}</strong> / <strong>{{ stats.settings_obj.body_font }}</strong>
+    </p>
+  </div>
+  <div class="kiku-hero__actions">
+    <a href="/admin/store/sitesettings/{{ stats.settings_obj.id }}/change/" class="kiku-pill kiku-pill--red">
+      🎨 Customize Theme &amp; Fonts
+    </a>
+    <a href="/admin/store/emailbroadcast/add/" class="kiku-pill kiku-pill--light">
+      ✉️ Send Email Update
+    </a>
+    <a href="/admin/store/soundprofile/" class="kiku-pill kiku-pill--light">
+      🔔 Sounds &amp; Ringtones
+    </a>
+    <a href="/" target="_blank" class="kiku-pill kiku-pill--light">
+      ↗ Open Storefront
+    </a>
+    <a href="/hardware/" target="_blank" class="kiku-pill kiku-pill--light">
+      🔌 Hardware UI
+    </a>
+  </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="kiku-kpi-grid">
+  <div class="kiku-kpi">
+    <div class="kiku-kpi__top">
+      <span class="kiku-kpi__label">Website Visits</span>
+      <span class="kiku-kpi__icon">👀</span>
+    </div>
+    <div class="kiku-kpi__val">{{ stats.total_visits }}</div>
+    <div class="kiku-kpi__sub">{{ stats.unique_visitors }} unique · {{ stats.today_visits }} today</div>
+  </div>
+
+  <div class="kiku-kpi">
+    <div class="kiku-kpi__top">
+      <span class="kiku-kpi__label">Orders</span>
+      <span class="kiku-kpi__icon">📦</span>
+    </div>
+    <div class="kiku-kpi__val">{{ stats.total_orders }}</div>
+    <div class="kiku-kpi__sub">{{ stats.pending_orders }} pending fulfillment</div>
+  </div>
+
+  <div class="kiku-kpi">
+    <div class="kiku-kpi__top">
+      <span class="kiku-kpi__label">Revenue</span>
+      <span class="kiku-kpi__icon">💰</span>
+    </div>
+    <div class="kiku-kpi__val">Rs.{{ stats.revenue|floatformat:0 }}</div>
+    <div class="kiku-kpi__sub">{{ stats.paid_orders }} paid · {{ stats.cod_orders }} COD</div>
+  </div>
+
+  <div class="kiku-kpi">
+    <div class="kiku-kpi__top">
+      <span class="kiku-kpi__label">Waitlist &amp; Catalog</span>
+      <span class="kiku-kpi__icon">🚀</span>
+    </div>
+    <div class="kiku-kpi__val">{{ stats.waitlist_count }}</div>
+    <div class="kiku-kpi__sub">{{ stats.products_count }} active products</div>
+  </div>
+</div>
+
+<!-- Analytics Chart + Quick Hub -->
+<div class="kiku-two-col">
+  <div class="kiku-card">
+    <div class="kiku-card__head">
+      <h2>7-Day Visitor Traffic</h2>
+      <a href="/admin/store/sitevisit/" style="font-size:12px; font-weight:600;">View All Logs →</a>
+    </div>
+    <div class="kiku-card__body">
+      <div class="kiku-chart">
+        {% for d in stats.daily_visits %}
+          <div class="kiku-bar-col" title="{{ d.label }}: {{ d.count }} visits">
+            <span style="font-size:11px; font-weight:700;">{{ d.count }}</span>
+            <div class="kiku-bar" style="height: {{ d.pct }}%;"></div>
+            <span class="kiku-bar-lbl">{{ d.label }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="kiku-card">
+    <div class="kiku-card__head">
+      <h2>Quick Management</h2>
+    </div>
+    <div class="kiku-card__body">
+      <div class="kiku-hub-grid">
+        <a href="/admin/store/product/" class="kiku-hub-tile">
+          <b>🛍️ Products</b>
+          <span>Edit prices, stock &amp; colors</span>
+        </a>
+        <a href="/admin/store/order/" class="kiku-hub-tile">
+          <b>📦 Orders &amp; Pay</b>
+          <span>Update status &amp; COD/Paid</span>
+        </a>
+        <a href="/admin/store/sitesettings/{{ stats.settings_obj.id }}/change/" class="kiku-hub-tile">
+          <b>🎨 UI &amp; Features</b>
+          <span>Theme, fonts &amp; toggles</span>
+        </a>
+        <a href="/admin/store/coupon/" class="kiku-hub-tile">
+          <b>🎟️ Coupons</b>
+          <span>Manage KIKUFREE &amp; promos</span>
+        </a>
+        <a href="/admin/store/waitlistsignup/" class="kiku-hub-tile">
+          <b>📋 Waitlist</b>
+          <span>{{ stats.waitlist_count }} subscribers</span>
+        </a>
+        <a href="/admin/store/emailbroadcast/" class="kiku-hub-tile">
+          <b>✉️ Email Updates</b>
+          <span>Broadcast to customers</span>
+        </a>
+        <a href="/admin/store/soundprofile/" class="kiku-hub-tile">
+          <b>🔔 Sounds &amp; Ringtones</b>
+          <span>{{ stats.sounds_count }} active audio profiles</span>
+        </a>
+        <a href="/admin/store/sitevisit/" class="kiku-hub-tile">
+          <b>👀 Visitor Logs</b>
+          <span>{{ stats.total_visits }} recorded visits</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Orders Table -->
+<div class="kiku-card" style="margin-bottom: 24px;">
+  <div class="kiku-card__head">
+    <h2>Recent Orders &amp; Payments</h2>
+    <a href="/admin/store/order/" style="font-size:12px; font-weight:600;">Manage All Orders →</a>
+  </div>
+  {% if stats.recent_orders %}
+    <div style="overflow-x: auto;">
+    <table class="kiku-table">
+      <thead>
+        <tr>
+          <th>Order</th>
+          <th>Customer</th>
+          <th>Payment</th>
+          <th>Status</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in stats.recent_orders %}
+          <tr>
+            <td><a href="/admin/store/order/{{ o.id }}/change/" style="font-weight:700;">#{{ o.id }}</a></td>
+            <td>{{ o.full_name }} <span style="opacity:0.6;">({{ o.email }})</span></td>
+            <td>
+              {{ o.payment_method }}
+              <span class="badge {% if o.payment_status == 'PAID' %}badge--paid{% else %}badge--unpaid{% endif %}">{{ o.payment_status }}</span>
+            </td>
+            <td><span class="badge badge--status">{{ o.order_status }}</span></td>
+            <td><strong>Rs.{{ o.total_amount }}</strong></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  {% else %}
+    <div class="kiku-card__body" style="color: rgba(20,20,20,0.55); font-size: 13px;">
+      No orders yet. Place a test order on the storefront to see it appear here!
+    </div>
+  {% endif %}
+</div>
+
+<!-- Collapsible Full Model List -->
+<details class="kiku-advanced">
+  <summary>All Database Models &amp; Users (Advanced)</summary>
+  {{ block.super }}
+</details>
+{% endblock %}

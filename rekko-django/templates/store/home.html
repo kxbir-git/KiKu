@@ -1,0 +1,409 @@
+{% extends "base.html" %}
+{% block title %}Kiku — Tech with personality{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section data-theme-trigger="ivory" style="max-width: 1600px; margin: 0 auto; min-height: clamp(540px, calc(100vh - var(--head-h) - var(--ann-h)), 860px); padding: var(--pad); position: relative;" class="flex flex-col justify-between overflow-hidden">
+  <h1 class="statement text-right z-10 self-end" style="font-size: clamp(46px, 13vw, 185px);">
+    Tech<br />with<br />perso-<br />nality.
+  </h1>
+
+  <div class="hero-float md:absolute md:left-[6%] md:top-[15%] my-6 md:my-0 mx-auto z-0 pointer-events-none">
+    <div class="keycap-3d">
+      <div class="keycap-3d__top">KIKU</div>
+    </div>
+  </div>
+
+  <div class="relative z-10 max-w-md mt-auto">
+    <div class="inline-flex items-center gap-2.5 mb-4 py-1.5 pl-1.5 pr-4 rounded-full bg-kikuInk text-ivory text-xs font-medium">
+      <span class="px-2.5 py-0.5 rounded-full bg-kikuRed mono text-[10px]">NEW</span>
+      <span>Meet Neo, the KIKU keychain →</span>
+    </div>
+    <p class="text-lg sm:text-xl font-medium leading-snug mb-5">
+      {{ site_settings.hero_subtext|default:"KIKU makes everyday devices fun to use, and makes sure you stand out in public." }}
+    </p>
+    <div class="flex flex-wrap gap-3">
+      <a href="#neo" class="btn-kiku btn-kiku--lg">Shop Neo</a>
+      <a href="#shop" class="btn-kiku btn-kiku--lg btn-kiku--ghost">Shop all</a>
+    </div>
+  </div>
+</section>
+
+<!-- Spotlight: Neo -->
+<section id="neo" data-theme-trigger="ivory" style="max-width: var(--wrap); margin: 0 auto; padding: clamp(56px, 8vw, 110px) var(--pad);" class="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+  <div class="rounded-3xl bg-ivory2 aspect-square grid place-items-center border-2" style="border-color: var(--line);">
+    <div class="keycap-3d" id="spotKeycap">
+      <div class="keycap-3d__top" id="spotKeycapTop">NEO</div>
+    </div>
+  </div>
+
+  <div>
+    <div class="mono inline-flex items-center gap-2.5 mb-4" style="color: var(--soft);">
+      <span class="w-2 h-2 rounded-full bg-kikuRed animate-pulse"></span> Just launched
+    </div>
+    <h2 class="statement mb-4" style="font-size: clamp(46px, 9vw, 130px);">Neo<br />/pre-order.</h2>
+    <p class="text-lg sm:text-xl font-medium max-w-sm mb-4">
+      The keychain that gives your everyday carry some personality.
+    </p>
+
+    {% if featured %}
+      <div class="text-2xl font-bold mb-5">
+        Rs.{{ featured.price }} <small class="text-xs font-medium ml-2" style="color: var(--soft);">Cash on delivery available</small>
+      </div>
+
+      <div class="flex items-center gap-3 mb-6">
+        <span class="mono" style="color: var(--soft);">Colour:</span>
+        <button type="button" class="swatch w-7 h-7 rounded-full border-2 border-kikuInk ring-2 ring-offset-2 ring-kikuInk" style="background:#ED4027;" data-color="Vermilion Red" data-hex="#ED4027" aria-label="Red"></button>
+        <button type="button" class="swatch w-7 h-7 rounded-full border-2 border-kikuInk" style="background:#154586;" data-color="Cobalt Blue" data-hex="#154586" aria-label="Blue"></button>
+        <button type="button" class="swatch w-7 h-7 rounded-full border-2 border-kikuInk" style="background:#FEB31D;" data-color="Amber Yellow" data-hex="#FEB31D" aria-label="Amber"></button>
+        <button type="button" class="swatch w-7 h-7 rounded-full border-2 border-kikuInk" style="background:#141414;" data-color="Ink Black" data-hex="#141414" aria-label="Black"></button>
+      </div>
+
+      <ul class="space-y-2.5 mb-7 text-sm sm:text-base">
+        <li class="flex items-center gap-3"><span class="w-5 h-5 rounded-full bg-kikuRed text-ivory grid place-items-center text-xs font-bold">✓</span> Chunky, tactile mechanical switch click</li>
+        <li class="flex items-center gap-3"><span class="w-5 h-5 rounded-full bg-kikuRed text-ivory grid place-items-center text-xs font-bold">✓</span> Colourful anodized &amp; molded shell</li>
+        <li class="flex items-center gap-3"><span class="w-5 h-5 rounded-full bg-kikuRed text-ivory grid place-items-center text-xs font-bold">✓</span> Steel split-ring + carabiner ready</li>
+      </ul>
+
+      <div class="flex flex-wrap gap-3">
+        <button type="button" id="spotAddBtn" class="btn-kiku btn-kiku--lg">Shop now →</button>
+        <a href="{% url 'product_detail' featured.slug %}" class="btn-kiku btn-kiku--lg btn-kiku--ghost">View details</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Statement + Scroll-Read Story (Red Theme) -->
+<section id="about" data-theme-trigger="red" style="max-width: var(--wrap); margin: 0 auto; padding: clamp(56px, 8vw, 110px) var(--pad) 20px;" class="text-right">
+  <h2 class="statement" style="font-size: clamp(48px, 13vw, 180px);">Stand<br />out in<br />public.</h2>
+</section>
+
+<section data-theme-trigger="red" class="max-w-2xl mx-auto px-6 py-20 space-y-6">
+  <p class="statement" style="font-size: clamp(36px, 5vw, 62px); line-height: 0.95;">
+    Your everyday tech doesn't have to be boring. Ours has a personality, and so do you.
+  </p>
+  <p class="read-block text-xl sm:text-2xl font-medium leading-snug">
+    KIKU makes typical devices fun to use. Most tech is designed to disappear. Ours is designed to be noticed: chunky enough to hold, press and click, colourful because colour is a feature, and a little bit weird, because the best objects have a personality.
+  </p>
+  <p class="read-block text-xl sm:text-2xl font-medium leading-snug">
+    We make devices that make you stand out in public. Put one on your keys and watch people ask about it. Neo is the first. More are on the way.
+  </p>
+</section>
+
+<!-- Shop KIKU Grid (Ivory Theme) -->
+<section id="shop" data-theme-trigger="ivory" style="max-width: var(--wrap); margin: 0 auto; padding: clamp(56px, 8vw, 100px) var(--pad);">
+  <div class="flex flex-wrap justify-between items-end gap-4 mb-9">
+    <h2 class="statement" style="font-size: clamp(40px, 7.5vw, 108px);">Shop KIKU</h2>
+    <a href="#neo" class="mono border-b-2 border-current pb-1 hover:text-kikuRed">Shop all products →</a>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    {% for product in products %}
+      <article class="flex flex-col gap-3 {% if product.is_featured %}sm:col-span-2{% endif %}">
+        <a href="{% url 'product_detail' product.slug %}" class="relative rounded-2xl bg-ivory2 border grid place-items-center overflow-hidden {% if product.is_featured %}min-h-[340px]{% else %}aspect-[4/5]{% endif %}" style="border-color: var(--line);">
+          {% if product.is_featured %}
+            <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-kikuRed text-ivory mono text-[11px]">New</span>
+          {% endif %}
+          {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover" />
+          {% else %}
+            <div class="keycap-3d" style="width: 170px; background: {{ product.accent_hex }};">
+              <div class="keycap-3d__top" style="font-size: 22px; background: {{ product.accent_hex }};">{{ product.name|truncatechars:6 }}</div>
+            </div>
+          {% endif %}
+        </a>
+        <div class="flex justify-between items-start gap-2">
+          <div>
+            <a href="{% url 'product_detail' product.slug %}" class="font-semibold text-base hover:underline">{{ product.name }}</a>
+            <div class="text-xs" style="color: var(--soft);">{{ product.category.name }}</div>
+          </div>
+          <div class="font-bold">Rs.{{ product.price }}</div>
+        </div>
+        <button
+          type="button"
+          onclick="addToCart({ slug: '{{ product.slug }}', name: '{{ product.name|escapejs }}', price: '{{ product.price }}', color: '{{ product.color_list.0|default:"Default"|escapejs }}', quantity: 1 })"
+          class="py-3 rounded-full border-2 border-current font-semibold text-sm hover:bg-kikuInk hover:text-ivory transition"
+        >
+          Add to cart
+        </button>
+      </article>
+    {% endfor %}
+
+    {% for item in coming_soon %}
+      <article class="flex flex-col gap-3">
+        <div class="relative rounded-2xl bg-ivory2 border aspect-[4/5] grid place-items-center overflow-hidden" style="border-color: var(--line);">
+          <div class="text-7xl blur-md opacity-70 select-none">🧢</div>
+          <span class="absolute px-4 py-2 rounded-full bg-kikuInk text-ivory mono text-[11px]">Coming soon</span>
+        </div>
+        <div class="flex justify-between items-start gap-2">
+          <div>
+            <div class="font-semibold text-base">{{ item.name }}</div>
+            <div class="text-xs" style="color: var(--soft);">{{ item.category.name }}</div>
+          </div>
+          <div class="text-sm" style="color: var(--soft);">Soon</div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Interactive Keyboard Easter Egg (Blue Theme) -->
+{% if not site_settings or site_settings.enable_easter_egg %}
+<section id="easter-egg" data-theme-trigger="blue" class="py-24 px-4 grid justify-items-center gap-10">
+  <div class="keyboard" id="keyboard">
+    <div class="keyboard__row">
+      <button type="button" class="key" data-k="q"><span class="key__face">Q</span></button>
+      <button type="button" class="key" data-k="w"><span class="key__face">W</span></button>
+      <button type="button" class="key" data-k="e"><span class="key__face">E</span></button>
+      <button type="button" class="key" data-k="r"><span class="key__face">R</span></button>
+      <button type="button" class="key" data-k="t"><span class="key__face">T</span></button>
+      <button type="button" class="key" data-k="y"><span class="key__face">Y</span></button>
+      <button type="button" class="key" data-k="u"><span class="key__face">U</span></button>
+      <button type="button" class="key" data-k="i"><span class="key__face">I</span></button>
+      <button type="button" class="key" data-k="o"><span class="key__face">O</span></button>
+      <button type="button" class="key" data-k="p"><span class="key__face">P</span></button>
+    </div>
+    <div class="keyboard__row">
+      <button type="button" class="key" data-k="a"><span class="key__face">A</span></button>
+      <button type="button" class="key" data-k="s"><span class="key__face">S</span></button>
+      <button type="button" class="key" data-k="d"><span class="key__face">D</span></button>
+      <button type="button" class="key" data-k="f"><span class="key__face">F</span></button>
+      <button type="button" class="key" data-k="g"><span class="key__face">G</span></button>
+      <button type="button" class="key" data-k="h"><span class="key__face">H</span></button>
+      <button type="button" class="key" data-k="j"><span class="key__face">J</span></button>
+      <button type="button" class="key" data-k="k"><span class="key__face">K</span></button>
+      <button type="button" class="key" data-k="l"><span class="key__face">L</span></button>
+    </div>
+    <div class="keyboard__row">
+      <button type="button" class="key" data-k="z"><span class="key__face">Z</span></button>
+      <button type="button" class="key" data-k="x"><span class="key__face">X</span></button>
+      <button type="button" class="key" data-k="c"><span class="key__face">C</span></button>
+      <button type="button" class="key" data-k="v"><span class="key__face">V</span></button>
+      <button type="button" class="key" data-k="b"><span class="key__face">B</span></button>
+      <button type="button" class="key" data-k="n"><span class="key__face">N</span></button>
+      <button type="button" class="key" data-k="m"><span class="key__face">M</span></button>
+    </div>
+  </div>
+
+  <div class="text-center max-w-md space-y-4">
+    <h2 class="statement" style="font-size: clamp(42px, 9vw, 120px);">Type it in.</h2>
+    <p style="color: var(--soft);">
+      Spell <b style="color: var(--amber);">kiku</b> on the keys above (or your keyboard) to unlock free delivery on your order.
+    </p>
+    <div id="rewardBox" class="hidden rounded-2xl border border-dashed border-ivory/40 bg-white/10 p-5 space-y-2">
+      <div class="font-semibold">Unlocked! Free delivery code:</div>
+      <div class="inline-block px-4 py-2 rounded-lg bg-kikuAmber text-kikuInk font-mono font-bold tracking-widest">KIKUFREE</div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Next Up: Kiki + Waitlist (Ink Theme) -->
+{% if not site_settings or site_settings.enable_waitlist %}
+<section data-theme-trigger="ink" style="max-width: var(--wrap); margin: 0 auto; padding: clamp(56px, 8vh, 110px) var(--pad);" class="grid lg:grid-cols-2 gap-12 items-center">
+  <div class="space-y-5">
+    <div class="mono" style="color: var(--soft);">Coming soon</div>
+    <h2 class="statement" style="font-size: clamp(46px, 9.5vw, 140px);">Next up:<br />Kiki.</h2>
+    <p class="text-lg max-w-md" style="color: var(--soft);">
+      A tiny digital buddy designed to travel with you everyday. We'll show you more when she's ready.
+    </p>
+
+    <form id="waitlistForm" class="flex flex-col sm:flex-row gap-3 pt-2 max-w-md">
+      <input
+        type="email"
+        id="waitlistEmail"
+        required
+        placeholder="you@example.com"
+        class="flex-1 px-5 py-3 rounded-full bg-ivory text-kikuInk text-sm outline-none"
+      />
+      <button type="submit" class="btn-kiku btn-kiku--sm">Join Waitlist</button>
+    </form>
+    <p id="waitlistMsg" class="text-sm font-medium"></p>
+  </div>
+
+  <div class="rounded-3xl border aspect-square grid place-items-center relative overflow-hidden" style="border-color: var(--line); background: rgba(254, 245, 225, 0.05);">
+    <div class="text-8xl blur-md select-none">🤖</div>
+    <span class="absolute px-4 py-2 rounded-full bg-ivory text-kikuInk mono text-[11px]">Coming soon</span>
+  </div>
+</section>
+{% endif %}
+
+<!-- Sound & Call Ringtone Studio (Ivory Theme) -->
+{% if not site_settings or site_settings.enable_sound_studio %}
+<section id="sounds" data-theme-trigger="ivory" style="max-width: var(--wrap); margin: 0 auto; padding: clamp(48px, 6vw, 84px) var(--pad);">
+  <div class="flex flex-wrap justify-between items-end gap-4 mb-6">
+    <div>
+      <div class="mono mb-2" style="color: var(--soft);">Audio Profiles</div>
+      <h2 class="statement" style="font-size: clamp(40px, 6vw, 76px);">Sounds &amp; Ringtones</h2>
+    </div>
+    <span class="mono text-xs" style="color: var(--soft);">Tap to preview notification &amp; call tones</span>
+  </div>
+
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for s in sounds %}
+      <div class="rounded-2xl border p-4 flex items-center justify-between gap-3 bg-ivory2/70" style="border-color: var(--line);">
+        <div>
+          <div class="font-semibold text-sm">{{ s.name }}</div>
+          <div class="mono text-[10px] mt-0.5" style="color: var(--soft);">
+            {{ s.get_sound_type_display }}{% if s.is_default %} · Default{% endif %}
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="playKikuSound('{% if s.audio_file %}{{ s.audio_file.url|escapejs }}{% endif %}', '{{ s.synth_tone|escapejs }}')"
+          class="btn-kiku btn-kiku--sm"
+        >
+          ▶ Play
+        </button>
+      </div>
+    {% empty %}
+      <p class="text-sm" style="color: var(--soft);">Add sounds or ringtones from the Admin Panel.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- Perks Strip -->
+<section data-theme-trigger="ivory" style="max-width: var(--wrap); margin: 0 auto; padding: 0 var(--pad);">
+  <ul class="grid sm:grid-cols-2 lg:grid-cols-4 border-t border-b" style="border-color: var(--line);">
+    <li class="py-7 pr-5"><b>Free delivery over Rs.5,000</b><span class="block text-sm mt-1" style="color: var(--soft);">A small delivery fee applies below that</span></li>
+    <li class="py-7 sm:px-5 sm:border-l" style="border-color: var(--line);"><b>Cash on delivery</b><span class="block text-sm mt-1" style="color: var(--soft);">Pay when it arrives</span></li>
+    <li class="py-7 lg:px-5 lg:border-l" style="border-color: var(--line);"><b>7-day returns</b><span class="block text-sm mt-1" style="color: var(--soft);">Easy, no-fuss returns</span></li>
+    <li class="py-7 sm:px-5 sm:border-l" style="border-color: var(--line);"><b>Delivery in 7 days</b><span class="block text-sm mt-1" style="color: var(--soft);">From the day you order</span></li>
+  </ul>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // 1. Scroll-Reactive Theme Switcher
+  const themeTriggers = document.querySelectorAll("[data-theme-trigger]");
+  const themeObs = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          document.body.setAttribute("data-theme", entry.target.dataset.themeTrigger);
+        }
+      });
+    },
+    { rootMargin: "-40% 0px -40% 0px" }
+  );
+  themeTriggers.forEach((el) => themeObs.observe(el));
+
+  // 2. Word-by-Word Scroll Highlight
+  document.querySelectorAll(".read-block").forEach((p) => {
+    p.innerHTML = p.textContent
+      .trim()
+      .split(/\s+/)
+      .map((w) => `<span class="word">${w}</span>`)
+      .join(" ");
+  });
+  const words = document.querySelectorAll(".read-block .word");
+  window.addEventListener("scroll", () => {
+    const vh = window.innerHeight * 0.72;
+    words.forEach((w) => w.classList.toggle("on", w.getBoundingClientRect().top < vh));
+  });
+
+  // 3. Spotlight Swatches + Add to Cart
+  let spotColor = "Vermilion Red";
+  const spotKeycap = document.getElementById("spotKeycap");
+  const spotKeycapTop = document.getElementById("spotKeycapTop");
+  document.querySelectorAll(".swatch").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".swatch").forEach((b) => b.classList.remove("ring-2", "ring-offset-2", "ring-kikuInk"));
+      btn.classList.add("ring-2", "ring-offset-2", "ring-kikuInk");
+      spotColor = btn.dataset.color;
+      spotKeycap.style.background = btn.dataset.hex;
+      spotKeycapTop.style.background = btn.dataset.hex;
+    });
+  });
+
+  {% if featured %}
+  document.getElementById("spotAddBtn")?.addEventListener("click", () => {
+    addToCart({
+      slug: "{{ featured.slug }}",
+      name: "{{ featured.name|escapejs }}",
+      price: "{{ featured.price }}",
+      color: spotColor,
+      quantity: 1,
+    });
+  });
+  {% endif %}
+
+  // 4. Interactive "kiku" Keyboard Easter Egg
+  const secret = "kiku";
+  let typed = "";
+  const rewardBox = document.getElementById("rewardBox");
+
+  function hitKey(letter) {
+    const btn = document.querySelector(`.key[data-k="${letter}"]`);
+    if (btn) {
+      btn.classList.add("is-down", "is-lit");
+      setTimeout(() => btn.classList.remove("is-down"), 140);
+    }
+    typed = (typed + letter).slice(-secret.length);
+    if (typed === secret) {
+      rewardBox.classList.remove("hidden");
+      [...secret].forEach((ch) => document.querySelector(`.key[data-k="${ch}"]`)?.classList.add("is-found"));
+      localStorage.setItem("kiku_coupon", "KIKUFREE");
+      renderCartUI();
+    }
+  }
+
+  document.querySelectorAll(".key").forEach((btn) => btn.addEventListener("click", () => hitKey(btn.dataset.k)));
+  window.addEventListener("keydown", (e) => {
+    if (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "TEXTAREA") return;
+    if (e.key.length === 1 && /[a-z]/i.test(e.key)) hitKey(e.key.toLowerCase());
+  });
+
+  // 5. Waitlist Form
+  document.getElementById("waitlistForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("waitlistEmail").value;
+    const msgEl = document.getElementById("waitlistMsg");
+    const res = await fetch("/api/waitlist/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    });
+    const data = await res.json();
+    msgEl.textContent = data.message || "Joined!";
+    msgEl.className = res.ok ? "text-sm font-medium text-emerald-400" : "text-sm font-medium text-kikuRed";
+    if (res.ok) e.target.reset();
+  });
+
+  // 6. Sound & Ringtone Preview Player (Uploaded audio or Web Audio API Synth)
+  function playKikuSound(audioUrl, preset) {
+    if (audioUrl) {
+      const audio = new Audio(audioUrl);
+      audio.play().catch(() => {});
+      return;
+    }
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    const now = ctx.currentTime;
+    const seq =
+      preset === "classic_ring"
+        ? [[880, 0, 0.14], [1108, 0.16, 0.14], [880, 0.34, 0.14], [1108, 0.50, 0.18]]
+        : preset === "cyber_beep"
+        ? [[1200, 0, 0.08], [1600, 0.1, 0.1]]
+        : preset === "pulse"
+        ? [[520, 0, 0.1], [520, 0.16, 0.12]]
+        : [[660, 0, 0.12], [880, 0.14, 0.18]];
+
+    seq.forEach(([freq, offset, dur]) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = preset === "cyber_beep" ? "square" : "sine";
+      osc.frequency.setValueAtTime(freq, now + offset);
+      gain.gain.setValueAtTime(0.14, now + offset);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + offset + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + offset);
+      osc.stop(now + offset + dur);
+    });
+  }
+</script>
+{% endblock %}
