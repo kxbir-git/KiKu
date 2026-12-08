@@ -5,13 +5,17 @@ from django.utils.html import format_html
 from .models import (
     Category,
     Coupon,
+    DisplayAnimation,
     EmailBroadcast,
+    FirmwareUpdate,
+    NotificationPreset,
     Order,
     OrderItem,
     Product,
     SiteSettings,
     SiteVisit,
     SoundProfile,
+    UserRequirement,
     WaitlistSignup,
 )
 
@@ -162,3 +166,36 @@ class SoundProfileAdmin(admin.ModelAdmin):
         return format_html('<span style="font-family:monospace;font-size:11px;opacity:0.7;">Synth: {}</span>', obj.synth_tone)
 
     audio_preview.short_description = "Preview"
+
+
+@admin.register(FirmwareUpdate)
+class FirmwareUpdateAdmin(admin.ModelAdmin):
+    list_display = ("version", "title", "target_hardware", "is_mandatory", "is_active", "released_at")
+    list_filter = ("is_active", "is_mandatory", "target_hardware")
+    list_editable = ("is_active", "is_mandatory")
+    search_fields = ("version", "title", "release_notes")
+
+
+@admin.register(DisplayAnimation)
+class DisplayAnimationAdmin(admin.ModelAdmin):
+    list_display = ("name", "animation_key", "category", "fps", "preview_color", "is_active")
+    list_filter = ("category", "is_active")
+    list_editable = ("fps", "is_active")
+    search_fields = ("name", "animation_key")
+    prepopulated_fields = {"animation_key": ("name",)}
+
+
+@admin.register(NotificationPreset)
+class NotificationPresetAdmin(admin.ModelAdmin):
+    list_display = ("app_type", "title", "message", "sound_preset", "eye_reaction", "is_active")
+    list_filter = ("app_type", "is_active")
+    list_editable = ("is_active",)
+    search_fields = ("title", "message")
+
+
+@admin.register(UserRequirement)
+class UserRequirementAdmin(admin.ModelAdmin):
+    list_display = ("title", "category", "priority", "status", "user", "contact_email", "created_at")
+    list_filter = ("status", "priority", "category", "created_at")
+    list_editable = ("priority", "status")
+    search_fields = ("title", "description", "contact_email", "user__username")

@@ -249,17 +249,23 @@
     <a href="/admin/store/sitesettings/{{ stats.settings_obj.id }}/change/" class="kiku-pill kiku-pill--red">
       🎨 Customize Theme &amp; Fonts
     </a>
+    <a href="/admin/store/firmwareupdate/" class="kiku-pill kiku-pill--light">
+      ⬆️ Updates ({{ stats.active_updates_count }})
+    </a>
+    <a href="/admin/store/displayanimation/" class="kiku-pill kiku-pill--light">
+      🎬 Display Animations ({{ stats.active_animations_count }})
+    </a>
+    <a href="/admin/store/notificationpreset/" class="kiku-pill kiku-pill--light">
+      📲 Notification Popups ({{ stats.active_notifications_count }})
+    </a>
+    <a href="/admin/store/userrequirement/" class="kiku-pill kiku-pill--light">
+      📋 Requirements ({{ stats.open_requirements_count }})
+    </a>
+    <a href="/admin/auth/user/" class="kiku-pill kiku-pill--light">
+      👥 Users ({{ stats.users_count }})
+    </a>
     <a href="/admin/store/emailbroadcast/add/" class="kiku-pill kiku-pill--light">
-      ✉️ Send Email Update
-    </a>
-    <a href="/admin/store/soundprofile/" class="kiku-pill kiku-pill--light">
-      🔔 Sounds &amp; Ringtones
-    </a>
-    <a href="/" target="_blank" class="kiku-pill kiku-pill--light">
-      ↗ Open Storefront
-    </a>
-    <a href="/hardware/" target="_blank" class="kiku-pill kiku-pill--light">
-      🔌 Hardware UI
+      ✉️ Email Broadcast
     </a>
   </div>
 </div>
@@ -300,6 +306,24 @@
     </div>
     <div class="kiku-kpi__val">{{ stats.waitlist_count }}</div>
     <div class="kiku-kpi__sub">{{ stats.products_count }} active products</div>
+  </div>
+
+  <div class="kiku-kpi">
+    <div class="kiku-kpi__top">
+      <span class="kiku-kpi__label">Users &amp; Requirements</span>
+      <span class="kiku-kpi__icon">👥</span>
+    </div>
+    <div class="kiku-kpi__val">{{ stats.users_count }}</div>
+    <div class="kiku-kpi__sub">{{ stats.open_requirements_count }} open requirements</div>
+  </div>
+
+  <div class="kiku-kpi">
+    <div class="kiku-kpi__top">
+      <span class="kiku-kpi__label">Firmware &amp; Display</span>
+      <span class="kiku-kpi__icon">🎬</span>
+    </div>
+    <div class="kiku-kpi__val">{% if stats.latest_update %}{{ stats.latest_update.version }}{% else %}v1.0{% endif %}</div>
+    <div class="kiku-kpi__sub">{{ stats.active_animations_count }} anims · {{ stats.active_notifications_count }} popups</div>
   </div>
 </div>
 
@@ -406,6 +430,89 @@
     </div>
   {% endif %}
 </div>
+
+<!-- Display Video Animations & Notification Popups (WhatsApp / Call / Snapchat) -->
+<div class="kiku-two-col" style="margin-bottom: 22px;">
+  <div class="kiku-card">
+    <div class="kiku-card__head">
+      <h2>Display Video Animations &amp; Notification Popups</h2>
+      <a href="/admin/store/notificationpreset/add/" style="font-size:12px; font-weight:600;">+ Add Popup Preset</a>
+    </div>
+    <div class="kiku-card__body" style="display:grid; gap:14px;">
+      <div style="background:#111; color:#FEF5E1; border-radius:16px; padding:16px; display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:84px;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <span id="adminPopupDot" style="width:12px; height:12px; border-radius:999px; background:#22D3EE; display:inline-block;"></span>
+          <div>
+            <div id="adminPopupApp" style="font-family:'JetBrains Mono',monospace; font-size:11px; color:#22D3EE; text-transform:uppercase;">OLED READY · DISPLAY LOOP</div>
+            <div id="adminPopupTitle" style="font-weight:700; font-size:15px;">Tap a preset below to test popup</div>
+            <div id="adminPopupMsg" style="font-size:12px; opacity:0.75;">WhatsApp, Call Ringing, Snapchat &amp; Video Loops</div>
+          </div>
+        </div>
+        <span id="adminPopupBadge" style="font-family:'JetBrains Mono',monospace; font-size:11px; padding:5px 10px; border-radius:999px; background:rgba(255,255,255,0.12);">24 FPS</span>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button type="button" onclick="previewAdminPopup('WHATSAPP', 'WhatsApp: Kabir', 'Hey! Keychain ready hai?', '#25D366', 'MSG')" style="padding:8px 14px; border-radius:10px; border:1.5px solid #25D366; background:#ecfdf5; color:#065f46; font-weight:700; font-size:12px; cursor:pointer;">💬 WhatsApp Message</button>
+        <button type="button" onclick="previewAdminPopup('CALL', 'Incoming Call: Mom', 'Ringing on KIKU Buzzer...', '#ED4027', 'RINGING')" style="padding:8px 14px; border-radius:10px; border:1.5px solid #ED4027; background:#fef2f2; color:#991b1b; font-weight:700; font-size:12px; cursor:pointer;">📞 Call Ringing</button>
+        <button type="button" onclick="previewAdminPopup('SNAPCHAT', 'Snapchat: Ari', 'New Snap received 👀', '#eab308', 'SNAP')" style="padding:8px 14px; border-radius:10px; border:1.5px solid #eab308; background:#fefce8; color:#854d0e; font-weight:700; font-size:12px; cursor:pointer;">👻 Snapchat Snap</button>
+        <button type="button" onclick="previewAdminPopup('VIDEO_LOOP', 'Display Video: Cyber Boot', 'Playing 24fps OLED intro loop', '#22D3EE', 'VIDEO')" style="padding:8px 14px; border-radius:10px; border:1.5px solid #0891b2; background:#ecfeff; color:#155e75; font-weight:700; font-size:12px; cursor:pointer;">🎬 Display Video Anim</button>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; font-size:12px; border-top:1px solid rgba(20,20,20,0.08); padding-top:10px;">
+        <a href="/admin/store/displayanimation/add/" style="font-weight:700;">+ New Display Animation</a>
+        <span style="opacity:0.3;">|</span>
+        <a href="/admin/store/firmwareupdate/add/" style="font-weight:700;">+ New Firmware Update</a>
+        <span style="opacity:0.3;">|</span>
+        <a href="/admin/store/soundprofile/add/" style="font-weight:700;">+ New Ringtone</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Requirements & Requests -->
+  <div class="kiku-card">
+    <div class="kiku-card__head">
+      <h2>User Requirements &amp; Requests</h2>
+      <a href="/admin/store/userrequirement/" style="font-size:12px; font-weight:600;">Handle All →</a>
+    </div>
+    {% if stats.recent_requirements %}
+      <div style="overflow-x:auto;">
+        <table class="kiku-table">
+          <thead>
+            <tr>
+              <th>Requirement</th>
+              <th>Priority</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in stats.recent_requirements %}
+              <tr>
+                <td><a href="/admin/store/userrequirement/{{ r.id }}/change/" style="font-weight:700;">{{ r.title }}</a></td>
+                <td><span class="badge badge--status">{{ r.priority }}</span></td>
+                <td><span class="badge {% if r.status == 'DONE' %}badge--paid{% else %}badge--unpaid{% endif %}">{{ r.status }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="kiku-card__body" style="font-size:13px; color:rgba(20,20,20,0.6);">
+        No requirements logged yet. <a href="/admin/store/userrequirement/add/" style="font-weight:700;">+ Add Requirement</a> · <a href="/admin/auth/user/" style="font-weight:700;">Manage Users</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+  function previewAdminPopup(app, title, msg, color, badge) {
+    document.getElementById("adminPopupDot").style.background = color;
+    document.getElementById("adminPopupApp").style.color = color;
+    document.getElementById("adminPopupApp").textContent = app + " POPUP PREVIEW";
+    document.getElementById("adminPopupTitle").textContent = title;
+    document.getElementById("adminPopupMsg").textContent = msg;
+    document.getElementById("adminPopupBadge").textContent = badge;
+  }
+</script>
 
 <!-- Collapsible Full Model List -->
 <details class="kiku-advanced">

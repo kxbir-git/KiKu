@@ -1,10 +1,23 @@
 from datetime import timedelta
 from django import template
+from django.contrib.auth import get_user_model
 from django.db.models import Sum
 from django.utils import timezone
-from store.models import Order, Product, SiteSettings, SiteVisit, SoundProfile, WaitlistSignup
+from store.models import (
+    DisplayAnimation,
+    FirmwareUpdate,
+    NotificationPreset,
+    Order,
+    Product,
+    SiteSettings,
+    SiteVisit,
+    SoundProfile,
+    UserRequirement,
+    WaitlistSignup,
+)
 
 register = template.Library()
+User = get_user_model()
 
 
 @register.simple_tag
@@ -46,6 +59,15 @@ def get_kilu_dashboard_stats():
         "waitlist_count": WaitlistSignup.objects.count(),
         "products_count": Product.objects.count(),
         "sounds_count": SoundProfile.objects.filter(is_active=True).count(),
+        "users_count": User.objects.count(),
+        "active_updates_count": FirmwareUpdate.objects.filter(is_active=True).count(),
+        "latest_update": FirmwareUpdate.objects.filter(is_active=True).first(),
+        "active_animations_count": DisplayAnimation.objects.filter(is_active=True).count(),
+        "animations": DisplayAnimation.objects.filter(is_active=True)[:6],
+        "active_notifications_count": NotificationPreset.objects.filter(is_active=True).count(),
+        "notifications": NotificationPreset.objects.filter(is_active=True)[:6],
+        "open_requirements_count": UserRequirement.objects.exclude(status__in=["DONE", "REJECTED"]).count(),
+        "recent_requirements": UserRequirement.objects.order_by("-created_at")[:5],
         "recent_orders": Order.objects.order_by("-created_at")[:6],
         "recent_waitlist": WaitlistSignup.objects.order_by("-created_at")[:5],
         "settings_obj": SiteSettings.get_solo(),

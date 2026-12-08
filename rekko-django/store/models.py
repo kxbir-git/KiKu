@@ -150,12 +150,14 @@ class SiteSettings(models.Model):
         ("ink", "Ink Black"),
     ]
     DISPLAY_FONT_CHOICES = [
+        ("Orbitron", "Orbitron (Robotic Geometric)"),
         ("Archivo", "Archivo (Condensed Bold)"),
         ("Space Grotesk", "Space Grotesk"),
         ("Syne", "Syne"),
         ("Oswald", "Oswald"),
     ]
     BODY_FONT_CHOICES = [
+        ("Chakra Petch", "Chakra Petch (Robotic Tech)"),
         ("Inter", "Inter"),
         ("Poppins", "Poppins"),
         ("DM Sans", "DM Sans"),
@@ -250,3 +252,118 @@ class SoundProfile(models.Model):
 
     def __str__(self):
         return f"{self.name} ({self.get_sound_type_display()})"
+
+
+class FirmwareUpdate(models.Model):
+    version = models.CharField(max_length=32, unique=True, help_text="e.g. v2.1.0")
+    title = models.CharField(max_length=140)
+    target_hardware = models.CharField(max_length=80, default="ESP32-C3 + SSD1306")
+    release_notes = models.TextField(blank=True)
+    is_mandatory = models.BooleanField(default=False)
+    is_active = models.BooleanField(default=True)
+    released_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Firmware / System Update"
+        verbose_name_plural = "Updates (Firmware & System)"
+        ordering = ["-released_at"]
+
+    def __str__(self):
+        return f"{self.version} — {self.title}"
+
+
+class DisplayAnimation(models.Model):
+    CATEGORY_CHOICES = [
+        ("EYE_THEME", "Eye Theme"),
+        ("VIDEO_LOOP", "Display Video Animation"),
+        ("ALERT_ANIM", "Alert / Reaction Animation"),
+    ]
+
+    name = models.CharField(max_length=80)
+    animation_key = models.SlugField(unique=True, help_text="e.g. boot-video, cyber-scan, heart-eyes")
+    category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, default="VIDEO_LOOP")
+    fps = models.PositiveIntegerField(default=24)
+    preview_color = models.CharField(max_length=16, default="#22D3EE")
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Display Video / Eye Animation"
+        verbose_name_plural = "Display Video & Eye Animations"
+        ordering = ["category", "name"]
+
+    def __str__(self):
+        return f"{self.name} ({self.get_category_display()})"
+
+
+class NotificationPreset(models.Model):
+    APP_CHOICES = [
+        ("WHATSAPP", "WhatsApp Message"),
+        ("CALL", "Call Ringing"),
+        ("SNAPCHAT", "Snapchat Snap Notification"),
+        ("SYSTEM", "System / Custom Alert"),
+    ]
+
+    app_type = models.CharField(max_length=20, choices=APP_CHOICES, default="WHATSAPP")
+    title = models.CharField(max_length=100, help_text="e.g. WhatsApp: Kabir")
+    message = models.CharField(max_length=180, help_text="e.g. Hey! Keychain ready hai?")
+    badge_color = models.CharField(max_length=16, default="#25D366")
+    sound_preset = models.CharField(max_length=24, default="chime")
+    eye_reaction = models.CharField(max_length=24, default="happy")
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Notification Popup Preset"
+        verbose_name_plural = "Notification Popups (WhatsApp / Call / Snap)"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"[{self.get_app_type_display()}] {self.title}"
+
+
+class UserRequirement(models.Model):
+    CATEGORY_CHOICES = [
+        ("HARDWARE", "Hardware"),
+        ("FIRMWARE", "Firmware / Updates"),
+        ("DISPLAY_ANIM", "Display Video / Animations"),
+        ("NOTIFICATIONS", "Notification Popups"),
+        ("STORE", "Store / Orders"),
+    ]
+    PRIORITY_CHOICES = [
+        ("LOW", "Low"),
+        ("MEDIUM", "Medium"),
+        ("HIGH", "High"),
+        ("URGENT", "Urgent"),
+    ]
+    STATUS_CHOICES = [
+        ("NEW", "New"),
+        ("IN_PROGRESS", "In Progress"),
+        ("DONE", "Done"),
+        ("REJECTED", "Rejected"),
+    ]
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="requirements",
+    )
+    contact_email = models.EmailField(blank=True)
+    title = models.CharField(max_length=160)
+    category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, default="HARDWARE")
+    description = models.TextField(blank=True)
+    priority = models.CharField(max_length=16, choices=PRIORITY_CHOICES, default="MEDIUM")
+    status = models.CharField(max_length=16, choices=STATUS_CHOICES, default="NEW")
+    admin_notes = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "User Requirement"
+        verbose_name_plural = "User Requirements & Requests"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.title} ({self.get_status_display()})"
