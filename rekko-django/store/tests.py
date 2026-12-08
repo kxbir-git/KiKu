@@ -44,6 +44,7 @@ class StoreEndToEndTests(TestCase):
         self.assertContains(home_resp, "/static/products/little-guy-tee.png")
         self.assertContains(home_resp, "/static/products/kiku-cap.png")
         self.assertNotContains(home_resp, "Admin Panel")
+        self.assertNotContains(home_resp, 'href="/admin/"')
 
         for prod in (self.neo, self.tee, self.cap):
             detail_resp = self.client.get(reverse("product_detail", args=[prod.slug]))
