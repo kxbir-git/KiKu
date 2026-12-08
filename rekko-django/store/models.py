@@ -44,6 +44,16 @@ class Product(models.Model):
     def spec_list(self):
         return [s.strip() for s in self.tech_specs.splitlines() if s.strip()]
 
+    @property
+    def image_url(self):
+        if self.image:
+            return self.image.url
+        for ext in ("png", "jpg", "jpeg", "webp"):
+            rel_path = f"products/{self.slug}.{ext}"
+            if (settings.BASE_DIR / "static" / rel_path).exists():
+                return f"{settings.STATIC_URL}{rel_path}"
+        return ""
+
     def __str__(self):
         return self.name
 

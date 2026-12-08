@@ -104,8 +104,8 @@
           {% if product.is_featured %}
             <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-kikuRed text-ivory mono text-[11px]">New</span>
           {% endif %}
-          {% if product.image %}
-            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover" />
+          {% if product.image_url %}
+            <img src="{{ product.image_url }}" alt="{{ product.name }}" class="w-full h-full object-cover" />
           {% else %}
             <div class="keycap-3d" style="width: 170px; background: {{ product.accent_hex }};">
               <div class="keycap-3d__top" style="font-size: 22px; background: {{ product.accent_hex }};">{{ product.name|truncatechars:6 }}</div>

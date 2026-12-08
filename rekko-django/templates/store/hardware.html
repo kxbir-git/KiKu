@@ -7,12 +7,15 @@
   <div class="rounded-3xl bg-kikuInk text-ivory p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border-2 border-kikuInk shadow-xl">
     <div class="flex items-center gap-5">
       <!-- Live OLED Eye Preview -->
-      <div id="oledPreview" class="w-28 h-16 rounded-2xl bg-black border-2 border-white/20 flex flex-col items-center justify-center gap-1.5 shrink-0 transition-all">
-        <div id="eyesRow" class="flex gap-3 transition-transform duration-200">
-          <span class="eye-box w-3.5 h-4 rounded bg-ivory transition-all"></span>
-          <span class="eye-box w-3.5 h-4 rounded bg-ivory transition-all"></span>
+      <div class="flex flex-col items-center gap-1.5 shrink-0">
+        <div id="oledPreview" class="w-36 h-20 rounded-2xl bg-black border-2 border-white/25 flex flex-col items-center justify-center gap-2 transition-all relative overflow-hidden shadow-[0_0_24px_rgba(34,211,238,0.18)]">
+          <div id="eyesRow" class="flex items-center gap-3.5 transition-transform duration-200">
+            <span id="eyeLeft" class="eye-box w-4 h-5 rounded-md transition-all duration-200" style="background: linear-gradient(180deg, #FACC15 0%, #FACC15 28%, #22D3EE 32%, #22D3EE 100%); box-shadow: 0 0 10px rgba(34,211,238,0.5);"></span>
+            <span id="eyeRight" class="eye-box w-4 h-5 rounded-md transition-all duration-200" style="background: linear-gradient(180deg, #FACC15 0%, #FACC15 28%, #22D3EE 32%, #22D3EE 100%); box-shadow: 0 0 10px rgba(34,211,238,0.5);"></span>
+          </div>
+          <span id="mouthBox" class="w-5 h-1 rounded-full transition-all duration-200" style="background: #22D3EE;"></span>
         </div>
-        <span id="mouthBox" class="w-4 h-1 rounded-full bg-ivory/80 transition-all"></span>
+        <span id="activeThemeBadge" class="mono text-[10px] text-kikuAmber/90">Theme: Dual Yellow-Cyan</span>
       </div>
 
       <div>
@@ -51,6 +54,30 @@
         <button type="button" data-face="sad" class="face-btn py-3 px-3 rounded-xl border-2 border-black/15 bg-white font-semibold text-sm hover:border-kikuInk">😢 Sad</button>
         <button type="button" data-face="angry" class="face-btn py-3 px-3 rounded-xl border-2 border-black/15 bg-white font-semibold text-sm hover:border-kikuInk">😠 Angry</button>
         <button type="button" data-face="sleep" class="face-btn py-3 px-3 rounded-xl border-2 border-black/15 bg-white font-semibold text-sm hover:border-kikuInk">😴 Sleep</button>
+      </div>
+
+      <div class="pt-2 border-t border-black/10">
+        <div class="mono text-[11px] text-black/60 mb-2.5">Try Hardware Eye Themes</div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <button type="button" data-theme="dual-cyan" data-theme-label="Dual Yellow-Cyan" class="theme-btn py-2.5 px-3 rounded-xl border-2 border-kikuInk bg-kikuInk text-ivory text-xs font-semibold flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full shrink-0" style="background: linear-gradient(180deg, #FACC15 45%, #22D3EE 55%);"></span> Dual OLED
+          </button>
+          <button type="button" data-theme="vermilion" data-theme-label="KIKU Vermilion" class="theme-btn py-2.5 px-3 rounded-xl border-2 border-black/15 bg-white text-xs font-semibold hover:border-kikuInk flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-kikuRed shrink-0"></span> Vermilion
+          </button>
+          <button type="button" data-theme="cyber" data-theme-label="Cyber Matrix" class="theme-btn py-2.5 px-3 rounded-xl border-2 border-black/15 bg-white text-xs font-semibold hover:border-kikuInk flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-emerald-400 shrink-0"></span> Cyber Green
+          </button>
+          <button type="button" data-theme="amber" data-theme-label="Retro Amber" class="theme-btn py-2.5 px-3 rounded-xl border-2 border-black/15 bg-white text-xs font-semibold hover:border-kikuInk flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-amber-400 shrink-0"></span> Retro Amber
+          </button>
+          <button type="button" data-theme="ivory" data-theme-label="Mono Ivory" class="theme-btn py-2.5 px-3 rounded-xl border-2 border-black/15 bg-white text-xs font-semibold hover:border-kikuInk flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-ivory border border-black/30 shrink-0"></span> Mono Ivory
+          </button>
+          <button type="button" data-theme="violet" data-theme-label="Violet Glitch" class="theme-btn py-2.5 px-3 rounded-xl border-2 border-black/15 bg-white text-xs font-semibold hover:border-kikuInk flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-purple-400 shrink-0"></span> Violet Glitch
+          </button>
+        </div>
       </div>
 
       <div class="pt-2 border-t border-black/10">
@@ -251,18 +278,153 @@
     }
   });
 
+  const EYE_THEMES = {
+    "dual-cyan": {
+      eyeBg: "linear-gradient(180deg, #FACC15 0%, #FACC15 28%, #22D3EE 32%, #22D3EE 100%)",
+      mouthBg: "#22D3EE",
+      glow: "0 0 10px rgba(34,211,238,0.55)",
+      boxShadow: "0 0 24px rgba(34,211,238,0.22)",
+    },
+    vermilion: {
+      eyeBg: "#ED4027",
+      mouthBg: "#F6F5F0",
+      glow: "0 0 10px rgba(237,64,39,0.6)",
+      boxShadow: "0 0 24px rgba(237,64,39,0.22)",
+    },
+    cyber: {
+      eyeBg: "#22C55E",
+      mouthBg: "#4ADE80",
+      glow: "0 0 10px rgba(34,197,94,0.6)",
+      boxShadow: "0 0 24px rgba(34,197,94,0.22)",
+    },
+    amber: {
+      eyeBg: "#FBBF24",
+      mouthBg: "#F59E0B",
+      glow: "0 0 10px rgba(251,191,36,0.55)",
+      boxShadow: "0 0 24px rgba(251,191,36,0.2)",
+    },
+    ivory: {
+      eyeBg: "#F6F5F0",
+      mouthBg: "#E5E2D9",
+      glow: "0 0 8px rgba(246,245,240,0.45)",
+      boxShadow: "0 0 20px rgba(246,245,240,0.14)",
+    },
+    violet: {
+      eyeBg: "linear-gradient(180deg, #C084FC 0%, #38BDF8 100%)",
+      mouthBg: "#C084FC",
+      glow: "0 0 10px rgba(192,132,252,0.6)",
+      boxShadow: "0 0 24px rgba(192,132,252,0.22)",
+    },
+  };
+
+  const oledPreview = document.getElementById("oledPreview");
+  const eyesRow = document.getElementById("eyesRow");
+  const eyeLeft = document.getElementById("eyeLeft");
+  const eyeRight = document.getElementById("eyeRight");
+  const mouthBox = document.getElementById("mouthBox");
+  const activeThemeBadge = document.getElementById("activeThemeBadge");
+  let currentFace = "normal";
+
+  function applyEyeTheme(themeKey, label) {
+    const t = EYE_THEMES[themeKey] || EYE_THEMES["dual-cyan"];
+    eyeLeft.style.background = t.eyeBg;
+    eyeRight.style.background = t.eyeBg;
+    eyeLeft.style.boxShadow = t.glow;
+    eyeRight.style.boxShadow = t.glow;
+    mouthBox.style.background = t.mouthBg;
+    oledPreview.style.boxShadow = t.boxShadow;
+    activeThemeBadge.textContent = `Theme: ${label}`;
+  }
+
+  function applyFacePreview(face) {
+    currentFace = face;
+    eyeLeft.style.transform = "";
+    eyeRight.style.transform = "";
+    eyeLeft.style.height = "20px";
+    eyeRight.style.height = "20px";
+    eyeLeft.style.borderRadius = "6px";
+    eyeRight.style.borderRadius = "6px";
+    mouthBox.style.width = "20px";
+    mouthBox.style.height = "4px";
+    mouthBox.style.borderRadius = "9999px";
+
+    if (face === "happy") {
+      eyeLeft.style.height = "10px";
+      eyeRight.style.height = "10px";
+      eyeLeft.style.borderRadius = "9999px 9999px 2px 2px";
+      eyeRight.style.borderRadius = "9999px 9999px 2px 2px";
+      mouthBox.style.width = "22px";
+      mouthBox.style.height = "6px";
+    } else if (face === "sad") {
+      eyeLeft.style.transform = "rotate(-12deg) translateY(2px)";
+      eyeRight.style.transform = "rotate(12deg) translateY(2px)";
+      eyeLeft.style.height = "14px";
+      eyeRight.style.height = "14px";
+      mouthBox.style.width = "14px";
+    } else if (face === "angry") {
+      eyeLeft.style.transform = "rotate(14deg)";
+      eyeRight.style.transform = "rotate(-14deg)";
+      eyeLeft.style.height = "14px";
+      eyeRight.style.height = "14px";
+      mouthBox.style.width = "18px";
+    } else if (face === "sleep") {
+      eyeLeft.style.height = "3px";
+      eyeRight.style.height = "3px";
+      mouthBox.style.width = "8px";
+      mouthBox.style.height = "8px";
+    }
+  }
+
+  function triggerEyeAnim(anim) {
+    if (anim === "blink") {
+      eyeLeft.style.height = "2px";
+      eyeRight.style.height = "2px";
+      setTimeout(() => applyFacePreview(currentFace), 220);
+    } else if (anim === "look-left") {
+      eyesRow.style.transform = "translateX(-12px)";
+      setTimeout(() => (eyesRow.style.transform = ""), 900);
+    } else if (anim === "look-right") {
+      eyesRow.style.transform = "translateX(12px)";
+      setTimeout(() => (eyesRow.style.transform = ""), 900);
+    } else if (anim === "confused") {
+      eyeLeft.style.transform = "translateY(-4px) scale(1.15)";
+      eyeRight.style.transform = "translateY(3px) scale(0.8)";
+      setTimeout(() => applyFacePreview(currentFace), 950);
+    }
+  }
+
+  document.querySelectorAll(".theme-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".theme-btn").forEach((b) => {
+        b.className = "theme-btn py-2.5 px-3 rounded-xl border-2 border-black/15 bg-white text-xs font-semibold hover:border-kikuInk flex items-center gap-2";
+      });
+      btn.className = "theme-btn py-2.5 px-3 rounded-xl border-2 border-kikuInk bg-kikuInk text-ivory text-xs font-semibold flex items-center gap-2";
+      applyEyeTheme(btn.dataset.theme, btn.dataset.themeLabel);
+      if (!simMode && (!rxChar || !bleDevice?.gatt?.connected)) {
+        simToggle.checked = true;
+        simMode = true;
+        setStatus("sim", "Simulation Mode");
+      }
+      sendBLE({ cmd: "theme", value: btn.dataset.theme });
+    });
+  });
+
   document.querySelectorAll(".face-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".face-btn").forEach((b) => {
         b.className = "face-btn py-3 px-3 rounded-xl border-2 border-black/15 bg-white font-semibold text-sm hover:border-kikuInk";
       });
       btn.className = "face-btn py-3 px-3 rounded-xl border-2 border-kikuInk bg-kikuInk text-ivory font-semibold text-sm";
+      applyFacePreview(btn.dataset.face);
       sendBLE({ cmd: "face", value: btn.dataset.face });
     });
   });
 
   document.querySelectorAll(".anim-btn").forEach((btn) => {
-    btn.addEventListener("click", () => sendBLE({ cmd: "anim", value: btn.dataset.anim }));
+    btn.addEventListener("click", () => {
+      triggerEyeAnim(btn.dataset.anim);
+      sendBLE({ cmd: "anim", value: btn.dataset.anim });
+    });
   });
 
   let bTimer;

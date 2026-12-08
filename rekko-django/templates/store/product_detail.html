@@ -5,8 +5,8 @@
 <section class="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid lg:grid-cols-2 gap-12 items-start">
   <!-- Product Gallery -->
   <div class="rounded-3xl bg-ivory2 border-2 border-black/10 aspect-square flex items-center justify-center p-8">
-    {% if product.image %}
-      <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover rounded-2xl" />
+    {% if product.image_url %}
+      <img src="{{ product.image_url }}" alt="{{ product.name }}" class="w-full h-full object-cover rounded-2xl" />
     {% else %}
       <div id="previewBox" class="w-56 h-56 rounded-3xl border-4 border-rekkoInk shadow-[0_14px_0_#141414] flex items-center justify-center text-ivory font-display font-bold text-3xl" style="background: {{ product.accent_hex }};">
         {{ product.name|truncatechars:8 }}
