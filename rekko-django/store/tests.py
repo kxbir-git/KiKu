@@ -56,6 +56,8 @@ class StoreEndToEndTests(TestCase):
         for theme_key in ("dual-cyan", "vermilion", "cyber", "amber", "ivory", "violet"):
             self.assertContains(resp, f'data-theme="{theme_key}"')
         self.assertContains(resp, "applyEyeTheme")
+        self.assertContains(resp, "/static/products/neo-keychain.png")
+        self.assertNotContains(resp, "/static/kiku-breadboard-wiring.png")
 
     def test_order_checkout_api_end_to_end(self):
         resp = self.client.post(
