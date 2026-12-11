@@ -664,6 +664,35 @@
       .perks ul, .footer__grid { grid-template-columns: 1fr; }
       .perks li + li { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
     }
+    /* Animated KIKU Cursor Buddy */
+    #kikuCursorBuddy {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 52px;
+      height: 52px;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0;
+      will-change: transform, opacity;
+      transition: opacity 0.25s ease;
+      filter: drop-shadow(0 8px 14px rgba(20, 20, 20, 0.22));
+    }
+    #kikuCursorBuddy.is-active { opacity: 1; }
+    #kikuCursorBuddy .buddy-eye-normal {
+      transition: transform 0.14s ease, opacity 0.14s ease;
+      transform-origin: center;
+    }
+    #kikuCursorBuddy .buddy-eye-happy {
+      opacity: 0;
+      transition: opacity 0.14s ease;
+    }
+    #kikuCursorBuddy.is-happy .buddy-eye-normal { opacity: 0; }
+    #kikuCursorBuddy.is-happy .buddy-eye-happy { opacity: 1; }
+    #kikuCursorBuddy.is-blink .buddy-eye-normal { transform: scaleY(0.15); }
+    @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+      #kikuCursorBuddy { display: none !important; }
+    }
   </style>
 </head>
 <body data-theme="ivory">
@@ -1170,6 +1199,119 @@
         textEl.textContent = oledFrames[frameIdx].text;
       }, 2200);
     }
+  </script>
+
+  <!-- Animated KIKU Robot Cursor Buddy -->
+  <div id="kikuCursorBuddy" aria-hidden="true">
+    <svg viewBox="0 0 120 120" style="width:100%;height:100%;overflow:visible;">
+      <defs>
+        <linearGradient id="kikuShellGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FFFFFF" />
+          <stop offset="65%" stop-color="#EBF2FF" />
+          <stop offset="100%" stop-color="#D7E3FC" />
+        </linearGradient>
+        <linearGradient id="kikuAccentBlue" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#4CC9FF" />
+          <stop offset="100%" stop-color="#29A8F6" />
+        </linearGradient>
+        <filter id="kikuMintGlow" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="2.4" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+      <path d="M40 24 C42 13, 78 13, 80 24 Z" fill="url(#kikuAccentBlue)" />
+      <ellipse cx="18" cy="64" rx="8" ry="16" fill="url(#kikuAccentBlue)" />
+      <ellipse cx="102" cy="64" rx="8" ry="16" fill="url(#kikuAccentBlue)" />
+      <rect x="20" y="21" width="80" height="78" rx="30" fill="url(#kikuShellGrad)" stroke="#141414" stroke-width="3" />
+      <rect x="30" y="34" width="60" height="50" rx="18" fill="#090D16" />
+      <path d="M36 42 C46 37, 74 37, 84 42" stroke="rgba(255,255,255,0.14)" stroke-width="2.5" stroke-linecap="round" fill="none" />
+      <g id="kikuBuddyEyes" filter="url(#kikuMintGlow)">
+        <rect class="buddy-eye-normal" x="42" y="51" width="9" height="14" rx="4.5" fill="#4ADE80" />
+        <rect class="buddy-eye-normal" x="69" y="51" width="9" height="14" rx="4.5" fill="#4ADE80" />
+        <path class="buddy-eye-happy" d="M40 60 Q46.5 48 53 60" stroke="#4ADE80" stroke-width="5" stroke-linecap="round" fill="none" />
+        <path class="buddy-eye-happy" d="M67 60 Q73.5 48 80 60" stroke="#4ADE80" stroke-width="5" stroke-linecap="round" fill="none" />
+      </g>
+    </svg>
+  </div>
+
+  <script>
+    (function () {
+      const buddy = document.getElementById("kikuCursorBuddy");
+      const eyes = document.getElementById("kikuBuddyEyes");
+      if (!buddy || window.matchMedia("(hover: none), (pointer: coarse)").matches) return;
+
+      let targetX = window.innerWidth / 2;
+      let targetY = window.innerHeight / 2;
+      let curX = targetX;
+      let curY = targetY;
+      let velX = 0;
+      let velY = 0;
+      let clickBounce = 0;
+      let started = false;
+
+      window.addEventListener("mousemove", (e) => {
+        targetX = e.clientX + 20;
+        targetY = e.clientY + 20;
+        if (!started) {
+          curX = targetX;
+          curY = targetY;
+          started = true;
+          buddy.classList.add("is-active");
+        }
+      }, { passive: true });
+
+      document.addEventListener("mouseleave", () => buddy.classList.remove("is-active"));
+      document.addEventListener("mouseenter", () => { if (started) buddy.classList.add("is-active"); });
+
+      document.addEventListener("mouseover", (e) => {
+        if (e.target.closest("a, button, input, select, summary, [role='button']")) {
+          buddy.classList.add("is-happy");
+        } else {
+          buddy.classList.remove("is-happy");
+        }
+      }, { passive: true });
+
+      window.addEventListener("mousedown", () => {
+        clickBounce = 1;
+        buddy.classList.add("is-happy");
+        setTimeout(() => {
+          if (!document.querySelector("a:hover, button:hover")) buddy.classList.remove("is-happy");
+        }, 280);
+      });
+
+      setInterval(() => {
+        if (!started || buddy.classList.contains("is-happy")) return;
+        buddy.classList.add("is-blink");
+        setTimeout(() => buddy.classList.remove("is-blink"), 150);
+      }, 3400);
+
+      function tick(now) {
+        const dx = targetX - curX;
+        const dy = targetY - curY;
+        velX = velX * 0.68 + dx * 0.14;
+        velY = velY * 0.68 + dy * 0.14;
+        curX += velX;
+        curY += velY;
+
+        clickBounce *= 0.84;
+        const floatY = Math.sin(now * 0.004) * 3.5;
+        const tilt = Math.max(-18, Math.min(18, velX * 0.9 - 6));
+        const scale = 1 + clickBounce * 0.22;
+
+        buddy.style.transform = `translate3d(${curX.toFixed(1)}px, ${(curY + floatY - clickBounce * 10).toFixed(1)}px, 0) rotate(${tilt.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+
+        if (eyes) {
+          const ex = Math.max(-3.5, Math.min(3.5, dx * 0.05));
+          const ey = Math.max(-2.5, Math.min(2.5, dy * 0.05));
+          eyes.setAttribute("transform", `translate(${ex.toFixed(1)}, ${ey.toFixed(1)})`);
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
   </script>
 </body>
 </html>
