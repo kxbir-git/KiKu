@@ -1,0 +1,15 @@
+# Netlify configuration for KIKU static storefront (rekko-clone/)
+# NOTE: Netlify hosts static sites only — it does NOT run Django (manage.py / Gunicorn / SQLite).
+# To deploy the full KIKU Django backend (/owner/, /track-order/, live Orders & DB),
+# use Render (rekko-django/render.yaml) or Railway (rekko-django/Dockerfile / Procfile).
+
+[build]
+  publish = "rekko-clone"
+  command = "echo 'Publishing KIKU static storefront from rekko-clone/'"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

@@ -78,6 +78,38 @@ flowchart LR
 
 ---
 
+## KIKU Buddy Lineup — How to Build & Sell Each Variant
+
+All 4 KIKU buddies share the same **ESP32-C3 SuperMini + 0.96" SSD1306 OLED + Piezo Buzzer + 300mAh LiPo + TP4056** core electronics and run `firmware/main.py`, while differing in enclosure geometry, mounts, optional tactile inputs, and default `/hardware/` Buddy Themes:
+
+| Product | Slug | Hardware Structure & Extras | Default Buddy Theme (`/hardware/`) |
+|---|---|---|---|
+| **Neo Keychain** | `neo-keychain` | Standard snap-fit `case/keychain_case.scad` + top split-ring loop + optional MX switch cap | `dual-cyan` (Dual Yellow-Cyan) |
+| **Mochi Keychain** | `mochi-keychain` | Soft-curve rounded mochi shell (fillet `R=10mm`, matte pastel PLA/TPU) + steel split-ring | `mochi-pastel` (Mochi Pastel) |
+| **Gaming Keychain** | `gaming-keychain` | Mini handheld shell + 6×6mm tactile micro-switches (D-pad / A & B wired to `GPIO 2`, `GPIO 3`, `GPIO 5` → `GND` with `PULL_UP`) | `gaming-arcade` (Gaming Arcade) |
+| **Clip Headphones Buddy** | `clip-headphones-buddy` | Compact square shell + rear spring-loaded clip mount (12–38mm band clearance) + foam grip pad | `headphone-pulse` (Headphone Pulse) |
+
+### Variant-Specific Build Notes
+1. **Mochi Keychain:** Print the outer shell in pastel matte PLA or soft TPU (`0.16mm` layer height, `20%` gyroid infill) for a smooth pebble feel. Use the same OLED + ESP32-C3 + 300mAh LiPo stack.
+2. **Gaming Keychain:** Add 2–4 momentary tactile switches (`6×6×4.3mm` or `4×4mm` SMD) on the front PCB/perfboard below the OLED. Wire one leg of each button to `GND` and the signal legs to free GPIOs (`GPIO 2`, `GPIO 3`, `GPIO 5`, `GPIO 10`) configured with `Pin.PULL_UP` to trigger face swaps and chiptune SFX.
+3. **Clip Headphones Buddy:** Print or attach a spring-steel / PETG clip bracket (`12–38mm` jaw opening) to the back cover with `M2 × 6mm` brass heat-set inserts + thin EVA foam pad so it grips headphone headbands or desk edges without scratching.
+
+---
+
+## Component Sources (Where to Buy for Manufacturing)
+
+| Component | Recommended Spec | Sourcing Options (India & Global) |
+|---|---|---|
+| **ESP32-C3 SuperMini** | Type-C, BLE 5.0, 4MB Flash | Robu.in, Evelta, ElectronicsComp, AliExpress (Tenstar Robot) |
+| **0.96" I2C OLED** | SSD1306 128×64 (4-pin `VCC/GND/SDA/SCL`) — Dual Yellow-Blue or White | Robu.in, Quartz Components, MakerBazaar, LCSC / AliExpress |
+| **Passive Piezo Buzzer** | 3.3V–5V SMD or 12mm × 9.5mm passive buzzer | Robu.in, Evelta, ElectronicsComp |
+| **300mAh 3.7V LiPo** | 502030 size (`30 × 20 × 5 mm`) with JST/wire leads | Robu.in, MakerBazaar, FlyRobo, AliExpress |
+| **TP4056 USB-C Charger** | 1A LiPo charger module (with DW01 protection IC) | Robu.in, ElectronicsComp, Amazon India |
+| **Tactile Switches & Slide Switch** | `SS-12D00G3` mini slide switch + `6×6mm` tactile buttons (Gaming) | Evelta, ElectronicsComp, LCSC |
+| **3D Printing & Clips** | Matte PLA / PETG / TPU filament, `25mm` split-rings, `M2` inserts, spring clips | Wol3D, Bambu Lab, 3Ding, local hardware/keychain wholesalers |
+
+---
+
 ## Step-by-Step Firmware Flashing
 
 ```powershell
@@ -110,3 +142,23 @@ python manage.py runserver
 - **Hardware Control UI (Web Bluetooth + Simulation Mode):** `http://127.0.0.1:8000/hardware/`
 - **KIKU Admin Command Center:** `http://127.0.0.1:8000/admin/`
   - Track **Website Visits** (7-day chart), manage **Orders & Payments**, customize **Theme & Fonts**, send **Email Updates**, and upload **Notification Sounds & Call Ringtones**.
+
+
+## How can i run this project
+1. Start the Django Website
+cd c:\Project\Kiku\rekko-django
+.\venv\Scripts\Activate.ps1
+python manage.py migrate
+python manage.py seed_store
+python manage.py runserver
+
+## Open in Your Browser
+Storefront (Home & Catalog): http://127.0.0.1:8000/
+Hardware UI (Web Bluetooth + Buddy Themes): http://127.0.0.1:8000/hardware/
+Owner Store Manager (Add Products, Sold Out/Available, Orders): http://127.0.0.1:8000/owner/ (log in with your staff/superuser account)
+KIKU Admin Command Center: http://127.0.0.1:8000/admin/
+
+## Run the Test Suite (Optional)
+powershell
+cd c:\Project\Kiku\rekko-django
+.\venv\Scripts\python.exe manage.py test store -v 2.
