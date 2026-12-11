@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}{{ site_settings.site_name|default:"KIKU" }} — Tech with personality{% endblock %}</title>
-  <link rel="icon" type="image/png" href="/static/favicon.png" />
-  <link rel="shortcut icon" href="/static/favicon.ico" />
-  <link rel="apple-touch-icon" href="/static/favicon.png" />
+  <link rel="icon" type="image/png" href="/static/favicon.png?v=3" />
+  <link rel="shortcut icon" href="/static/favicon.ico?v=3" />
+  <link rel="apple-touch-icon" href="/static/favicon.png?v=3" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -31,8 +31,8 @@
       --ease: cubic-bezier(0.16, 1, 0.3, 1);
       --pad: clamp(16px, 3.4vw, 48px);
       --wrap: 1440px;
-      --head-h: 68px;
-      --ann-h: 36px;
+      --head-h: 70px;
+      --ann-h: 0px;
     }
 
     body[data-theme="red"] {
@@ -194,6 +194,37 @@
     @media (prefers-reduced-motion: reduce) {
       .reveal-up { opacity: 1; transform: none; transition: none; }
       .brand-dot, .hero-float, .footer__track { animation: none !important; }
+      #kikuCursorBuddy { display: none !important; }
+    }
+
+    /* Animated KIKU Cursor Buddy */
+    #kikuCursorBuddy {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 52px;
+      height: 52px;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0;
+      will-change: transform, opacity;
+      transition: opacity 0.25s ease;
+      filter: drop-shadow(0 8px 14px rgba(20, 20, 20, 0.22));
+    }
+    #kikuCursorBuddy.is-active { opacity: 1; }
+    #kikuCursorBuddy .buddy-eye-normal {
+      transition: transform 0.14s ease, opacity 0.14s ease;
+      transform-origin: center;
+    }
+    #kikuCursorBuddy .buddy-eye-happy {
+      opacity: 0;
+      transition: opacity 0.14s ease;
+    }
+    #kikuCursorBuddy.is-happy .buddy-eye-normal { opacity: 0; }
+    #kikuCursorBuddy.is-happy .buddy-eye-happy { opacity: 1; }
+    #kikuCursorBuddy.is-blink .buddy-eye-normal { transform: scaleY(0.15); }
+    @media (hover: none), (pointer: coarse) {
+      #kikuCursorBuddy { display: none !important; }
     }
 
     /* Floating 3D Keycap */
@@ -321,43 +352,40 @@
 </head>
 <body data-theme="{{ site_settings.default_theme|default:'ivory' }}">
 
-  <!-- Announcement Bar -->
-  <div class="announce">
-    <div class="announce__msgs" id="announceMsgs">
-      <span class="is-on">{{ site_settings.announcement_text|default:"Free delivery on orders over Rs. 5,000 · Cash on delivery available" }}</span>
-      <span>Cash on delivery available</span>
-      <span>Neo is here · Shop the launch</span>
-      <span>Easy 7-day returns</span>
-    </div>
-  </div>
+  <!-- Announcement Bar (Paused) -->
 
   <!-- Sticky Header -->
   <header class="site-header" id="siteHeader">
-    <div style="max-width: var(--wrap); margin: 0 auto; padding: 0 var(--pad); height: var(--head-h); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px;">
-      <div class="flex items-center">
+    <div class="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-10 h-[70px] flex items-center justify-between gap-4">
+      <div class="flex items-center gap-6">
         <button type="button" onclick="toggleMobileMenu()" class="md:hidden p-2 -ml-2 rounded-lg hover:bg-black/10 text-xl" aria-label="Menu">☰</button>
-        <nav class="hidden md:flex gap-7 text-[15px] font-medium">
-          <a href="{% url 'home' %}#shop" class="hover:opacity-70">Shop all</a>
-          <a href="{% url 'home' %}#neo" class="hover:opacity-70">Neo</a>
-          <a href="{% url 'hardware_studio' %}" class="hover:opacity-70">Hardware UI</a>
-          <a href="{% url 'home' %}#about" class="hover:opacity-70">About</a>
+        <a href="{% url 'home' %}" class="brand-logo shrink-0 group">
+          <img src="/static/kiku-logo.png" alt="KIKU Mascot" class="w-9 h-9 object-contain shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3" />
+          <span>KIKU</span>
+        </a>
+        <nav class="hidden md:flex items-center gap-6 text-[14px] font-semibold tracking-tight">
+          <a href="{% url 'home' %}#shop" class="px-2.5 py-1.5 rounded-full hover:bg-black/5 transition">Shop all</a>
+          <a href="{% url 'home' %}#neo" class="px-2.5 py-1.5 rounded-full hover:bg-black/5 transition">Buddies</a>
+          <a href="{% url 'hardware_studio' %}" class="px-2.5 py-1.5 rounded-full hover:bg-black/5 transition">Hardware UI</a>
+          <a href="{% url 'home' %}#about" class="px-2.5 py-1.5 rounded-full hover:bg-black/5 transition">About</a>
         </nav>
       </div>
 
-      <a href="{% url 'home' %}" class="brand-logo justify-self-center">
-        <span class="brand-dot"></span> KIKU
-      </a>
-
-      <div class="flex items-center justify-end gap-2 sm:gap-3">
-        {% if user.is_authenticated %}
-          <a href="{% url 'profile' %}" class="hidden sm:inline text-sm font-medium hover:underline">{{ user.username }}</a>
-        {% else %}
-          <a href="{% url 'login' %}" class="hidden sm:inline text-sm font-medium hover:underline">Login</a>
+      <div class="flex items-center justify-end gap-2.5 sm:gap-4">
+        {% if user.is_staff %}
+          <a href="{% url 'owner_dashboard' %}" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-black/20 text-xs font-semibold hover:bg-kikuInk hover:text-ivory transition">Store Manager</a>
         {% endif %}
-        <a href="{% url 'home' %}#neo" class="btn-kiku btn-kiku--sm hidden sm:inline-flex">Shop Neo</a>
-        <button onclick="openCartDrawer()" class="relative grid place-items-center w-10 h-10 sm:w-11 sm:h-11 rounded-full hover:bg-black/10 transition" aria-label="Cart">
-          🛒
-          <span id="navCartCount" class="absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-kikuRed text-ivory text-[11px] font-bold leading-[18px] text-center">0</span>
+        {% if user.is_authenticated %}
+          <a href="{% url 'profile' %}" class="hidden sm:inline text-sm font-semibold hover:text-kikuRed transition">{{ user.username }}</a>
+        {% else %}
+          <a href="{% url 'login' %}" class="hidden sm:inline text-sm font-semibold hover:text-kikuRed transition">Login</a>
+        {% endif %}
+        <a href="{% url 'home' %}#shop" class="btn-kiku btn-kiku--sm hidden sm:inline-flex">Shop Now</a>
+        <button onclick="openCartDrawer()" class="relative grid place-items-center w-10 h-10 rounded-full border border-black/15 bg-white/70 hover:bg-kikuInk hover:text-ivory transition" aria-label="Cart">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          <span id="navCartCount" class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-kikuRed text-ivory text-[11px] font-bold leading-[18px] text-center">0</span>
         </button>
       </div>
     </div>
@@ -365,17 +393,19 @@
     <!-- Mobile Dropdown Nav -->
     <div id="mobileMenu" class="hidden md:hidden border-t border-black/10 bg-ivory px-5 py-4 space-y-3 text-base font-semibold">
       <a href="{% url 'home' %}#shop" onclick="toggleMobileMenu()" class="block py-1">Shop all</a>
-      <a href="{% url 'home' %}#neo" onclick="toggleMobileMenu()" class="block py-1">Neo Keychain</a>
+      <a href="{% url 'home' %}#neo" onclick="toggleMobileMenu()" class="block py-1">Buddies</a>
       <a href="{% url 'hardware_studio' %}" onclick="toggleMobileMenu()" class="block py-1">Hardware UI (BLE)</a>
-      <a href="{% url 'home' %}#sounds" onclick="toggleMobileMenu()" class="block py-1">Sounds &amp; Ringtones</a>
       <a href="{% url 'home' %}#about" onclick="toggleMobileMenu()" class="block py-1">About</a>
+      {% if user.is_staff %}
+        <a href="{% url 'owner_dashboard' %}" onclick="toggleMobileMenu()" class="block py-1 text-kikuRed">Store Manager</a>
+      {% endif %}
       <div class="pt-2 border-t border-black/10 flex items-center justify-between">
         {% if user.is_authenticated %}
           <a href="{% url 'profile' %}" class="text-sm underline">Profile ({{ user.username }})</a>
         {% else %}
           <a href="{% url 'login' %}" class="text-sm underline">Login / Sign up</a>
         {% endif %}
-        <a href="{% url 'home' %}#neo" onclick="toggleMobileMenu()" class="btn-kiku btn-kiku--sm">Shop Neo</a>
+        <a href="{% url 'home' %}#shop" onclick="toggleMobileMenu()" class="btn-kiku btn-kiku--sm">Shop Now</a>
       </div>
     </div>
   </header>
@@ -395,7 +425,10 @@
 
     <div style="max-width: var(--wrap); margin: 0 auto; padding: 52px var(--pad) 36px;" class="grid grid-cols-2 md:grid-cols-4 gap-8">
       <div class="col-span-2 md:col-span-1">
-        <div class="brand-logo mb-3"><span class="brand-dot"></span> KIKU</div>
+        <div class="brand-logo mb-3">
+          <img src="/static/kiku-logo.png" alt="KIKU Mascot" class="w-8 h-8 object-contain shrink-0" />
+          <span>KIKU</span>
+        </div>
         <p class="text-sm" style="color: var(--soft);">KIKU gives your everyday tech some personality.</p>
       </div>
       <div>
@@ -411,6 +444,7 @@
         <ul class="space-y-2 text-sm">
           <li><a href="{% url 'cart' %}" class="hover:text-kikuRed">Cart</a></li>
           <li><a href="{% url 'checkout' %}" class="hover:text-kikuRed">Checkout</a></li>
+          <li><a href="{% url 'track_order' %}" class="hover:text-kikuRed">Track Order</a></li>
           <li><a href="{% url 'login' %}" class="hover:text-kikuRed">Login</a></li>
         </ul>
       </div>
@@ -573,6 +607,127 @@
         });
       }
     });
+  </script>
+
+  <!-- Animated KIKU Robot Cursor Buddy -->
+  <div id="kikuCursorBuddy" aria-hidden="true">
+    <svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
+      <defs>
+        <linearGradient id="kikuShellGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FFFFFF" />
+          <stop offset="65%" stop-color="#EBF2FF" />
+          <stop offset="100%" stop-color="#D7E3FC" />
+        </linearGradient>
+        <linearGradient id="kikuAccentBlue" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#4CC9FF" />
+          <stop offset="100%" stop-color="#29A8F6" />
+        </linearGradient>
+        <filter id="kikuMintGlow" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="2.4" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+      <!-- Top Sky-Blue Cap -->
+      <path d="M40 24 C42 13, 78 13, 80 24 Z" fill="url(#kikuAccentBlue)" />
+      <!-- Left & Right Ear Pads -->
+      <ellipse cx="18" cy="64" rx="8" ry="16" fill="url(#kikuAccentBlue)" />
+      <ellipse cx="102" cy="64" rx="8" ry="16" fill="url(#kikuAccentBlue)" />
+      <!-- Main Rounded Robot Head -->
+      <rect x="20" y="21" width="80" height="78" rx="30" fill="url(#kikuShellGrad)" stroke="#141414" stroke-width="3" />
+      <!-- Glossy Black OLED Visor -->
+      <rect x="30" y="34" width="60" height="50" rx="18" fill="#090D16" />
+      <!-- Subtle Glass Highlight -->
+      <path d="M36 42 C46 37, 74 37, 84 42" stroke="rgba(255,255,255,0.14)" stroke-width="2.5" stroke-linecap="round" fill="none" />
+      <!-- Animated Mint-Green Eyes Group -->
+      <g id="kikuBuddyEyes" filter="url(#kikuMintGlow)">
+        <!-- Normal Pill Eyes -->
+        <rect class="buddy-eye-normal" x="42" y="51" width="9" height="14" rx="4.5" fill="#4ADE80" />
+        <rect class="buddy-eye-normal" x="69" y="51" width="9" height="14" rx="4.5" fill="#4ADE80" />
+        <!-- Happy Crescent Eyes (matches uploaded mascot) -->
+        <path class="buddy-eye-happy" d="M40 60 Q46.5 48 53 60" stroke="#4ADE80" stroke-width="5" stroke-linecap="round" fill="none" />
+        <path class="buddy-eye-happy" d="M67 60 Q73.5 48 80 60" stroke="#4ADE80" stroke-width="5" stroke-linecap="round" fill="none" />
+      </g>
+    </svg>
+  </div>
+
+  <script>
+    (function () {
+      const buddy = document.getElementById("kikuCursorBuddy");
+      const eyes = document.getElementById("kikuBuddyEyes");
+      if (!buddy || window.matchMedia("(hover: none), (pointer: coarse)").matches) return;
+
+      let targetX = window.innerWidth / 2;
+      let targetY = window.innerHeight / 2;
+      let curX = targetX;
+      let curY = targetY;
+      let velX = 0;
+      let velY = 0;
+      let clickBounce = 0;
+      let started = false;
+
+      window.addEventListener("mousemove", (e) => {
+        targetX = e.clientX + 20;
+        targetY = e.clientY + 20;
+        if (!started) {
+          curX = targetX;
+          curY = targetY;
+          started = true;
+          buddy.classList.add("is-active");
+        }
+      }, { passive: true });
+
+      document.addEventListener("mouseleave", () => buddy.classList.remove("is-active"));
+      document.addEventListener("mouseenter", () => { if (started) buddy.classList.add("is-active"); });
+
+      document.addEventListener("mouseover", (e) => {
+        if (e.target.closest("a, button, input, select, summary, [role='button']")) {
+          buddy.classList.add("is-happy");
+        } else {
+          buddy.classList.remove("is-happy");
+        }
+      }, { passive: true });
+
+      window.addEventListener("mousedown", () => {
+        clickBounce = 1;
+        buddy.classList.add("is-happy");
+        setTimeout(() => {
+          if (!document.querySelector("a:hover, button:hover")) buddy.classList.remove("is-happy");
+        }, 280);
+      });
+
+      setInterval(() => {
+        if (!started || buddy.classList.contains("is-happy")) return;
+        buddy.classList.add("is-blink");
+        setTimeout(() => buddy.classList.remove("is-blink"), 150);
+      }, 3400);
+
+      function tick(now) {
+        const dx = targetX - curX;
+        const dy = targetY - curY;
+        velX = velX * 0.68 + dx * 0.14;
+        velY = velY * 0.68 + dy * 0.14;
+        curX += velX;
+        curY += velY;
+
+        clickBounce *= 0.84;
+        const floatY = Math.sin(now * 0.004) * 3.5;
+        const tilt = Math.max(-18, Math.min(18, velX * 0.9 - 6));
+        const scale = 1 + clickBounce * 0.22;
+
+        buddy.style.transform = `translate3d(${curX.toFixed(1)}px, ${(curY + floatY - clickBounce * 10).toFixed(1)}px, 0) rotate(${tilt.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+
+        if (eyes) {
+          const ex = Math.max(-3.5, Math.min(3.5, dx * 0.05));
+          const ey = Math.max(-2.5, Math.min(2.5, dy * 0.05));
+          eyes.setAttribute("transform", `translate(${ex.toFixed(1)}, ${ey.toFixed(1)})`);
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
   </script>
   {% block scripts %}{% endblock %}
 </body>

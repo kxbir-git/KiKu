@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Track Order — KIKU{% endblock %}
+
+{% block content %}
+<section class="max-w-2xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+  <div class="rounded-3xl bg-kikuInk text-ivory p-6 sm:p-8 border-2 border-kikuInk shadow-xl">
+    <div class="mono text-[11px] text-kikuAmber">Live Order Status</div>
+    <h1 class="statement text-3xl sm:text-4xl mt-1">Track Your KIKU Order</h1>
+    <p class="text-xs text-ivory/75 mt-1">Enter your Order # and the Email or Phone used at checkout.</p>
+  </div>
+
+  <form method="get" action="{% url 'track_order' %}" class="rounded-3xl bg-white border-2 border-black/15 p-6 grid sm:grid-cols-3 gap-3 shadow-sm">
+    <input
+      type="text"
+      name="order_id"
+      value="{{ order_id_raw }}"
+      required
+      placeholder="Order # (e.g. 12)"
+      class="px-4 py-3 rounded-xl border border-black/20 text-sm"
+    />
+    <input
+      type="text"
+      name="contact"
+      value="{{ contact }}"
+      required
+      placeholder="Email or Phone"
+      class="px-4 py-3 rounded-xl border border-black/20 text-sm"
+    />
+    <button type="submit" class="btn-kiku btn-kiku--sm w-full">Track Order →</button>
+  </form>
+
+  {% if error %}
+    <div class="rounded-2xl border border-red-300 bg-red-50 text-red-700 px-5 py-4 text-sm font-medium">
+      {{ error }}
+    </div>
+  {% endif %}
+
+  {% if order %}
+    <div class="rounded-3xl bg-white border-2 border-black/15 p-6 sm:p-8 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 pb-4">
+        <div>
+          <div class="mono text-xs text-black/55">Order #{{ order.id }}</div>
+          <div class="font-bold text-xl mt-0.5">{{ order.full_name }} · {{ order.city }}</div>
+          <div class="text-xs text-black/55">{{ order.created_at|date:"d M Y, H:i" }}</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="px-3 py-1.5 rounded-full bg-kikuInk text-ivory mono text-xs font-semibold">{{ order.get_order_status_display }}</span>
+          <span class="px-3 py-1.5 rounded-full {% if order.payment_status == 'PAID' %}bg-emerald-100 text-emerald-800{% else %}bg-amber-100 text-amber-800{% endif %} mono text-xs font-semibold">{{ order.payment_status }}</span>
+        </div>
+      </div>
+
+      <!-- Visual Progress Steps -->
+      <div class="grid grid-cols-4 gap-2 text-center mono text-[10px]">
+        <div class="p-2.5 rounded-xl {% if order.order_status != 'CANCELLED' %}bg-emerald-100 text-emerald-900 font-bold{% else %}bg-black/5 text-black/45{% endif %}">1. Pending</div>
+        <div class="p-2.5 rounded-xl {% if order.order_status in 'PROCESSING,SHIPPED,DELIVERED' %}bg-emerald-100 text-emerald-900 font-bold{% else %}bg-black/5 text-black/45{% endif %}">2. Processing</div>
+        <div class="p-2.5 rounded-xl {% if order.order_status in 'SHIPPED,DELIVERED' %}bg-emerald-100 text-emerald-900 font-bold{% else %}bg-black/5 text-black/45{% endif %}">3. Shipped</div>
+        <div class="p-2.5 rounded-xl {% if order.order_status == 'DELIVERED' %}bg-emerald-100 text-emerald-900 font-bold{% else %}bg-black/5 text-black/45{% endif %}">4. Delivered</div>
+      </div>
+
+      <div class="space-y-2 text-sm">
+        <div class="mono text-xs text-black/55">Items Ordered</div>
+        <div class="divide-y divide-black/10 border-t border-b border-black/10">
+          {% for item in order.items.all %}
+            <div class="py-3 flex justify-between">
+              <span>{{ item.quantity }}× <strong>{{ item.product_name }}</strong> ({{ item.color }})</span>
+              <span class="font-semibold">Rs.{{ item.line_total }}</span>
+            </div>
+          {% endfor %}
+        </div>
+        <div class="flex justify-between font-bold text-base pt-2">
+          <span>Total ({{ order.get_payment_method_display }})</span>
+          <span>Rs.{{ order.total_amount }}</span>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

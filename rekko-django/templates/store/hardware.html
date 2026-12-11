@@ -16,6 +16,7 @@
           <span id="mouthBox" class="w-5 h-1 rounded-full transition-all duration-200" style="background: #22D3EE;"></span>
         </div>
         <span id="activeThemeBadge" class="mono text-[10px] text-kikuAmber/90">Theme: Dual Yellow-Cyan</span>
+        <span id="activeBuddyBadge" class="mono text-[10px] text-ivory/65">Buddy: Neo Keychain</span>
       </div>
 
       <div>
@@ -57,7 +58,17 @@
       </div>
 
       <div class="pt-2 border-t border-black/10">
-        <div class="mono text-[11px] text-black/60 mb-2.5">Try Hardware Eye Themes</div>
+        <div class="mono text-[11px] text-black/60 mb-2.5">Select Buddy Hardware Profile</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-buddy="neo" data-buddy-label="Neo Keychain" data-default-theme="dual-cyan" class="buddy-btn py-2 px-3 rounded-xl border-2 border-kikuInk bg-kikuInk text-ivory text-xs font-semibold text-left">Neo Keychain</button>
+          <button type="button" data-buddy="mochi" data-buddy-label="Mochi Keychain" data-default-theme="mochi-pastel" class="buddy-btn py-2 px-3 rounded-xl border-2 border-black/15 bg-white text-xs font-semibold hover:border-kikuInk text-left">Mochi Keychain</button>
+          <button type="button" data-buddy="gaming" data-buddy-label="Gaming Keychain" data-default-theme="gaming-arcade" class="buddy-btn py-2 px-3 rounded-xl border-2 border-black/15 bg-white text-xs font-semibold hover:border-kikuInk text-left">Gaming Keychain</button>
+          <button type="button" data-buddy="clip-headphones" data-buddy-label="Clip Headphones Buddy" data-default-theme="headphone-pulse" class="buddy-btn py-2 px-3 rounded-xl border-2 border-black/15 bg-white text-xs font-semibold hover:border-kikuInk text-left">Clip Headphones</button>
+        </div>
+      </div>
+
+      <div class="pt-2 border-t border-black/10">
+        <div class="mono text-[11px] text-black/60 mb-2.5">Try Hardware Eye Themes &amp; Buddy Themes</div>
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
           <button type="button" data-theme="dual-cyan" data-theme-label="Dual Yellow-Cyan" class="theme-btn py-2.5 px-3 rounded-xl border-2 border-kikuInk bg-kikuInk text-ivory text-xs font-semibold flex items-center gap-2">
             <span class="w-3 h-3 rounded-full shrink-0" style="background: linear-gradient(180deg, #FACC15 45%, #22D3EE 55%);"></span> Dual OLED
@@ -76,6 +87,15 @@
           </button>
           <button type="button" data-theme="violet" data-theme-label="Violet Glitch" class="theme-btn py-2.5 px-3 rounded-xl border-2 border-black/15 bg-white text-xs font-semibold hover:border-kikuInk flex items-center gap-2">
             <span class="w-3 h-3 rounded-full bg-purple-400 shrink-0"></span> Violet Glitch
+          </button>
+          <button type="button" data-theme="mochi-pastel" data-theme-label="Mochi Pastel" class="theme-btn py-2.5 px-3 rounded-xl border-2 border-black/15 bg-white text-xs font-semibold hover:border-kikuInk flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full shrink-0" style="background: linear-gradient(180deg, #F9A8D4 45%, #67E8F9 55%);"></span> Mochi Pastel
+          </button>
+          <button type="button" data-theme="gaming-arcade" data-theme-label="Gaming Arcade" class="theme-btn py-2.5 px-3 rounded-xl border-2 border-black/15 bg-white text-xs font-semibold hover:border-kikuInk flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full shrink-0" style="background: linear-gradient(180deg, #F43F5E 45%, #22D3EE 55%);"></span> Gaming Arcade
+          </button>
+          <button type="button" data-theme="headphone-pulse" data-theme-label="Headphone Pulse" class="theme-btn py-2.5 px-3 rounded-xl border-2 border-black/15 bg-white text-xs font-semibold hover:border-kikuInk flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full shrink-0" style="background: linear-gradient(180deg, #38BDF8 45%, #818CF8 55%);"></span> Headphone Pulse
           </button>
         </div>
       </div>
@@ -160,17 +180,36 @@
     </div>
   </div>
 
-  <!-- KIKU Smart Keychain Hardware Showcase -->
+  <!-- KIKU Smart Buddy Hardware Lineup Showcase -->
   <div class="rounded-3xl border-2 border-black/15 bg-white p-6 space-y-4">
     <div class="flex flex-wrap justify-between items-center gap-2">
       <div>
         <div class="mono text-xs text-black/60">Hardware Preview</div>
-        <h2 class="font-bold text-xl">KIKU Neo Smart OLED Keychain</h2>
+        <h2 class="font-bold text-xl">KIKU Smart Buddy Lineup</h2>
       </div>
       <span class="mono text-xs px-3 py-1 rounded-full bg-ivory2">ESP32-C3 · 0.96" OLED · BLE 5.0</span>
     </div>
-    <div class="rounded-2xl bg-ivory2/60 border border-black/10 p-4 flex justify-center">
-      <img src="/static/products/neo-keychain.png" alt="KIKU Neo Smart OLED Keychain" class="max-h-[420px] w-auto object-contain rounded-xl" />
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <a href="/product/neo-keychain/" class="rounded-2xl bg-ivory2/60 border border-black/10 p-3 hover:border-kikuInk transition space-y-2">
+        <img src="/static/products/neo-keychain.png" alt="KIKU Neo Smart OLED Keychain" class="w-full aspect-square object-contain rounded-xl" />
+        <div class="font-semibold text-sm">Neo Keychain</div>
+        <div class="mono text-[10px] text-black/60">Tactile Switch + OLED</div>
+      </a>
+      <a href="/product/mochi-keychain/" class="rounded-2xl bg-ivory2/60 border border-black/10 p-3 hover:border-kikuInk transition space-y-2">
+        <img src="/static/products/mochi-keychain.png" alt="KIKU Mochi Keychain" class="w-full aspect-square object-contain rounded-xl" />
+        <div class="font-semibold text-sm">Mochi Keychain</div>
+        <div class="mono text-[10px] text-black/60">Kawaii Curve + Pastel OLED</div>
+      </a>
+      <a href="/product/gaming-keychain/" class="rounded-2xl bg-ivory2/60 border border-black/10 p-3 hover:border-kikuInk transition space-y-2">
+        <img src="/static/products/gaming-keychain.png" alt="KIKU Gaming Keychain" class="w-full aspect-square object-contain rounded-xl" />
+        <div class="font-semibold text-sm">Gaming Keychain</div>
+        <div class="mono text-[10px] text-black/60">Mini Handheld + D-Pad</div>
+      </a>
+      <a href="/product/clip-headphones-buddy/" class="rounded-2xl bg-ivory2/60 border border-black/10 p-3 hover:border-kikuInk transition space-y-2">
+        <img src="/static/products/clip-headphones-buddy.png" alt="KIKU Clip Headphones Buddy" class="w-full aspect-square object-contain rounded-xl" />
+        <div class="font-semibold text-sm">Clip Headphones Buddy</div>
+        <div class="mono text-[10px] text-black/60">Spring Clip + Pulse EQ</div>
+      </a>
     </div>
   </div>
 </section>
@@ -317,6 +356,24 @@
       glow: "0 0 10px rgba(192,132,252,0.6)",
       boxShadow: "0 0 24px rgba(192,132,252,0.22)",
     },
+    "mochi-pastel": {
+      eyeBg: "linear-gradient(180deg, #F9A8D4 0%, #67E8F9 100%)",
+      mouthBg: "#F9A8D4",
+      glow: "0 0 12px rgba(249,168,212,0.65)",
+      boxShadow: "0 0 24px rgba(249,168,212,0.25)",
+    },
+    "gaming-arcade": {
+      eyeBg: "linear-gradient(180deg, #F43F5E 0%, #22D3EE 100%)",
+      mouthBg: "#FACC15",
+      glow: "0 0 12px rgba(244,63,94,0.65)",
+      boxShadow: "0 0 24px rgba(34,211,238,0.28)",
+    },
+    "headphone-pulse": {
+      eyeBg: "linear-gradient(180deg, #38BDF8 0%, #818CF8 100%)",
+      mouthBg: "#A855F7",
+      glow: "0 0 12px rgba(56,189,248,0.65)",
+      boxShadow: "0 0 24px rgba(129,140,248,0.28)",
+    },
   };
 
   const oledPreview = document.getElementById("oledPreview");
@@ -325,6 +382,7 @@
   const eyeRight = document.getElementById("eyeRight");
   const mouthBox = document.getElementById("mouthBox");
   const activeThemeBadge = document.getElementById("activeThemeBadge");
+  const activeBuddyBadge = document.getElementById("activeBuddyBadge");
   let currentFace = "normal";
 
   function applyEyeTheme(themeKey, label) {
@@ -394,6 +452,19 @@
       setTimeout(() => applyFacePreview(currentFace), 950);
     }
   }
+
+  document.querySelectorAll(".buddy-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".buddy-btn").forEach((b) => {
+        b.className = "buddy-btn py-2 px-3 rounded-xl border-2 border-black/15 bg-white text-xs font-semibold hover:border-kikuInk text-left";
+      });
+      btn.className = "buddy-btn py-2 px-3 rounded-xl border-2 border-kikuInk bg-kikuInk text-ivory text-xs font-semibold text-left";
+      activeBuddyBadge.textContent = `Buddy: ${btn.dataset.buddyLabel}`;
+      const defaultThemeBtn = document.querySelector(`.theme-btn[data-theme="${btn.dataset.defaultTheme}"]`);
+      if (defaultThemeBtn) defaultThemeBtn.click();
+      sendBLE({ cmd: "buddy", value: btn.dataset.buddy });
+    });
+  });
 
   document.querySelectorAll(".theme-btn").forEach((btn) => {
     btn.addEventListener("click", () => {

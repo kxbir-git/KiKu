@@ -1,0 +1,528 @@
+{% extends "base.html" %}
+{% block title %}KIKU Admin &amp; Store Manager{% endblock %}
+
+{% block content %}
+<section style="max-width: var(--wrap); margin: 0 auto; padding: clamp(24px, 3vw, 44px) var(--pad);" class="space-y-6">
+  <!-- Unified Owner Top Bar -->
+  <div class="rounded-3xl bg-kikuInk text-ivory p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4 border-2 border-kikuInk shadow-xl">
+    <div>
+      <div class="mono text-[11px] text-kikuAmber">Single Unified Admin</div>
+      <h1 class="statement text-3xl sm:text-4xl mt-1">KIKU Store Manager</h1>
+      <p class="text-xs text-ivory/75 mt-1">Everything in one place: Products, Sold Out toggles, Online Orders, Coupons, Hardware Sounds, Theme &amp; Visits.</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-3">
+      <a href="{% url 'home' %}" class="px-4 py-2.5 rounded-full border border-ivory/30 text-xs font-semibold hover:bg-ivory hover:text-kikuInk transition">View Storefront ↗</a>
+      <button type="button" onclick="switchOwnerTab('products'); document.getElementById('addProductCard').classList.remove('hidden');" class="btn-kiku btn-kiku--sm">
+        + Add New Product
+      </button>
+    </div>
+  </div>
+
+  <!-- Flash Messages -->
+  {% if messages %}
+    <div class="space-y-2">
+      {% for msg in messages %}
+        <div class="px-4 py-3 rounded-2xl border border-black/15 bg-white text-sm font-medium flex justify-between items-center shadow-sm">
+          <span>{{ msg }}</span>
+          <button type="button" onclick="this.parentElement.remove()" class="text-black/45 hover:text-black">✕</button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- KPI Strip -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="rounded-2xl bg-white border border-black/10 p-5">
+      <div class="mono text-[11px] text-black/55">Products</div>
+      <div class="text-3xl font-bold mt-1">{{ stats.total_products }}</div>
+      <div class="text-xs text-emerald-700 font-medium mt-1">{{ stats.in_stock }} Available · {{ stats.sold_out }} Sold Out</div>
+    </div>
+    <div class="rounded-2xl bg-white border border-black/10 p-5">
+      <div class="mono text-[11px] text-black/55">Online Orders</div>
+      <div class="text-3xl font-bold mt-1">{{ stats.total_orders }}</div>
+      <div class="text-xs text-kikuRed font-semibold mt-1">{{ stats.pending_orders }} Pending</div>
+    </div>
+    <div class="rounded-2xl bg-white border border-black/10 p-5">
+      <div class="mono text-[11px] text-black/55">Store Revenue</div>
+      <div class="text-3xl font-bold mt-1">Rs.{{ stats.total_revenue|floatformat:0 }}</div>
+      <div class="text-xs text-black/55 mt-1">Excludes cancelled orders</div>
+    </div>
+    <div class="rounded-2xl bg-white border border-black/10 p-5">
+      <div class="mono text-[11px] text-black/55">Visits &amp; Waitlist</div>
+      <div class="text-3xl font-bold mt-1">{{ stats.total_visits }}</div>
+      <div class="text-xs text-black/55 mt-1">{{ stats.waitlist_count }} Waitlist signups</div>
+    </div>
+  </div>
+
+  <!-- Tab Navigation -->
+  <div class="flex flex-wrap gap-2 border-b border-black/15 pb-3" role="tablist">
+    <button type="button" data-tab="products" onclick="switchOwnerTab('products')" class="owner-tab px-4 py-2 rounded-full text-xs font-semibold border border-black/20 transition">Products &amp; Stock</button>
+    <button type="button" data-tab="orders" onclick="switchOwnerTab('orders')" class="owner-tab px-4 py-2 rounded-full text-xs font-semibold border border-black/20 transition">Online Orders ({{ stats.total_orders }})</button>
+    <button type="button" data-tab="coupons" onclick="switchOwnerTab('coupons')" class="owner-tab px-4 py-2 rounded-full text-xs font-semibold border border-black/20 transition">Coupons &amp; Waitlist</button>
+    <button type="button" data-tab="hardware" onclick="switchOwnerTab('hardware')" class="owner-tab px-4 py-2 rounded-full text-xs font-semibold border border-black/20 transition">Hardware, Sounds &amp; Alerts</button>
+    <button type="button" data-tab="settings" onclick="switchOwnerTab('settings')" class="owner-tab px-4 py-2 rounded-full text-xs font-semibold border border-black/20 transition">Theme, Email &amp; Visits</button>
+  </div>
+
+  <!-- TAB 1: PRODUCTS & STOCK -->
+  <div id="tab-products" class="owner-panel space-y-6">
+    <div id="addProductCard" class="rounded-3xl bg-white border-2 border-black/15 p-6 space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="mono text-xs text-black/55">Catalog</div>
+          <h2 class="font-bold text-xl">Add New Product</h2>
+        </div>
+        <button type="button" onclick="document.getElementById('addProductCard').classList.add('hidden')" class="text-xs underline text-black/60">Hide</button>
+      </div>
+
+      <form method="post" action="{% url 'owner_product_create' %}" enctype="multipart/form-data" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {% csrf_token %}
+        <div>
+          <label class="block mono text-[11px] text-black/60 mb-1">Product Name *</label>
+          <input type="text" name="name" required placeholder="e.g. Mochi Keychain" class="w-full px-3.5 py-2.5 rounded-xl border border-black/20 text-sm" />
+        </div>
+        <div>
+          <label class="block mono text-[11px] text-black/60 mb-1">Category *</label>
+          <select name="category" class="w-full px-3.5 py-2.5 rounded-xl border border-black/20 text-sm bg-white">
+            {% for cat in categories %}
+              <option value="{{ cat.id }}">{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="block mono text-[11px] text-black/60 mb-1">Price (Rs.) *</label>
+          <input type="number" step="0.01" min="0" name="price" required placeholder="2999" class="w-full px-3.5 py-2.5 rounded-xl border border-black/20 text-sm" />
+        </div>
+        <div>
+          <label class="block mono text-[11px] text-black/60 mb-1">Compare-at Price (Rs.)</label>
+          <input type="number" step="0.01" min="0" name="compare_at_price" placeholder="3499" class="w-full px-3.5 py-2.5 rounded-xl border border-black/20 text-sm" />
+        </div>
+        <div>
+          <label class="block mono text-[11px] text-black/60 mb-1">Stock (0 = Sold Out)</label>
+          <input type="number" min="0" name="stock" value="25" class="w-full px-3.5 py-2.5 rounded-xl border border-black/20 text-sm" />
+        </div>
+        <div>
+          <label class="block mono text-[11px] text-black/60 mb-1">Colors (comma-separated)</label>
+          <input type="text" name="colors" value="Ink Black,Vermilion Red,Cobalt Blue" class="w-full px-3.5 py-2.5 rounded-xl border border-black/20 text-sm" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block mono text-[11px] text-black/60 mb-1">Tagline</label>
+          <input type="text" name="tagline" placeholder="Short punchy product summary" class="w-full px-3.5 py-2.5 rounded-xl border border-black/20 text-sm" />
+        </div>
+        <div>
+          <label class="block mono text-[11px] text-black/60 mb-1">Product Image</label>
+          <input type="file" name="image" accept="image/*" class="w-full text-xs py-2" />
+        </div>
+        <div class="sm:col-span-2 lg:col-span-3">
+          <label class="block mono text-[11px] text-black/60 mb-1">Description</label>
+          <textarea name="description" rows="2" placeholder="Describe materials, OLED features, mounting..." class="w-full px-3.5 py-2.5 rounded-xl border border-black/20 text-sm"></textarea>
+        </div>
+        <div class="sm:col-span-2 lg:col-span-3 flex flex-wrap items-center justify-between gap-4 pt-1">
+          <div class="flex flex-wrap items-center gap-5 text-sm">
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" name="is_featured" class="accent-kikuRed w-4 h-4" /> Featured on Home
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" name="is_coming_soon" class="accent-kikuRed w-4 h-4" /> Coming Soon
+            </label>
+          </div>
+          <button type="submit" class="btn-kiku btn-kiku--sm">Save &amp; List Product</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="rounded-3xl bg-white border-2 border-black/15 p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="mono text-xs text-black/55">Inventory &amp; Availability</div>
+          <h2 class="font-bold text-xl">All Products</h2>
+        </div>
+        <span class="mono text-xs text-black/55">Set stock = 0 or click Mark Sold Out</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-black/15 mono text-[11px] text-black/60">
+              <th class="py-3 pr-4">Product</th>
+              <th class="py-3 px-3">Status</th>
+              <th class="py-3 px-3">Price (Rs.) &amp; Stock</th>
+              <th class="py-3 pl-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-black/10">
+            {% for p in products %}
+              <tr>
+                <td class="py-3.5 pr-4">
+                  <div class="flex items-center gap-3">
+                    {% if p.image_url %}
+                      <img src="{{ p.image_url }}" alt="{{ p.name }}" class="w-12 h-12 rounded-xl object-cover border border-black/10 shrink-0" />
+                    {% else %}
+                      <div class="w-12 h-12 rounded-xl border border-black/10 shrink-0 grid place-items-center text-[10px] font-bold text-ivory" style="background: {{ p.accent_hex }};">{{ p.name|truncatechars:5 }}</div>
+                    {% endif %}
+                    <div>
+                      <a href="{% url 'product_detail' p.slug %}" class="font-semibold hover:underline">{{ p.name }}</a>
+                      <div class="text-xs text-black/55">{{ p.category.name }} · /{{ p.slug }}/</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="py-3.5 px-3">
+                  {% if p.is_coming_soon %}
+                    <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 mono text-[10px] font-semibold">Coming Soon</span>
+                  {% elif p.stock > 0 %}
+                    <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 mono text-[10px] font-semibold">Available</span>
+                  {% else %}
+                    <span class="px-2.5 py-1 rounded-full bg-kikuInk text-ivory mono text-[10px] font-semibold">Sold Out</span>
+                  {% endif %}
+                </td>
+                <td class="py-3.5 px-3">
+                  <form method="post" action="{% url 'owner_product_update' p.id %}" class="flex flex-wrap items-center gap-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="name" value="{{ p.name }}" />
+                    {% if p.is_featured %}<input type="hidden" name="is_featured" value="on" />{% endif %}
+                    <input type="number" step="0.01" min="0" name="price" value="{{ p.price }}" class="w-24 px-2.5 py-1.5 rounded-lg border border-black/20 text-xs font-semibold" aria-label="Price" />
+                    <input type="number" min="0" name="stock" value="{{ p.stock }}" class="w-20 px-2.5 py-1.5 rounded-lg border border-black/20 text-xs font-semibold" aria-label="Stock" />
+                    <button type="submit" class="px-3 py-1.5 rounded-lg border border-black/20 text-xs font-semibold hover:bg-kikuInk hover:text-ivory transition">Save</button>
+                  </form>
+                </td>
+                <td class="py-3.5 pl-3 text-right">
+                  <div class="inline-flex items-center gap-2">
+                    <form method="post" action="{% url 'owner_toggle_availability' p.id %}">
+                      {% csrf_token %}
+                      {% if p.stock > 0 and not p.is_coming_soon %}
+                        <button type="submit" class="px-3 py-1.5 rounded-full bg-kikuInk text-ivory text-xs font-semibold hover:opacity-85 transition">Mark Sold Out</button>
+                      {% else %}
+                        <button type="submit" class="px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition">Make Available</button>
+                      {% endif %}
+                    </form>
+                    <form method="post" action="{% url 'owner_product_delete' p.id %}" onsubmit="return confirm('Delete {{ p.name|escapejs }}?');">
+                      {% csrf_token %}
+                      <button type="submit" class="px-2.5 py-1.5 rounded-full border border-red-300 text-red-600 text-xs font-semibold hover:bg-red-50 transition">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="py-8 text-center text-black/50">No products yet. Add your first product above.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: ONLINE ORDERS -->
+  <div id="tab-orders" class="owner-panel hidden space-y-6">
+    <div class="rounded-3xl bg-white border-2 border-black/15 p-6 space-y-4">
+      <div>
+        <div class="mono text-xs text-black/55">Online Orders</div>
+        <h2 class="font-bold text-xl">Customer Orders &amp; Fulfillment</h2>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-black/15 mono text-[11px] text-black/60">
+              <th class="py-3 pr-3">Order</th>
+              <th class="py-3 px-3">Customer</th>
+              <th class="py-3 px-3">Items</th>
+              <th class="py-3 px-3">Total</th>
+              <th class="py-3 pl-3 text-right">Payment &amp; Order Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-black/10">
+            {% for order in orders %}
+              <tr>
+                <td class="py-3.5 pr-3 align-top">
+                  <div class="font-bold">#{{ order.id }}</div>
+                  <div class="mono text-[10px] text-black/55">{{ order.created_at|date:"d M Y, H:i" }}</div>
+                </td>
+                <td class="py-3.5 px-3 align-top">
+                  <div class="font-semibold">{{ order.full_name }}</div>
+                  <div class="text-xs text-black/60">{{ order.phone }} · {{ order.city }}</div>
+                  <div class="text-xs text-black/50">{{ order.address }}</div>
+                </td>
+                <td class="py-3.5 px-3 align-top text-xs space-y-1">
+                  {% for item in order.items.all %}
+                    <div>{{ item.quantity }}× <span class="font-semibold">{{ item.product_name }}</span> ({{ item.color }})</div>
+                  {% endfor %}
+                </td>
+                <td class="py-3.5 px-3 align-top font-bold">
+                  Rs.{{ order.total_amount }}
+                  <div class="mono text-[10px] text-black/55 font-normal">{{ order.payment_method }}</div>
+                </td>
+                <td class="py-3.5 pl-3 align-top text-right">
+                  <form method="post" action="{% url 'owner_order_update' order.id %}" class="inline-flex flex-wrap items-center justify-end gap-2">
+                    {% csrf_token %}
+                    <select name="payment_status" class="px-2.5 py-1.5 rounded-lg border border-black/20 text-xs bg-white font-semibold">
+                      <option value="UNPAID" {% if order.payment_status == "UNPAID" %}selected{% endif %}>UNPAID</option>
+                      <option value="PAID" {% if order.payment_status == "PAID" %}selected{% endif %}>PAID</option>
+                    </select>
+                    <select name="order_status" class="px-2.5 py-1.5 rounded-lg border border-black/20 text-xs bg-white font-semibold">
+                      {% for code, label in status_choices %}
+                        <option value="{{ code }}" {% if order.order_status == code %}selected{% endif %}>{{ label }}</option>
+                      {% endfor %}
+                    </select>
+                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-kikuInk text-ivory text-xs font-semibold hover:opacity-85 transition">Update</button>
+                  </form>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="py-8 text-center text-black/50">No online orders placed yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: COUPONS & WAITLIST -->
+  <div id="tab-coupons" class="owner-panel hidden grid lg:grid-cols-2 gap-6">
+    <div class="rounded-3xl bg-white border-2 border-black/15 p-6 space-y-4">
+      <h2 class="font-bold text-xl">Discount Coupons</h2>
+      <form method="post" action="{% url 'owner_coupon_create' %}" class="grid sm:grid-cols-3 gap-2.5">
+        {% csrf_token %}
+        <input type="text" name="code" required placeholder="Code (e.g. KIKU20)" class="px-3 py-2 rounded-xl border border-black/20 text-sm uppercase" />
+        <input type="number" name="discount_percent" min="0" max="100" value="10" placeholder="% Off" class="px-3 py-2 rounded-xl border border-black/20 text-sm" />
+        <button type="submit" class="btn-kiku btn-kiku--sm">Add Coupon</button>
+        <label class="sm:col-span-3 inline-flex items-center gap-2 text-xs font-medium cursor-pointer">
+          <input type="checkbox" name="free_shipping" checked class="accent-kikuRed" /> Include Free Shipping
+        </label>
+      </form>
+      <div class="divide-y divide-black/10 text-sm">
+        {% for c in coupons %}
+          <div class="py-3 flex items-center justify-between gap-2">
+            <div>
+              <span class="font-mono font-bold">{{ c.code }}</span>
+              <span class="text-xs text-black/60 ml-2">{{ c.discount_percent }}% off{% if c.free_shipping %} · Free Delivery{% endif %}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <form method="post" action="{% url 'owner_coupon_toggle' c.id %}">
+                {% csrf_token %}
+                <button type="submit" class="px-2.5 py-1 rounded-full text-xs font-semibold {% if c.active %}bg-emerald-100 text-emerald-800{% else %}bg-black/10 text-black/60{% endif %}">
+                  {% if c.active %}Active{% else %}Paused{% endif %}
+                </button>
+              </form>
+              <form method="post" action="{% url 'owner_coupon_delete' c.id %}">
+                {% csrf_token %}
+                <button type="submit" class="text-xs text-red-600 hover:underline">Delete</button>
+              </form>
+            </div>
+          </div>
+        {% empty %}
+          <p class="py-4 text-xs text-black/50">No coupons yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="rounded-3xl bg-white border-2 border-black/15 p-6 space-y-4">
+      <h2 class="font-bold text-xl">Waitlist Subscribers ({{ stats.waitlist_count }})</h2>
+      <div class="divide-y divide-black/10 text-sm max-h-80 overflow-y-auto">
+        {% for w in waitlist %}
+          <div class="py-2.5 flex justify-between gap-2">
+            <span class="font-medium">{{ w.email }}</span>
+            <span class="text-xs text-black/55">{{ w.product_interest }}</span>
+          </div>
+        {% empty %}
+          <p class="py-4 text-xs text-black/50">No waitlist signups yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: HARDWARE, SOUNDS & ALERTS -->
+  <div id="tab-hardware" class="owner-panel hidden grid lg:grid-cols-2 gap-6">
+    <!-- Sounds & Ringtones -->
+    <div class="rounded-3xl bg-white border-2 border-black/15 p-6 space-y-4">
+      <h2 class="font-bold text-xl">Buzzer Sounds &amp; Ringtones</h2>
+      <form method="post" action="{% url 'owner_sound_create' %}" enctype="multipart/form-data" class="grid sm:grid-cols-2 gap-2.5">
+        {% csrf_token %}
+        <input type="text" name="name" required placeholder="Sound Name (e.g. Pixel Ring)" class="px-3 py-2 rounded-xl border border-black/20 text-sm" />
+        <select name="sound_type" class="px-3 py-2 rounded-xl border border-black/20 text-sm bg-white">
+          {% for code, label in sound_types %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+        </select>
+        <select name="synth_tone" class="px-3 py-2 rounded-xl border border-black/20 text-sm bg-white">
+          {% for code, label in synth_choices %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+        </select>
+        <input type="file" name="audio_file" accept=".mp3,.wav,.ogg" class="text-xs py-1.5" />
+        <button type="submit" class="sm:col-span-2 btn-kiku btn-kiku--sm">Add Sound</button>
+      </form>
+      <div class="divide-y divide-black/10 text-sm">
+        {% for s in sounds %}
+          <div class="py-2.5 flex justify-between items-center">
+            <span>🔔 <strong>{{ s.name }}</strong> <span class="text-xs text-black/55">({{ s.get_sound_type_display }})</span></span>
+            <form method="post" action="{% url 'owner_sound_delete' s.id %}">{% csrf_token %}<button type="submit" class="text-xs text-red-600 hover:underline">Remove</button></form>
+          </div>
+        {% empty %}<p class="text-xs text-black/50">No sounds added.</p>{% endfor %}
+      </div>
+    </div>
+
+    <!-- Firmware Updates -->
+    <div class="rounded-3xl bg-white border-2 border-black/15 p-6 space-y-4">
+      <h2 class="font-bold text-xl">OTA Firmware Updates</h2>
+      <form method="post" action="{% url 'owner_firmware_create' %}" class="grid sm:grid-cols-2 gap-2.5">
+        {% csrf_token %}
+        <input type="text" name="version" required placeholder="Version (e.g. v2.2.0)" class="px-3 py-2 rounded-xl border border-black/20 text-sm" />
+        <input type="text" name="title" required placeholder="Release Title" class="px-3 py-2 rounded-xl border border-black/20 text-sm" />
+        <input type="text" name="release_notes" placeholder="Release notes..." class="sm:col-span-2 px-3 py-2 rounded-xl border border-black/20 text-sm" />
+        <button type="submit" class="sm:col-span-2 btn-kiku btn-kiku--sm">Publish Update</button>
+      </form>
+      <div class="divide-y divide-black/10 text-sm">
+        {% for fw in firmware_updates %}
+          <div class="py-2.5 flex justify-between items-center">
+            <span><strong>{{ fw.version }}</strong> — {{ fw.title }}</span>
+            <form method="post" action="{% url 'owner_firmware_delete' fw.id %}">{% csrf_token %}<button type="submit" class="text-xs text-red-600 hover:underline">Remove</button></form>
+          </div>
+        {% empty %}<p class="text-xs text-black/50">No firmware releases yet.</p>{% endfor %}
+      </div>
+    </div>
+
+    <!-- Display Animations -->
+    <div class="rounded-3xl bg-white border-2 border-black/15 p-6 space-y-4">
+      <h2 class="font-bold text-xl">OLED Display Animations</h2>
+      <form method="post" action="{% url 'owner_animation_create' %}" class="grid sm:grid-cols-3 gap-2.5">
+        {% csrf_token %}
+        <input type="text" name="name" required placeholder="Name (e.g. Cyber Boot)" class="px-3 py-2 rounded-xl border border-black/20 text-sm" />
+        <select name="category" class="px-3 py-2 rounded-xl border border-black/20 text-sm bg-white">
+          {% for code, label in anim_categories %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+        </select>
+        <button type="submit" class="btn-kiku btn-kiku--sm">Add Anim</button>
+      </form>
+      <div class="divide-y divide-black/10 text-sm">
+        {% for a in animations %}
+          <div class="py-2.5 flex justify-between items-center">
+            <span><strong>{{ a.name }}</strong> <span class="mono text-[10px] text-black/55">({{ a.animation_key }})</span></span>
+            <form method="post" action="{% url 'owner_animation_delete' a.id %}">{% csrf_token %}<button type="submit" class="text-xs text-red-600 hover:underline">Remove</button></form>
+          </div>
+        {% empty %}<p class="text-xs text-black/50">No animations yet.</p>{% endfor %}
+      </div>
+    </div>
+
+    <!-- Notification Popups -->
+    <div class="rounded-3xl bg-white border-2 border-black/15 p-6 space-y-4">
+      <h2 class="font-bold text-xl">Notification Popups (WhatsApp / Call / Snap)</h2>
+      <form method="post" action="{% url 'owner_notification_create' %}" class="grid sm:grid-cols-2 gap-2.5">
+        {% csrf_token %}
+        <select name="app_type" class="px-3 py-2 rounded-xl border border-black/20 text-sm bg-white">
+          {% for code, label in app_choices %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+        </select>
+        <input type="text" name="title" required placeholder="Title (e.g. Call: Mom)" class="px-3 py-2 rounded-xl border border-black/20 text-sm" />
+        <input type="text" name="message" required placeholder="Message (e.g. Incoming call...)" class="sm:col-span-2 px-3 py-2 rounded-xl border border-black/20 text-sm" />
+        <button type="submit" class="sm:col-span-2 btn-kiku btn-kiku--sm">Add Notification Preset</button>
+      </form>
+      <div class="divide-y divide-black/10 text-sm">
+        {% for n in notifications %}
+          <div class="py-2.5 flex justify-between items-center">
+            <span>[{{ n.get_app_type_display }}] <strong>{{ n.title }}</strong> — {{ n.message }}</span>
+            <form method="post" action="{% url 'owner_notification_delete' n.id %}">{% csrf_token %}<button type="submit" class="text-xs text-red-600 hover:underline">Remove</button></form>
+          </div>
+        {% empty %}<p class="text-xs text-black/50">No notification presets yet.</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: WEBSITE THEME, EMAIL & VISITS -->
+  <div id="tab-settings" class="owner-panel hidden space-y-6">
+    <!-- 7-Day Visits Chart -->
+    <div class="rounded-3xl bg-white border-2 border-black/15 p-6 space-y-4">
+      <div class="flex justify-between items-center">
+        <h2 class="font-bold text-xl">7-Day Website Visits</h2>
+        <span class="mono text-xs text-black/55">Total: {{ stats.total_visits }}</span>
+      </div>
+      <div class="grid grid-cols-7 gap-3 items-end h-32 pt-4">
+        {% for day in visit_days %}
+          <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+            <span class="mono text-[10px] font-bold">{{ day.count }}</span>
+            <div class="w-full max-w-[42px] rounded-t-lg bg-kikuRed/85" style="height: {{ day.pct }}%;"></div>
+            <span class="mono text-[10px] text-black/55">{{ day.label }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-6">
+      <!-- Theme & Settings -->
+      <div class="rounded-3xl bg-white border-2 border-black/15 p-6 space-y-4">
+        <h2 class="font-bold text-xl">Website Theme &amp; Feature Settings</h2>
+        <form method="post" action="{% url 'owner_settings_save' %}" class="grid sm:grid-cols-2 gap-3 text-sm">
+          {% csrf_token %}
+          <div>
+            <label class="block mono text-[10px] text-black/60 mb-1">Brand Name</label>
+            <input type="text" name="site_name" value="{{ site_cfg.site_name }}" class="w-full px-3 py-2 rounded-xl border border-black/20" />
+          </div>
+          <div>
+            <label class="block mono text-[10px] text-black/60 mb-1">Support Email</label>
+            <input type="email" name="support_email" value="{{ site_cfg.support_email }}" class="w-full px-3 py-2 rounded-xl border border-black/20" />
+          </div>
+          <div>
+            <label class="block mono text-[10px] text-black/60 mb-1">Default Theme</label>
+            <select name="default_theme" class="w-full px-3 py-2 rounded-xl border border-black/20 bg-white">
+              {% for code, label in theme_choices %}
+                <option value="{{ code }}" {% if site_cfg.default_theme == code %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label class="block mono text-[10px] text-black/60 mb-1">Accent Color</label>
+            <input type="color" name="primary_accent_color" value="{{ site_cfg.primary_accent_color }}" class="w-full h-10 p-1 rounded-xl border border-black/20" />
+          </div>
+          <input type="hidden" name="background_color" value="{{ site_cfg.background_color }}" />
+          <input type="hidden" name="display_font" value="{{ site_cfg.display_font }}" />
+          <input type="hidden" name="body_font" value="{{ site_cfg.body_font }}" />
+          <div class="sm:col-span-2">
+            <label class="block mono text-[10px] text-black/60 mb-1">Hero Subtext</label>
+            <input type="text" name="hero_subtext" value="{{ site_cfg.hero_subtext }}" class="w-full px-3 py-2 rounded-xl border border-black/20" />
+          </div>
+          <div class="sm:col-span-2 grid grid-cols-2 gap-2 pt-1 text-xs">
+            <label class="inline-flex items-center gap-2"><input type="checkbox" name="enable_cod" {% if site_cfg.enable_cod %}checked{% endif %} class="accent-kikuRed" /> Cash on Delivery</label>
+            <label class="inline-flex items-center gap-2"><input type="checkbox" name="enable_waitlist" {% if site_cfg.enable_waitlist %}checked{% endif %} class="accent-kikuRed" /> Coming Soon &amp; Waitlist</label>
+            <label class="inline-flex items-center gap-2"><input type="checkbox" name="enable_easter_egg" {% if site_cfg.enable_easter_egg %}checked{% endif %} class="accent-kikuRed" /> Keyboard Easter Egg</label>
+            <label class="inline-flex items-center gap-2"><input type="checkbox" name="enable_sound_studio" {% if site_cfg.enable_sound_studio %}checked{% endif %} class="accent-kikuRed" /> Sound Studio</label>
+          </div>
+          <button type="submit" class="sm:col-span-2 btn-kiku btn-kiku--sm mt-2">Save Website Settings</button>
+        </form>
+      </div>
+
+      <!-- Email Broadcast -->
+      <div class="rounded-3xl bg-white border-2 border-black/15 p-6 space-y-4">
+        <h2 class="font-bold text-xl">Email Broadcasts</h2>
+        <form method="post" action="{% url 'owner_broadcast_create' %}" class="space-y-3 text-sm">
+          {% csrf_token %}
+          <input type="text" name="subject" required placeholder="Email Subject (e.g. Mochi Keychain Drop!)" class="w-full px-3 py-2 rounded-xl border border-black/20" />
+          <select name="audience" class="w-full px-3 py-2 rounded-xl border border-black/20 bg-white">
+            {% for code, label in audience_choices %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+          </select>
+          <textarea name="message" rows="3" required placeholder="Write update message..." class="w-full px-3 py-2 rounded-xl border border-black/20"></textarea>
+          <button type="submit" class="btn-kiku btn-kiku--sm w-full">Send / Log Broadcast</button>
+        </form>
+        <div class="divide-y divide-black/10 text-xs max-h-40 overflow-y-auto">
+          {% for b in broadcasts %}
+            <div class="py-2 flex justify-between">
+              <span class="font-semibold">{{ b.subject }}</span>
+              <span class="text-black/55">{{ b.recipients_count }} recipients</span>
+            </div>
+          {% empty %}<p class="text-xs text-black/50">No broadcasts yet.</p>{% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function switchOwnerTab(tabKey) {
+    document.querySelectorAll(".owner-panel").forEach((el) => el.classList.add("hidden"));
+    const panel = document.getElementById(`tab-${tabKey}`) || document.getElementById("tab-products");
+    if (panel) panel.classList.remove("hidden");
+
+    document.querySelectorAll(".owner-tab").forEach((btn) => {
+      if (btn.dataset.tab === tabKey) {
+        btn.className = "owner-tab px-4 py-2 rounded-full text-xs font-semibold border border-kikuInk bg-kikuInk text-ivory transition";
+      } else {
+        btn.className = "owner-tab px-4 py-2 rounded-full text-xs font-semibold border border-black/20 bg-white hover:border-kikuInk transition";
+      }
+    });
+  }
+
+  switchOwnerTab("{{ active_tab|default:'products'|escapejs }}");
+</script>
+{% endblock %}

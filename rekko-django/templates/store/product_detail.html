@@ -1,112 +1,407 @@
 {% extends "base.html" %}
-{% block title %}{{ product.name }} — REKKO{% endblock %}
+{% block title %}{{ product.name }} — KIKU{% endblock %}
 
 {% block content %}
-<section class="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid lg:grid-cols-2 gap-12 items-start">
-  <!-- Product Gallery -->
-  <div class="rounded-3xl bg-ivory2 border-2 border-black/10 aspect-square flex items-center justify-center p-8">
-    {% if product.image_url %}
-      <img src="{{ product.image_url }}" alt="{{ product.name }}" class="w-full h-full object-cover rounded-2xl" />
-    {% else %}
-      <div id="previewBox" class="w-56 h-56 rounded-3xl border-4 border-rekkoInk shadow-[0_14px_0_#141414] flex items-center justify-center text-ivory font-display font-bold text-3xl" style="background: {{ product.accent_hex }};">
-        {{ product.name|truncatechars:8 }}
+<style>
+  /* 3D 360° Product Viewer */
+  .stage-3d {
+    perspective: 900px;
+    touch-action: pan-y;
+    cursor: grab;
+    user-select: none;
+  }
+  .stage-3d:active { cursor: grabbing; }
+  .buddy-cube {
+    position: relative;
+    width: 170px;
+    height: 170px;
+    transform-style: preserve-3d;
+    transition: transform 0.06s linear;
+  }
+  .buddy-face {
+    position: absolute;
+    backface-visibility: hidden;
+    border: 3px solid #141414;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .buddy-front {
+    width: 170px;
+    height: 170px;
+    border-radius: 30px;
+    transform: translateZ(34px);
+    background: var(--buddy-color, #18181b);
+    box-shadow: inset 0 4px 12px rgba(255,255,255,0.16), inset 0 -8px 16px rgba(0,0,0,0.28);
+  }
+  .buddy-back {
+    width: 170px;
+    height: 170px;
+    border-radius: 30px;
+    transform: rotateY(180deg) translateZ(34px);
+    background: var(--buddy-color, #18181b);
+    box-shadow: inset 0 -6px 14px rgba(0,0,0,0.3);
+  }
+  .buddy-side-r {
+    width: 68px;
+    height: 146px;
+    top: 12px;
+    left: 51px;
+    border-radius: 14px;
+    transform: rotateY(90deg) translateZ(85px);
+    background: var(--buddy-color, #18181b);
+    filter: brightness(0.82);
+  }
+  .buddy-side-l {
+    width: 68px;
+    height: 146px;
+    top: 12px;
+    left: 51px;
+    border-radius: 14px;
+    transform: rotateY(-90deg) translateZ(85px);
+    background: var(--buddy-color, #18181b);
+    filter: brightness(0.82);
+  }
+  .buddy-top {
+    width: 142px;
+    height: 68px;
+    top: 51px;
+    left: 14px;
+    border-radius: 14px;
+    transform: rotateX(90deg) translateZ(85px);
+    background: var(--buddy-color, #18181b);
+    filter: brightness(1.08);
+  }
+  .buddy-bottom {
+    width: 142px;
+    height: 68px;
+    top: 51px;
+    left: 14px;
+    border-radius: 14px;
+    transform: rotateX(-90deg) translateZ(85px);
+    background: var(--buddy-color, #18181b);
+    filter: brightness(0.72);
+  }
+  .buddy-ear-l, .buddy-ear-r {
+    position: absolute;
+    top: -18px;
+    width: 34px;
+    height: 28px;
+    border-radius: 10px 10px 4px 4px;
+    background: var(--buddy-color, #18181b);
+    border: 3px solid #141414;
+    transform: translateZ(16px);
+  }
+  .buddy-ear-l { left: 22px; transform: rotate(-10deg) translateZ(16px); }
+  .buddy-ear-r { right: 22px; transform: rotate(10deg) translateZ(16px); }
+  .pixel-grid {
+    background-image: radial-gradient(rgba(34, 211, 238, 0.14) 1px, transparent 1px);
+    background-size: 6px 6px;
+  }
+</style>
+
+<section class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-12 space-y-12">
+  <!-- Breadcrumb -->
+  <nav class="mono text-[11px] text-black/55 flex items-center gap-2">
+    <a href="{% url 'home' %}" class="hover:text-kikuInk">Home</a>
+    <span>/</span>
+    <span class="text-kikuInk font-semibold">{{ product.name }}</span>
+  </nav>
+
+  <!-- Main Product Hero Grid -->
+  <div class="grid lg:grid-cols-2 gap-10 lg:gap-14 items-start">
+    <!-- Left: Interactive 3D 360° Viewer + Photo Switcher -->
+    <div class="space-y-3">
+      <div class="relative rounded-3xl bg-white border-2 border-black/10 aspect-square overflow-hidden flex items-center justify-center shadow-sm">
+        <!-- 3D Spin View (Default) -->
+        <div id="view3D" class="stage-3d w-full h-full flex flex-col items-center justify-center bg-[radial-gradient(circle_at_50%_40%,#FFFFFF,#F3EFE6)]">
+          <!-- Keychain Ring Hint -->
+          <div class="w-10 h-10 rounded-full border-4 border-zinc-400/80 mb-1 shadow-inner pointer-events-none"></div>
+          <div id="buddyCube" class="buddy-cube" style="--buddy-color: {{ product.accent_hex|default:'#18181b' }}; transform: rotateX(-8deg) rotateY(-24deg);">
+            <div class="buddy-ear-l"></div>
+            <div class="buddy-ear-r"></div>
+            <!-- Front -->
+            <div class="buddy-face buddy-front p-4">
+              <div class="w-full h-24 rounded-2xl bg-[#070B14] border-2 border-zinc-800 pixel-grid flex flex-col items-center justify-center gap-1.5 shadow-inner overflow-hidden">
+                <div class="flex items-center gap-4">
+                  <span class="w-4 h-5 rounded-md bg-cyan-300 shadow-[0_0_10px_#22d3ee]"></span>
+                  <span class="w-4 h-5 rounded-md bg-cyan-300 shadow-[0_0_10px_#22d3ee]"></span>
+                </div>
+                <span class="mono text-[9px] text-cyan-200 tracking-widest">HI !!</span>
+              </div>
+              <div class="mt-2.5 flex gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-white/40"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-white/40"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-white/40"></span>
+              </div>
+            </div>
+            <!-- Back -->
+            <div class="buddy-face buddy-back text-white/80">
+              <span class="font-display font-black text-xl tracking-widest">KIKU</span>
+              <span class="mono text-[8px] mt-1 opacity-70">ESP32-C3 · BLE</span>
+            </div>
+            <!-- Sides / Top / Bottom -->
+            <div class="buddy-face buddy-side-r">
+              <div class="w-3 h-8 rounded-full bg-black/50 border border-white/15"></div>
+            </div>
+            <div class="buddy-face buddy-side-l"></div>
+            <div class="buddy-face buddy-top"></div>
+            <div class="buddy-face buddy-bottom">
+              <div class="w-10 h-3.5 rounded-full bg-zinc-900 border border-zinc-600"></div>
+            </div>
+          </div>
+          <div class="mt-10 mono text-[10px] text-black/45 tracking-widest pointer-events-none">DRAG TO SPIN · 360°</div>
+        </div>
+
+        <!-- Studio Photo View -->
+        <div id="viewPhoto" class="hidden w-full h-full bg-ivory2/60 p-6 flex items-center justify-center">
+          {% if product.image_url %}
+            <img src="{{ product.image_url }}" alt="{{ product.name }}" class="w-full h-full object-contain rounded-2xl" />
+          {% else %}
+            <div class="w-56 h-56 rounded-3xl border-4 border-kikuInk flex items-center justify-center text-ivory font-display font-bold text-3xl" style="background: {{ product.accent_hex }};">
+              {{ product.name|truncatechars:8 }}
+            </div>
+          {% endif %}
+        </div>
+
+        {% if product.stock <= 0 %}
+          <span class="absolute top-4 right-4 px-3 py-1 rounded-full bg-kikuInk text-ivory mono text-[11px] font-semibold">Sold Out</span>
+        {% endif %}
       </div>
-    {% endif %}
+
+      <!-- Thumbnail Strip: 3D 360° + Studio Photo -->
+      <div class="flex items-center gap-2.5 overflow-x-auto pb-1">
+        <button type="button" id="thumb3D" onclick="switchGallery('3d')" class="w-16 h-16 shrink-0 rounded-2xl border-2 border-kikuInk bg-kikuInk text-ivory flex flex-col items-center justify-center transition">
+          <span class="font-display font-black text-sm leading-none">3D</span>
+          <span class="mono text-[9px] leading-none mt-1">360°</span>
+        </button>
+        {% if product.image_url %}
+          <button type="button" id="thumbPhoto" onclick="switchGallery('photo')" class="w-16 h-16 shrink-0 rounded-2xl border-2 border-black/15 bg-white p-1 overflow-hidden hover:border-kikuInk transition">
+            <img src="{{ product.image_url }}" alt="{{ product.name }} studio photo" class="w-full h-full object-cover rounded-xl" />
+          </button>
+        {% endif %}
+        <button type="button" onclick="resetSpin()" class="ml-auto px-3 py-2 rounded-full border border-black/15 bg-white text-[11px] mono hover:border-kikuInk transition">Reset View</button>
+      </div>
+    </div>
+
+    <!-- Right: Product Details & Purchase Controls -->
+    <div class="space-y-6">
+      <div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="mono text-xs text-black/60 font-semibold">{{ product.category.name }} · SMART BUDDY</span>
+          {% if product.stock > 0 %}
+            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] mono font-semibold">In Stock ({{ product.stock }})</span>
+          {% else %}
+            <span class="px-3 py-1 rounded-full bg-kikuInk text-ivory text-[11px] mono font-semibold">Sold Out</span>
+          {% endif %}
+        </div>
+        <h1 class="statement text-4xl sm:text-5xl mt-2">{{ product.name }}</h1>
+        <p class="text-black/70 mt-2 text-base leading-relaxed">{{ product.tagline }}</p>
+      </div>
+
+      <div class="flex items-baseline gap-3">
+        <span class="text-3xl font-bold">Rs.{{ product.price }}</span>
+        {% if product.compare_at_price %}
+          <span class="text-lg line-through text-black/45">Rs.{{ product.compare_at_price }}</span>
+        {% endif %}
+        <span class="text-xs font-semibold text-emerald-700 ml-auto">Free delivery over Rs.5,000</span>
+      </div>
+
+      <!-- Color Swatch Pills -->
+      <div>
+        <div class="text-xs mono text-black/60 mb-2">
+          Colour: <span id="selectedColorLabel" class="text-kikuInk font-bold">{{ product.color_list.0|default:"Default" }}</span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          {% for color in product.color_list %}
+            <button
+              type="button"
+              onclick="selectColor('{{ color|escapejs }}', this)"
+              class="color-opt px-4 py-2 rounded-full border-2 text-sm font-semibold transition {% if forloop.first %}border-kikuInk bg-kikuInk text-ivory{% else %}border-black/15 bg-white hover:border-kikuInk{% endif %}"
+            >
+              {{ color }}
+            </button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Quantity Picker -->
+      <div class="flex items-center gap-4">
+        <span class="text-xs mono text-black/60">Quantity</span>
+        <div class="inline-flex items-center border-2 border-black/15 bg-white rounded-full">
+          <button type="button" onclick="changeQty(-1)" class="w-10 h-10 font-bold">-</button>
+          <span id="qtyVal" class="w-8 text-center font-semibold">1</span>
+          <button type="button" onclick="changeQty(1)" class="w-10 h-10 font-bold">+</button>
+        </div>
+      </div>
+
+      <!-- Add to Cart & Buy Now -->
+      {% if product.stock > 0 %}
+        <div class="grid sm:grid-cols-2 gap-3 pt-1">
+          <button type="button" onclick="handleAdd(false)" class="py-3.5 rounded-full border-2 border-kikuInk font-semibold hover:bg-kikuInk hover:text-ivory transition">
+            Add to Cart
+          </button>
+          <button type="button" onclick="handleAdd(true)" class="py-3.5 rounded-full bg-kikuInk text-ivory font-semibold hover:bg-kikuRed transition">
+            Buy Now →
+          </button>
+        </div>
+      {% else %}
+        <div class="pt-1">
+          <button type="button" disabled class="w-full py-3.5 rounded-full border-2 border-black/20 bg-black/5 text-black/45 font-semibold cursor-not-allowed">
+            Currently Sold Out
+          </button>
+        </div>
+      {% endif %}
+
+      <!-- Compact Store Info Table (inspired by reference) -->
+      <div class="rounded-2xl bg-white border border-black/10 divide-y divide-black/10 text-sm">
+        <div class="px-4 py-3 flex justify-between gap-4">
+          <span class="mono text-[11px] text-black/55">Delivery</span>
+          <span class="font-medium text-right">All over India · 5–7 business days</span>
+        </div>
+        <div class="px-4 py-3 flex justify-between gap-4">
+          <span class="mono text-[11px] text-black/55">Payment</span>
+          <span class="font-medium text-right">Cash on Delivery &amp; Online Checkout</span>
+        </div>
+        <div class="px-4 py-3 flex justify-between gap-4">
+          <span class="mono text-[11px] text-black/55">Control UI</span>
+          <a href="{% url 'hardware_studio' %}" class="font-semibold underline hover:text-kikuRed text-right">Web Bluetooth Studio →</a>
+        </div>
+        <div class="px-4 py-3 flex justify-between gap-4">
+          <span class="mono text-[11px] text-black/55">Order Status</span>
+          <a href="{% url 'track_order' %}" class="font-semibold underline hover:text-kikuRed text-right">Track your order →</a>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <!-- Product Info -->
-  <div class="space-y-6">
-    <div>
-      <span class="font-mono text-xs uppercase text-rekkoRed font-semibold">{{ product.category.name }}</span>
-      <h1 class="font-display font-bold text-4xl sm:text-5xl mt-1">{{ product.name }}</h1>
-      <p class="text-black/70 mt-2">{{ product.tagline }}</p>
+  <!-- 01 / Display — Dark Interactive OLED Moods Section -->
+  <div class="rounded-3xl bg-[#0B0E14] text-white p-6 sm:p-10 space-y-6 border border-white/10 shadow-2xl">
+    <div class="space-y-2 max-w-xl">
+      <div class="mono text-[11px] text-cyan-300">01 / Display</div>
+      <h2 class="statement text-3xl sm:text-4xl">A face with moods.</h2>
+      <p class="text-sm text-white/70">KIKU's 0.96" pixel OLED shows animated eyes, tells you who is calling, and displays live message alerts. Tap a mode to preview it.</p>
     </div>
 
-    <div class="flex items-baseline gap-3">
-      <span class="text-3xl font-bold">Rs.{{ product.price }}</span>
-      {% if product.compare_at_price %}
-        <span class="text-lg line-through text-black/45">Rs.{{ product.compare_at_price }}</span>
-      {% endif %}
-    </div>
-
-    <!-- Color Selector -->
-    <div>
-      <div class="text-xs font-mono uppercase text-black/60 mb-2">
-        Colour: <span id="selectedColorLabel" class="text-rekkoInk font-bold">{{ product.color_list.0|default:"Default" }}</span>
+    <div class="rounded-2xl bg-black border-4 border-zinc-800 pixel-grid h-44 sm:h-52 flex flex-col items-center justify-center gap-3 p-4 overflow-hidden">
+      <div id="moodFace" class="flex items-center justify-center gap-6 transition-all duration-200">
+        <span class="w-8 h-9 rounded-lg bg-cyan-300 shadow-[0_0_18px_rgba(34,211,238,0.65)]"></span>
+        <span class="w-8 h-9 rounded-lg bg-cyan-300 shadow-[0_0_18px_rgba(34,211,238,0.65)]"></span>
       </div>
-      <div class="flex flex-wrap gap-2">
-        {% for color in product.color_list %}
-          <button
-            type="button"
-            onclick="selectColor('{{ color|escapejs }}', this)"
-            class="color-opt px-4 py-2 rounded-full border-2 text-sm font-medium transition {% if forloop.first %}border-rekkoInk bg-rekkoInk text-ivory{% else %}border-black/20 hover:border-rekkoInk{% endif %}"
-          >
-            {{ color }}
-          </button>
+      <div id="moodCaption" class="mono text-xs text-cyan-200 tracking-widest">HI !!</div>
+    </div>
+
+    <div class="flex flex-wrap gap-2.5">
+      <button type="button" onclick="setMood('happy', this)" class="mood-pill px-4 py-2 rounded-full bg-white text-black text-xs font-bold transition">Happy</button>
+      <button type="button" onclick="setMood('sleepy', this)" class="mood-pill px-4 py-2 rounded-full border border-white/25 text-white text-xs font-semibold hover:bg-white/10 transition">Sleepy</button>
+      <button type="button" onclick="setMood('love', this)" class="mood-pill px-4 py-2 rounded-full border border-white/25 text-white text-xs font-semibold hover:bg-white/10 transition">Love</button>
+      <button type="button" onclick="setMood('call', this)" class="mood-pill px-4 py-2 rounded-full border border-white/25 text-white text-xs font-semibold hover:bg-white/10 transition">Incoming call</button>
+      <button type="button" onclick="setMood('msg', this)" class="mood-pill px-4 py-2 rounded-full border border-white/25 text-white text-xs font-semibold hover:bg-white/10 transition">Message alert</button>
+      <a href="{% url 'hardware_studio' %}" class="ml-auto px-4 py-2 rounded-full border border-cyan-300/60 text-cyan-300 text-xs font-bold hover:bg-cyan-300 hover:text-black transition">Open Hardware Studio →</a>
+    </div>
+  </div>
+
+  <!-- 02 / Features & 04 / Specifications -->
+  <div class="grid lg:grid-cols-2 gap-8">
+    <div class="rounded-3xl bg-white border border-black/10 p-6 sm:p-8 space-y-5">
+      <div class="mono text-[11px] text-black/55">02 / Features</div>
+      <h2 class="font-bold text-2xl">What it does.</h2>
+      <p class="text-sm text-black/70 leading-relaxed">{{ product.description }}</p>
+      <ul class="space-y-3 text-sm">
+        {% for f in product.feature_list %}
+          <li class="flex items-start gap-3">
+            <span class="w-5 h-5 rounded-full bg-kikuInk text-ivory grid place-items-center text-[10px] font-bold shrink-0 mt-0.5">✓</span>
+            <span>{{ f }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="rounded-3xl bg-white border border-black/10 p-6 sm:p-8 space-y-5">
+      <div class="mono text-[11px] text-black/55">04 / Specifications</div>
+      <h2 class="font-bold text-2xl">Specifications</h2>
+      <div class="divide-y divide-black/10 text-sm">
+        {% for s in product.spec_list %}
+          <div class="py-3 font-medium text-black/80">{{ s }}</div>
+        {% empty %}
+          <div class="py-3">Display: 0.96" pixel OLED (128×64)</div>
+          <div class="py-3">Controller: ESP32-C3 SuperMini (BLE 5.0)</div>
+          <div class="py-3">Charging: USB Type-C, 300mAh LiPo battery</div>
         {% endfor %}
       </div>
     </div>
+  </div>
 
-    <!-- Quantity Picker -->
-    <div class="flex items-center gap-4">
-      <span class="text-xs font-mono uppercase text-black/60">Quantity</span>
-      <div class="inline-flex items-center border-2 border-black/20 rounded-full">
-        <button type="button" onclick="changeQty(-1)" class="w-10 h-10 font-bold">-</button>
-        <span id="qtyVal" class="w-8 text-center font-semibold">1</span>
-        <button type="button" onclick="changeQty(1)" class="w-10 h-10 font-bold">+</button>
+  <!-- 05 / Ordering — How ordering works -->
+  <div class="rounded-3xl bg-white border border-black/10 p-6 sm:p-8 space-y-6">
+    <div>
+      <div class="mono text-[11px] text-black/55">05 / Ordering</div>
+      <h2 class="font-bold text-2xl mt-1">How ordering works.</h2>
+    </div>
+    <div class="grid sm:grid-cols-3 gap-6 text-sm">
+      <div class="space-y-1.5">
+        <span class="inline-grid w-7 h-7 rounded-full bg-kikuInk text-ivory place-items-center font-bold text-xs">1</span>
+        <div class="font-bold pt-1">Choose your buddy &amp; colour</div>
+        <p class="text-black/65">Spin the 3D view, pick your favourite shell colour, and add to cart.</p>
       </div>
-    </div>
-
-    <!-- Add to Cart & Buy Now -->
-    <div class="grid sm:grid-cols-2 gap-3 pt-2">
-      <button type="button" onclick="handleAdd(false)" class="py-3.5 rounded-full border-2 border-rekkoInk font-semibold hover:bg-rekkoInk hover:text-ivory transition">
-        Add to Cart
-      </button>
-      <button type="button" onclick="handleAdd(true)" class="py-3.5 rounded-full bg-rekkoRed text-ivory font-semibold hover:bg-red-700 transition">
-        Buy Now →
-      </button>
-    </div>
-
-    <!-- Accordions -->
-    <div class="border-t border-black/15 divide-y divide-black/15 pt-2">
-      <details open class="py-3.5">
-        <summary class="font-semibold cursor-pointer">Description</summary>
-        <p class="text-sm text-black/70 mt-2">{{ product.description }}</p>
-      </details>
-      <details class="py-3.5">
-        <summary class="font-semibold cursor-pointer">Features</summary>
-        <ul class="list-disc pl-5 text-sm text-black/70 mt-2 space-y-1">
-          {% for f in product.feature_list %}<li>{{ f }}</li>{% endfor %}
-        </ul>
-      </details>
-      <details class="py-3.5">
-        <summary class="font-semibold cursor-pointer">Tech Specs</summary>
-        <ul class="list-disc pl-5 text-sm text-black/70 mt-2 space-y-1">
-          {% for s in product.spec_list %}<li>{{ s }}</li>{% endfor %}
-        </ul>
-      </details>
-      <details class="py-3.5">
-        <summary class="font-semibold cursor-pointer">Delivery &amp; Returns</summary>
-        <p class="text-sm text-black/70 mt-2">Free delivery over Rs. 5,000. Cash on delivery available. Easy 7-day returns.</p>
-      </details>
+      <div class="space-y-1.5">
+        <span class="inline-grid w-7 h-7 rounded-full bg-kikuInk text-ivory place-items-center font-bold text-xs">2</span>
+        <div class="font-bold pt-1">Place your order</div>
+        <p class="text-black/65">Pay online or choose Cash on Delivery. Get your Order # right away.</p>
+      </div>
+      <div class="space-y-1.5">
+        <span class="inline-grid w-7 h-7 rounded-full bg-kikuInk text-ivory place-items-center font-bold text-xs">3</span>
+        <div class="font-bold pt-1">Track it live</div>
+        <p class="text-black/65">Check order status anytime on <a href="{% url 'track_order' %}" class="underline font-semibold">Track Order</a>.</p>
+      </div>
     </div>
   </div>
 </section>
 
 <!-- Related Products -->
 {% if related %}
-<section class="max-w-7xl mx-auto px-4 sm:px-6 py-12 border-t border-black/10">
-  <h2 class="font-display font-bold text-2xl uppercase mb-6">Complete the look</h2>
+<section class="max-w-7xl mx-auto px-4 sm:px-6 py-10 border-t border-black/10 pb-24">
+  <h2 class="statement text-2xl mb-6">Complete the look</h2>
   <div class="grid sm:grid-cols-3 gap-6">
     {% for item in related %}
-      <a href="{% url 'product_detail' item.slug %}" class="rounded-2xl border border-black/10 bg-ivory2/60 p-4 hover:border-rekkoInk transition">
-        <div class="font-bold">{{ item.name }}</div>
-        <div class="text-sm text-black/60">Rs.{{ item.price }}</div>
+      <a href="{% url 'product_detail' item.slug %}" class="rounded-2xl border border-black/10 bg-white p-4 hover:border-kikuInk transition flex items-center gap-4">
+        {% if item.image_url %}
+          <img src="{{ item.image_url }}" alt="{{ item.name }}" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-ivory2" />
+        {% endif %}
+        <div>
+          <div class="font-bold">{{ item.name }}</div>
+          <div class="text-sm text-black/60">Rs.{{ item.price }}</div>
+        </div>
       </a>
     {% endfor %}
   </div>
 </section>
 {% endif %}
+
+<!-- Sticky Bottom Order Bar -->
+<div class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-black/15 px-4 py-3">
+  <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+    <div>
+      <div class="font-bold text-lg leading-none">
+        {% if product.compare_at_price %}
+          <span class="text-xs line-through text-black/40 font-normal mr-1.5">Rs.{{ product.compare_at_price }}</span>
+        {% endif %}
+        Rs.{{ product.price }}
+      </div>
+      <div class="text-[11px] text-emerald-700 font-semibold mt-0.5">{% if product.stock > 0 %}In stock · Fast dispatch{% else %}Sold Out{% endif %}</div>
+    </div>
+    {% if product.stock > 0 %}
+      <button type="button" onclick="handleAdd(true)" class="px-6 py-2.5 rounded-full bg-kikuInk text-ivory text-sm font-bold hover:bg-kikuRed transition">
+        Order now
+      </button>
+    {% else %}
+      <button type="button" disabled class="px-6 py-2.5 rounded-full bg-black/15 text-black/45 text-sm font-bold cursor-not-allowed">
+        Sold Out
+      </button>
+    {% endif %}
+  </div>
+</div>
 {% endblock %}
 
 {% block scripts %}
@@ -114,13 +409,35 @@
   let chosenColor = "{{ product.color_list.0|default:'Default'|escapejs }}";
   let qty = 1;
 
+  const COLOR_MAP = {
+    "sakura pink": "#f472b6",
+    "matcha cream": "#d6d3d1",
+    "taro lavender": "#a78bfa",
+    "vermilion red": "#ed4027",
+    "vermilion arcade": "#ed4027",
+    "vermilion trim": "#ed4027",
+    "cobalt blue": "#1d4ed8",
+    "cobalt byte": "#1d4ed8",
+    "ink black + cobalt": "#18181b",
+    "cyber indigo": "#4f46e5",
+    "amber yellow": "#f59e0b",
+    "amber retro": "#f59e0b",
+    "studio ivory": "#e7e5e4",
+    "ink black": "#18181b",
+    "cyber charcoal": "#27272a",
+  };
+
   function selectColor(color, btn) {
     chosenColor = color;
     document.getElementById("selectedColorLabel").textContent = color;
     document.querySelectorAll(".color-opt").forEach((b) => {
-      b.className = "color-opt px-4 py-2 rounded-full border-2 text-sm font-medium transition border-black/20 hover:border-rekkoInk";
+      b.className = "color-opt px-4 py-2 rounded-full border-2 text-sm font-semibold transition border-black/15 bg-white hover:border-kikuInk";
     });
-    btn.className = "color-opt px-4 py-2 rounded-full border-2 text-sm font-medium transition border-rekkoInk bg-rekkoInk text-ivory";
+    btn.className = "color-opt px-4 py-2 rounded-full border-2 text-sm font-semibold transition border-kikuInk bg-kikuInk text-ivory";
+    const hex = COLOR_MAP[color.toLowerCase()];
+    if (hex) {
+      document.getElementById("buddyCube")?.style.setProperty("--buddy-color", hex);
+    }
   }
 
   function changeQty(delta) {
@@ -139,6 +456,104 @@
     if (goToCheckout) {
       window.location.href = "{% url 'checkout' %}";
     }
+  }
+
+  // Gallery switcher (3D 360° vs Studio Photo)
+  function switchGallery(mode) {
+    const v3d = document.getElementById("view3D");
+    const vPh = document.getElementById("viewPhoto");
+    const t3d = document.getElementById("thumb3D");
+    const tPh = document.getElementById("thumbPhoto");
+    if (mode === "photo") {
+      v3d.classList.add("hidden");
+      vPh.classList.remove("hidden");
+      t3d.className = "w-16 h-16 shrink-0 rounded-2xl border-2 border-black/15 bg-white text-kikuInk flex flex-col items-center justify-center transition";
+      if (tPh) tPh.className = "w-16 h-16 shrink-0 rounded-2xl border-2 border-kikuInk bg-white p-1 overflow-hidden transition";
+    } else {
+      vPh.classList.add("hidden");
+      v3d.classList.remove("hidden");
+      t3d.className = "w-16 h-16 shrink-0 rounded-2xl border-2 border-kikuInk bg-kikuInk text-ivory flex flex-col items-center justify-center transition";
+      if (tPh) tPh.className = "w-16 h-16 shrink-0 rounded-2xl border-2 border-black/15 bg-white p-1 overflow-hidden hover:border-kikuInk transition";
+    }
+  }
+
+  // Interactive 360° Drag-to-Spin Logic
+  const cube = document.getElementById("buddyCube");
+  const stage = document.getElementById("view3D");
+  let rotY = -24;
+  let rotX = -8;
+  let dragging = false;
+  let startX = 0;
+  let startY = 0;
+
+  function renderCube() {
+    if (cube) cube.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+  }
+
+  function resetSpin() {
+    rotY = -24;
+    rotX = -8;
+    renderCube();
+    switchGallery("3d");
+  }
+
+  if (stage) {
+    stage.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      rotY += (e.clientX - startX) * 0.7;
+      rotX = Math.max(-35, Math.min(35, rotX - (e.clientY - startY) * 0.35));
+      startX = e.clientX;
+      startY = e.clientY;
+      renderCube();
+    });
+    window.addEventListener("pointerup", () => { dragging = false; });
+  }
+
+  // Gentle auto-spin when idle
+  setInterval(() => {
+    if (!dragging && !document.getElementById("view3D").classList.contains("hidden")) {
+      rotY += 0.45;
+      renderCube();
+    }
+  }, 30);
+
+  // Interactive Dark OLED Moods
+  const MOODS = {
+    happy: {
+      html: `<span class="w-8 h-9 rounded-lg bg-cyan-300 shadow-[0_0_18px_rgba(34,211,238,0.7)]"></span><span class="w-8 h-9 rounded-lg bg-cyan-300 shadow-[0_0_18px_rgba(34,211,238,0.7)]"></span>`,
+      caption: "HI !!",
+    },
+    sleepy: {
+      html: `<span class="w-10 h-2 rounded-full bg-cyan-300/80"></span><span class="w-10 h-2 rounded-full bg-cyan-300/80"></span>`,
+      caption: "Zzz... Power Saving",
+    },
+    love: {
+      html: `<span class="text-4xl text-rose-400 drop-shadow-[0_0_12px_rgba(244,63,94,0.8)]">♥</span><span class="text-4xl text-rose-400 drop-shadow-[0_0_12px_rgba(244,63,94,0.8)]">♥</span>`,
+      caption: "KIKU ♥ YOU",
+    },
+    call: {
+      html: `<span class="text-2xl text-emerald-400 font-mono animate-pulse">📞 INCOMING CALL</span>`,
+      caption: "Mom · Ringing...",
+    },
+    msg: {
+      html: `<span class="text-lg sm:text-xl text-cyan-200 font-mono">See you at 7 :)</span>`,
+      caption: "WHATSAPP · RIYA",
+    },
+  };
+
+  function setMood(key, btn) {
+    const m = MOODS[key] || MOODS.happy;
+    document.getElementById("moodFace").innerHTML = m.html;
+    document.getElementById("moodCaption").textContent = m.caption;
+    document.querySelectorAll(".mood-pill").forEach((b) => {
+      b.className = "mood-pill px-4 py-2 rounded-full border border-white/25 text-white text-xs font-semibold hover:bg-white/10 transition";
+    });
+    btn.className = "mood-pill px-4 py-2 rounded-full bg-white text-black text-xs font-bold transition";
   }
 </script>
 {% endblock %}

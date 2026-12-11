@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 
@@ -7,6 +8,7 @@ from .models import (
     DisplayAnimation,
     FirmwareUpdate,
     NotificationPreset,
+    Order,
     Product,
     UserRequirement,
 )
@@ -63,16 +65,73 @@ class StoreEndToEndTests(TestCase):
             detail_resp = self.client.get(reverse("product_detail", args=[prod.slug]))
             self.assertEqual(detail_resp.status_code, 200)
             self.assertContains(detail_resp, prod.image_url)
+            self.assertContains(detail_resp, 'id="buddyCube"')
+            self.assertContains(detail_resp, "A face with moods.")
+            self.assertContains(detail_resp, "How ordering works.")
 
     def test_hardware_studio_eye_themes_present(self):
         resp = self.client.get(reverse("hardware_studio"))
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, "Try Hardware Eye Themes")
-        for theme_key in ("dual-cyan", "vermilion", "cyber", "amber", "ivory", "violet"):
+        for theme_key in (
+            "dual-cyan",
+            "vermilion",
+            "cyber",
+            "amber",
+            "ivory",
+            "violet",
+            "mochi-pastel",
+            "gaming-arcade",
+            "headphone-pulse",
+        ):
             self.assertContains(resp, f'data-theme="{theme_key}"')
+        for buddy_key in ("neo", "mochi", "gaming", "clip-headphones"):
+            self.assertContains(resp, f'data-buddy="{buddy_key}"')
         self.assertContains(resp, "applyEyeTheme")
         self.assertContains(resp, "/static/products/neo-keychain.png")
+        self.assertContains(resp, "/static/products/mochi-keychain.png")
+        self.assertContains(resp, "/static/products/gaming-keychain.png")
+        self.assertContains(resp, "/static/products/clip-headphones-buddy.png")
         self.assertNotContains(resp, "/static/kiku-breadboard-wiring.png")
+
+    def test_seed_store_buddies_catalog_and_checkout(self):
+        call_command("seed_store")
+        expected_slugs = ("mochi-keychain", "gaming-keychain", "clip-headphones-buddy")
+        home_resp = self.client.get(reverse("home"))
+        self.assertEqual(home_resp.status_code, 200)
+
+        for slug in expected_slugs:
+            prod = Product.objects.get(slug=slug)
+            self.assertFalse(prod.is_coming_soon)
+            self.assertEqual(prod.image_url, f"/static/products/{slug}.png")
+            self.assertContains(home_resp, prod.name)
+            detail_resp = self.client.get(reverse("product_detail", args=[slug]))
+            self.assertEqual(detail_resp.status_code, 200)
+            self.assertContains(detail_resp, prod.image_url)
+
+        order_resp = self.client.post(
+            reverse("api_create_order"),
+            data={
+                "full_name": "Riya Buddy",
+                "email": "riya@example.com",
+                "phone": "8888888888",
+                "address": "42 Maker Lane",
+                "city": "Bengaluru",
+                "postal_code": "560001",
+                "payment_method": "COD",
+                "items": [
+                    {"slug": "mochi-keychain", "color": "Sakura Pink", "quantity": 1},
+                    {"slug": "gaming-keychain", "color": "Cyber Charcoal", "quantity": 1},
+                    {"slug": "clip-headphones-buddy", "color": "Ink Black + Cobalt", "quantity": 1},
+                ],
+            },
+            content_type="application/json",
+        )
+        self.assertEqual(order_resp.status_code, 201)
+        order_id = order_resp.json()["order"]["id"]
+        conf_resp = self.client.get(reverse("order_confirmation", args=[order_id]))
+        self.assertEqual(conf_resp.status_code, 200)
+        self.assertContains(conf_resp, "Riya Buddy")
 
     def test_order_checkout_api_end_to_end(self):
         resp = self.client.post(
@@ -133,3 +192,145 @@ class StoreEndToEndTests(TestCase):
         ):
             r = self.client.get(admin_path)
             self.assertEqual(r.status_code, 200, msg=f"Failed loading {admin_path}")
+
+    def test_header_announcement_paused_and_owner_store_manager(self):
+        # 1. Announcement bar before header is paused and Store Manager link is hidden from public
+        home_public = self.client.get(reverse("home"))
+        self.assertEqual(home_public.status_code, 200)
+        self.assertNotContains(home_public, '<div class="announce">')
+        self.assertNotContains(home_public, "Cash on delivery available\n")
+        self.assertNotContains(home_public, "Store Manager")
+        self.assertContains(home_public, 'id="kikuCursorBuddy"')
+        self.assertContains(home_public, 'id="kikuBuddyEyes"')
+        self.assertContains(home_public, "/static/kiku-logo.png")
+        self.assertContains(home_public, "/static/favicon.png")
+
+        # 2. Anonymous user redirected to login when visiting /owner/
+        anon_owner = self.client.get(reverse("owner_dashboard"))
+        self.assertEqual(anon_owner.status_code, 302)
+        self.assertIn("/accounts/login/", anon_owner["Location"])
+
+        # 3. Staff user logs in and uses Owner Store Manager (/owner/)
+        staff_user = User.objects.create_user("owner", "owner@kiku.test", "OwnerPass123!", is_staff=True)
+        self.client.force_login(staff_user)
+
+        owner_resp = self.client.get(reverse("owner_dashboard"))
+        self.assertEqual(owner_resp.status_code, 200)
+        self.assertContains(owner_resp, "KIKU Store Manager")
+
+        # 4. Owner adds a new product
+        create_resp = self.client.post(
+            reverse("owner_product_create"),
+            data={
+                "name": "Retro Desk Buddy",
+                "category": self.cat_hw.id,
+                "price": "2499.00",
+                "stock": "10",
+                "tagline": "Tiny desk companion",
+            },
+            follow=True,
+        )
+        self.assertEqual(create_resp.status_code, 200)
+        created = Product.objects.get(name="Retro Desk Buddy")
+        self.assertEqual(created.stock, 10)
+
+        # 5. Owner marks product as Sold Out -> storefront & API block ordering
+        self.client.post(reverse("owner_toggle_availability", args=[created.id]))
+        created.refresh_from_db()
+        self.assertEqual(created.stock, 0)
+
+        home_after_sold_out = self.client.get(reverse("home"))
+        self.assertContains(home_after_sold_out, "Sold Out")
+        detail_sold_out = self.client.get(reverse("product_detail", args=[created.slug]))
+        self.assertContains(detail_sold_out, "Currently Sold Out")
+
+        blocked_order = self.client.post(
+            reverse("api_create_order"),
+            data={
+                "full_name": "Blocked Buyer",
+                "email": "blocked@example.com",
+                "phone": "7777777777",
+                "address": "1 Road",
+                "city": "Mumbai",
+                "postal_code": "400001",
+                "payment_method": "COD",
+                "items": [{"slug": created.slug, "color": "Ink Black", "quantity": 1}],
+            },
+            content_type="application/json",
+        )
+        self.assertEqual(blocked_order.status_code, 400)
+
+        # 6. Owner restores availability -> online order succeeds -> owner updates order status
+        self.client.post(reverse("owner_toggle_availability", args=[created.id]))
+        created.refresh_from_db()
+        self.assertGreater(created.stock, 0)
+
+        ok_order = self.client.post(
+            reverse("api_create_order"),
+            data={
+                "full_name": "Aarav Online",
+                "email": "aarav@example.com",
+                "phone": "9876543210",
+                "address": "10 MG Road",
+                "city": "Pune",
+                "postal_code": "411001",
+                "payment_method": "COD",
+                "items": [{"slug": created.slug, "color": "Ink Black", "quantity": 1}],
+            },
+            content_type="application/json",
+        )
+        self.assertEqual(ok_order.status_code, 201)
+        order_id = ok_order.json()["order"]["id"]
+
+        self.client.post(
+            reverse("owner_order_update", args=[order_id]),
+            data={"order_status": "SHIPPED", "payment_status": "PAID"},
+        )
+        order = Order.objects.get(id=order_id)
+        self.assertEqual(order.order_status, "SHIPPED")
+        self.assertEqual(order.payment_status, "PAID")
+
+        # 7. Unified Admin tabs: Coupons, Sounds, Firmware, Animations, Notifications, Settings & Broadcasts
+        self.client.post(reverse("owner_coupon_create"), data={"code": "KIKU25", "discount_percent": "25", "free_shipping": "on"})
+        self.client.post(reverse("owner_sound_create"), data={"name": "Buddy Ping", "sound_type": "NOTIFICATION", "synth_tone": "chime"})
+        self.client.post(reverse("owner_firmware_create"), data={"version": "v2.5.0", "title": "Mochi & Gaming Pack"})
+        self.client.post(reverse("owner_animation_create"), data={"name": "Neon Pulse", "category": "EYE_THEME"})
+        self.client.post(reverse("owner_notification_create"), data={"app_type": "WHATSAPP", "title": "WA: Kabir", "message": "Shipped!"})
+        self.client.post(reverse("owner_settings_save"), data={"site_name": "KIKU", "default_theme": "ivory", "primary_accent_color": "#ED4027", "support_email": "Kikustore@gmail.com", "hero_subtext": "Tech with personality", "enable_cod": "on"})
+        self.client.post(reverse("owner_broadcast_create"), data={"subject": "New Drop", "audience": "ALL", "message": "Check out Mochi!"})
+
+        unified_resp = self.client.get(reverse("owner_dashboard"))
+        self.assertContains(unified_resp, "KIKU25")
+        self.assertContains(unified_resp, "Buddy Ping")
+        self.assertContains(unified_resp, "v2.5.0")
+        self.assertContains(unified_resp, "Neon Pulse")
+        self.assertContains(unified_resp, "WA: Kabir")
+        self.assertContains(unified_resp, "New Drop")
+
+    def test_public_order_tracking_page(self):
+        order = Order.objects.create(
+            full_name="Dev Tracker",
+            email="dev@kiku.test",
+            phone="9000011111",
+            address="77 Tech Park",
+            city="Hyderabad",
+            postal_code="500001",
+            payment_method="COD",
+            payment_status="UNPAID",
+            order_status="SHIPPED",
+            total_amount="3499.00",
+        )
+        # Valid lookup by email
+        ok_resp = self.client.get(reverse("track_order"), {"order_id": str(order.id), "contact": "dev@kiku.test"})
+        self.assertEqual(ok_resp.status_code, 200)
+        self.assertContains(ok_resp, "Dev Tracker")
+        self.assertContains(ok_resp, "Shipped")
+
+        # Invalid contact rejected cleanly
+        bad_resp = self.client.get(reverse("track_order"), {"order_id": str(order.id), "contact": "wrong@kiku.test"})
+        self.assertEqual(bad_resp.status_code, 200)
+        self.assertContains(bad_resp, "No matching order found")
+
+        # Home footer links to /track-order/
+        home_resp = self.client.get(reverse("home"))
+        self.assertContains(home_resp, "/track-order/")
