@@ -1,10 +1,18 @@
+<p align="center">
+  <img src="rekko-django/static/kiku-logo.png" alt="KIKU Mascot Logo" width="120" />
+</p>
+
 # KIKU — Smart Animated Keychain & E-Commerce Platform
 
-**KIKU** is a personality-driven IoT keychain ecosystem combining an **ESP32-C3 + OLED + Piezo Buzzer** hardware device, a **Web Bluetooth Hardware Control UI**, and a full-stack **Django + DRF E-Commerce Storefront & Admin Command Center**.
+**KIKU** is a personality-driven IoT buddy ecosystem combining an **ESP32-C3 + OLED + Piezo Buzzer** hardware device (**Neo Keychain**, **Mochi Keychain**, **Gaming Keychain**, and **Clip Headphones Buddy**), a **Web Bluetooth Hardware Control UI**, and a full-stack **Django + DRF E-Commerce Storefront & Unified Owner Admin Panel**.
 
 ---
 
-## Hardware Preview (Final Build & Components)
+## Live Animated OLED & Hardware Preview
+
+<p align="center">
+  <img src="docs/images/kiku-oled-demo.gif" alt="KIKU Animated OLED Demo" width="600" />
+</p>
 
 | Finished KIKU Keychain | Internal Components & 3D Case |
 |---|---|
@@ -138,27 +146,14 @@ python manage.py runserver
 ```
 
 ### App URLs
-- **Storefront:** `http://127.0.0.1:8000/`
-- **Hardware Control UI (Web Bluetooth + Simulation Mode):** `http://127.0.0.1:8000/hardware/`
-- **KIKU Admin Command Center:** `http://127.0.0.1:8000/admin/`
-  - Track **Website Visits** (7-day chart), manage **Orders & Payments**, customize **Theme & Fonts**, send **Email Updates**, and upload **Notification Sounds & Call Ringtones**.
+- **Storefront (3D 360° Product Viewer & Catalog):** `http://127.0.0.1:8000/`
+- **Track Order (Public Live Order Status):** `http://127.0.0.1:8000/track-order/`
+- **Hardware Studio (Web Bluetooth + Buddy Themes):** `http://127.0.0.1:8000/hardware/`
+- **Unified Owner Store Manager (Products, Sold Out, Orders, Coupons, Sounds, Theme & Visits):** `http://127.0.0.1:8000/owner/`
+- **Django Internal Admin:** `http://127.0.0.1:8000/admin/`
 
-
-## How can i run this project
-1. Start the Django Website
-cd c:\Project\Kiku\rekko-django
-.\venv\Scripts\Activate.ps1
-python manage.py migrate
-python manage.py seed_store
-python manage.py runserver
-
-## Open in Your Browser
-Storefront (Home & Catalog): http://127.0.0.1:8000/
-Hardware UI (Web Bluetooth + Buddy Themes): http://127.0.0.1:8000/hardware/
-Owner Store Manager (Add Products, Sold Out/Available, Orders): http://127.0.0.1:8000/owner/ (log in with your staff/superuser account)
-KIKU Admin Command Center: http://127.0.0.1:8000/admin/
-
-## Run the Test Suite (Optional)
-powershell
-cd c:\Project\Kiku\rekko-django
-.\venv\Scripts\python.exe manage.py test store -v 2.
+### Run the Test Suite
+```powershell
+cd rekko-django
+.\venv\Scripts\python.exe manage.py test store -v 2
+```
