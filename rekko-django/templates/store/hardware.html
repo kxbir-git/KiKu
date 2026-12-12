@@ -436,16 +436,22 @@
   }
 
   function triggerEyeAnim(anim) {
+    if (currentFace === "sleep" && anim !== "blink") {
+      eyeLeft.style.height = "26px";
+      eyeRight.style.height = "26px";
+      eyeLeft.style.borderRadius = "8px";
+      eyeRight.style.borderRadius = "8px";
+    }
     if (anim === "blink") {
       eyeLeft.style.height = "2px";
       eyeRight.style.height = "2px";
       setTimeout(() => applyFacePreview(currentFace), 160);
     } else if (anim === "look-left") {
       eyesRow.style.transform = "translateX(-12px)";
-      setTimeout(() => (eyesRow.style.transform = ""), 900);
+      setTimeout(() => { eyesRow.style.transform = ""; applyFacePreview(currentFace); }, 900);
     } else if (anim === "look-right") {
       eyesRow.style.transform = "translateX(12px)";
-      setTimeout(() => (eyesRow.style.transform = ""), 900);
+      setTimeout(() => { eyesRow.style.transform = ""; applyFacePreview(currentFace); }, 900);
     } else if (anim === "confused") {
       eyeLeft.style.transform = "translateY(-4px) scale(1.15)";
       eyeRight.style.transform = "translateY(3px) scale(0.8)";

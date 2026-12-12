@@ -195,10 +195,38 @@ setInterval(() => {
 
 document.querySelectorAll(".anim-btn").forEach((b) => b.addEventListener("click", () => {
   const a = b.dataset.anim;
-  if (a === "blink") { eyeL.style.height = "3px"; eyeR.style.height = "3px"; setTimeout(() => applyFace(curFace), 220); }
-  if (a === "look-left") { eyesRow.style.transform = "translateX(-18px)"; setTimeout(() => eyesRow.style.transform = "", 800); }
-  if (a === "look-right") { eyesRow.style.transform = "translateX(18px)"; setTimeout(() => eyesRow.style.transform = "", 800); }
-  if (a === "confused") { eyeL.style.transform = "scale(1.2) translateY(-5px)"; eyeR.style.transform = "scale(0.75) translateY(5px)"; setTimeout(() => applyFace(curFace), 900); }
+  document.querySelectorAll(".anim-btn").forEach((x) => x.classList.remove("selected"));
+  b.classList.add("selected");
+  setTimeout(() => b.classList.remove("selected"), 850);
+
+  if (curFace === "sleep") {
+    eyeL.style.height = "34px";
+    eyeR.style.height = "34px";
+    eyeL.style.borderRadius = "9px";
+    eyeR.style.borderRadius = "9px";
+  }
+
+  if (a === "blink") {
+    setTimeout(() => {
+      eyeL.classList.add("is-blink");
+      eyeR.classList.add("is-blink");
+      setTimeout(() => {
+        eyeL.classList.remove("is-blink");
+        eyeR.classList.remove("is-blink");
+        applyFace(curFace);
+      }, 180);
+    }, curFace === "sleep" ? 120 : 0);
+  } else if (a === "look-left") {
+    eyesRow.style.transform = "translateX(-18px)";
+    setTimeout(() => { eyesRow.style.transform = ""; applyFace(curFace); }, 800);
+  } else if (a === "look-right") {
+    eyesRow.style.transform = "translateX(18px)";
+    setTimeout(() => { eyesRow.style.transform = ""; applyFace(curFace); }, 800);
+  } else if (a === "confused") {
+    eyeL.style.transform = "scale(1.2) translateY(-5px)";
+    eyeR.style.transform = "scale(0.75) translateY(5px)";
+    setTimeout(() => applyFace(curFace), 900);
+  }
   sendCmd({ cmd: "anim", value: a });
 }));
 
