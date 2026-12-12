@@ -40,6 +40,7 @@ urlpatterns = [
     path("accounts/profile/", views.profile_view, name="profile"),
 
     # DRF API Endpoints
+    path("api/app-config/", api_views.api_app_config, name="api_app_config"),
     path("api/products/", api_views.api_product_list, name="api_products"),
     path("api/sounds/", api_views.api_sound_list, name="api_sounds"),
     path("api/waitlist/", api_views.api_waitlist_signup, name="api_waitlist"),

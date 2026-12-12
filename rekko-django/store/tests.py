@@ -368,3 +368,18 @@ class StoreEndToEndTests(TestCase):
         self.assertContains(conf_resp, "UTR419283746512")
         self.assertContains(conf_resp, "https://wa.me/917830854846")
         self.assertContains(conf_resp, "Send Order Alert on WhatsApp")
+
+    def test_mobile_app_config_sync_api(self):
+        DisplayAnimation.objects.create(name="Sakura Loop", animation_key="sakura-loop", category="VIDEO_LOOP")
+        NotificationPreset.objects.create(app_type="WHATSAPP", title="WA: Test", message="Hello!")
+        FirmwareUpdate.objects.create(version="v3.0.0", title="Mobile App Sync")
+        resp = self.client.get(reverse("api_app_config"))
+        self.assertEqual(resp.status_code, 200)
+        data = resp.json()
+        self.assertIn("site_settings", data)
+        self.assertIn("sounds", data)
+        self.assertIn("animations", data)
+        self.assertIn("notifications", data)
+        self.assertIn("firmware", data)
+        self.assertEqual(data["animations"][0]["name"], "Sakura Loop")
+        self.assertEqual(data["firmware"][0]["version"], "v3.0.0")

@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0B0E14" />
+  <meta name="theme-color" content="#FEF5E1" />
   <title>KIKU Buddy — Hardware Control App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon.png" />
   <link rel="stylesheet" href="styles.css" />
@@ -30,6 +33,7 @@
           <div id="eyeR" class="eye"></div>
         </div>
         <div id="mouthBox" class="mouth"></div>
+        <div id="oledCustomTag" class="oled-custom-tag"></div>
         <div id="alertBanner" class="oled-alert-banner">
           <div id="alertTitle" style="font-size:11px;font-family:monospace;color:var(--green);letter-spacing:0.1em;">KIKU ALERT</div>
           <div id="alertMsg" style="font-size:15px;font-weight:800;color:#fff;">Incoming Call</div>
@@ -124,6 +128,56 @@
           <button type="button" onclick="clearGif()" class="btn" style="padding:9px 12px;font-size:11px;">Clear</button>
         </div>
       </div>
+
+      <!-- 54 OLED GIF Video Animations Library -->
+      <div class="card">
+        <div class="card-title">
+          <span>54 OLED GIF Animations</span>
+          <span id="gifCountLabel" style="font-size:11px;color:var(--red);">54 / 54</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <button type="button" class="btn" style="padding:6px 10px;font-size:11px;" onclick="renderGifLibrary('All')">All</button>
+          <button type="button" class="btn" style="padding:6px 10px;font-size:11px;" onclick="renderGifLibrary('Moods')">Moods</button>
+          <button type="button" class="btn" style="padding:6px 10px;font-size:11px;" onclick="renderGifLibrary('Cute')">Cute</button>
+          <button type="button" class="btn" style="padding:6px 10px;font-size:11px;" onclick="renderGifLibrary('Gaming')">Gaming</button>
+          <button type="button" class="btn" style="padding:6px 10px;font-size:11px;" onclick="renderGifLibrary('Audio')">Audio</button>
+          <button type="button" class="btn" style="padding:6px 10px;font-size:11px;" onclick="renderGifLibrary('Cyber')">Cyber</button>
+          <button type="button" class="btn" style="padding:6px 10px;font-size:11px;" onclick="renderGifLibrary('Fun')">Fun</button>
+        </div>
+        <div id="gifLibraryGrid" class="gif-grid"></div>
+      </div>
+
+      <!-- User Custom UI Designer -->
+      <div class="card">
+        <div class="card-title">Custom UI Designer (Create Your Own)</div>
+        <div class="grid-2">
+          <input id="cuiName" class="field" placeholder="UI Name (e.g. Kabir Neon)" />
+          <input id="cuiEyeColor" type="color" value="#22D3EE" class="field" style="height:40px;padding:3px;" />
+          <select id="cuiEyeShape" class="field">
+            <option value="round">Round Eyes</option>
+            <option value="circle">Circle Eyes</option>
+            <option value="block">Pixel Block</option>
+            <option value="arch">Happy Arch</option>
+            <option value="line">Chill Line</option>
+          </select>
+          <select id="cuiMouth" class="field">
+            <option value="line">Dash Mouth</option>
+            <option value="smile">Smile</option>
+            <option value="o">Surprised O</option>
+            <option value="none">No Mouth</option>
+          </select>
+        </div>
+        <div class="row" style="font-size:12px;">
+          <span>Eye Size</span>
+          <input id="cuiEyeSize" type="range" min="18" max="42" value="30" class="slider" style="max-width:68%;" oninput="previewAndSaveCustomUI(false)" />
+        </div>
+        <input id="cuiTag" class="field" maxlength="14" placeholder="Custom OLED Text (e.g. KIKU PRO)" />
+        <div class="grid-2">
+          <button type="button" class="btn btn-cyan" onclick="previewAndSaveCustomUI(false)">Preview Live</button>
+          <button type="button" class="btn btn-primary" onclick="previewAndSaveCustomUI(true)">Save Custom UI</button>
+        </div>
+        <div id="savedCustomUIsList" class="item-list"></div>
+      </div>
     </main>
 
     <main id="tab-sounds" class="tab-page">
@@ -134,15 +188,19 @@
           <button type="button" class="btn" onclick="playTone('retro_arcade','Retro Arcade')">Retro Arcade</button>
           <button type="button" class="btn" onclick="playTone('police_siren','Police Siren')">Siren (Funny)</button>
           <button type="button" class="btn" onclick="playTone('victory','Victory Fanfare')">Fanfare</button>
+          <button type="button" class="btn" onclick="playTone('iphone_tri','Tring Bell')">Tring Bell</button>
+          <button type="button" class="btn" onclick="playTone('doorbell','Doorbell')">Doorbell</button>
         </div>
       </div>
       <div class="card">
         <div class="card-title">WhatsApp &amp; Message Tones</div>
         <div class="grid-2">
+          <button type="button" class="btn" onclick="playTone('whatsapp_ping','WhatsApp Ping')">WhatsApp Ping</button>
           <button type="button" class="btn" onclick="playTone('chime','Soft Chime')">Soft Chime</button>
           <button type="button" class="btn" onclick="playTone('bubble_pop','Bubble Pop')">Bubble Pop</button>
           <button type="button" class="btn" onclick="playTone('cyber_beep','Cyber Ping')">Cyber Ping</button>
           <button type="button" class="btn" onclick="playTone('pulse','Double Pulse')">Double Pulse</button>
+          <button type="button" class="btn" onclick="playTone('magic_spark','Magic Spark')">Magic Spark</button>
         </div>
       </div>
       <div class="card">
@@ -152,6 +210,10 @@
           <button type="button" class="btn btn-cyan" onclick="playTone('boing','Boing Spring')">Boing!</button>
           <button type="button" class="btn btn-cyan" onclick="playTone('laser','Laser Pew')">Laser Pew</button>
           <button type="button" class="btn btn-cyan" onclick="playTone('uhoh','Uh-Oh Drop')">Uh-Oh</button>
+          <button type="button" class="btn btn-cyan" onclick="playTone('mario_coin','Coin Ding')">Coin Ding</button>
+          <button type="button" class="btn btn-cyan" onclick="playTone('cat_meow','Cat Meow')">Cat Meow</button>
+          <button type="button" class="btn btn-cyan" onclick="playTone('robot_talk','Robot Talk')">Robot Talk</button>
+          <button type="button" class="btn btn-cyan" onclick="playTone('horn_honk','Horn Honk')">Horn Honk</button>
         </div>
         <div style="margin-top:4px;">
           <div class="card-sub" style="margin-bottom:6px;">Upload Custom MP3 / WAV Ringtone (Preview):</div>
@@ -182,8 +244,8 @@
           <button type="button" class="btn btn-primary" onclick="sendCustomAlert()">Send</button>
         </div>
         <div class="grid-2">
-          <button type="button" class="btn" onclick="triggerAlert('CALL: Mom', 'classic_ring')">Test Call</button>
-          <button type="button" class="btn" onclick="triggerAlert('WA: Riya - Hi!', 'bubble_pop')">Test WhatsApp</button>
+          <button type="button" class="btn btn-green" onclick="showSmartwatchAlert('call','Mom Calling...','+91 98765 43210 · Mobile','classic_ring')">Test Call (Phone Logo)</button>
+          <button type="button" class="btn btn-cyan" onclick="showSmartwatchAlert('whatsapp','Riya (WhatsApp)','Hey! KIKU keychain ready hai?','whatsapp_ping')">Test WhatsApp Watch</button>
         </div>
       </div>
       <div class="card">
@@ -195,13 +257,70 @@
       </div>
     </main>
 
+    <!-- TAB 5: ADMIN / MANAGE (ADD, UPDATE, DELETE & LIVE SYNC) -->
+    <main id="tab-admin" class="tab-page">
+      <div class="card">
+        <div class="card-title">Live Sync from Store Admin</div>
+        <div class="card-sub">Pull Ringtones, GIF Themes, Animations, Notifications &amp; Firmware from your Django <code>/owner/</code> panel.</div>
+        <input id="apiBaseUrl" class="field" value="http://127.0.0.1:8000" placeholder="Store URL (e.g. https://kiku-store.onrender.com)" />
+        <button type="button" class="btn btn-dark" onclick="syncFromAdmin()">Sync from /api/app-config/</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Add / Delete Custom GIF Themes</div>
+        <div class="grid-2">
+          <input id="newThemeName" class="field" placeholder="Theme Name (e.g. Neon)" />
+          <input id="newThemeColor" type="color" value="#ED4027" class="field" style="height:40px;padding:3px;" />
+        </div>
+        <button type="button" class="btn btn-primary" onclick="addCustomTheme()">+ Add Theme</button>
+        <div id="customThemesList" class="item-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Add / Delete Custom Ringtones</div>
+        <div class="grid-2">
+          <input id="newSoundName" class="field" placeholder="Ringtone Name" />
+          <select id="newSoundTone" class="field">
+            <option value="quack">Duck Quack</option>
+            <option value="boing">Boing Spring</option>
+            <option value="laser">Laser Pew</option>
+            <option value="police_siren">Police Siren</option>
+            <option value="victory">Fanfare</option>
+            <option value="classic_ring">Classic Ring</option>
+            <option value="bubble_pop">Bubble Pop</option>
+            <option value="chime">Soft Chime</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="addCustomSound()">+ Add Ringtone</button>
+        <div id="customSoundsList" class="item-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Quick Activities (Add / Delete / Run)</div>
+        <div class="grid-2">
+          <input id="newActName" class="field" placeholder="Activity (e.g. Study Mode)" />
+          <select id="newActTone" class="field">
+            <option value="chime">Soft Chime</option>
+            <option value="cyber_beep">Cyber Ping</option>
+            <option value="victory">Fanfare</option>
+            <option value="bubble_pop">Bubble Pop</option>
+            <option value="quack">Duck Quack</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-cyan" onclick="addCustomActivity()">+ Add Activity</button>
+        <div id="customActivitiesList" class="item-list"></div>
+      </div>
+    </main>
+
     <nav class="bottom-nav">
       <button type="button" class="nav-btn active" data-tab="home"><span class="ico">H</span>Home</button>
       <button type="button" class="nav-btn" data-tab="display"><span class="ico">D</span>Display</button>
       <button type="button" class="nav-btn" data-tab="sounds"><span class="ico">S</span>Sounds</button>
       <button type="button" class="nav-btn" data-tab="alerts"><span class="ico">A</span>Alerts</button>
+      <button type="button" class="nav-btn" data-tab="admin"><span class="ico">+</span>Admin</button>
     </nav>
   </div>
   <script src="app.js"></script>
+  <script src="studio-pack.js"></script>
 </body>
 </html>

@@ -12,7 +12,8 @@
   },
   "dependencies": {
     "@capacitor/android": "^6.1.0",
-    "@capacitor/core": "^6.1.0"
+    "@capacitor/core": "^6.1.0",
+    "@capacitor/ios": "^6.2.4"
   },
   "devDependencies": {
     "@capacitor/cli": "^6.1.0"

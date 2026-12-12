@@ -279,6 +279,137 @@ window.triggerAlert = function (msg, tone) {
 window.sendCustomAlert = function () {
   const v = document.getElementById("alertInput").value.trim();
   if (!v) return;
-  triggerAlert(v, v.toUpperCase().startsWith("CALL:") ? "classic_ring" : "bubble_pop");
+  const isCall = v.toUpperCase().startsWith("CALL:");
+  if (typeof showSmartwatchAlert === "function") {
+    const clean = v.replace(/^(CALL:|WHATSAPP:|WA:)\s*/i, "");
+    showSmartwatchAlert(isCall ? "call" : "whatsapp", isCall ? clean : "WhatsApp", isCall ? "Incoming Mobile Call..." : clean, isCall ? "classic_ring" : "whatsapp_ping");
+  } else {
+    triggerAlert(v, isCall ? "classic_ring" : "bubble_pop");
+  }
   document.getElementById("alertInput").value = "";
 };
+
+// Local Admin Store (Add / Delete Custom Themes, Ringtones & Activities)
+function loadList(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; }
+}
+function saveList(key, list) { localStorage.setItem(key, JSON.stringify(list)); }
+
+let customThemes = loadList("kiku_themes", [{ name: "Sakura Glow", color: "#F472B6" }, { name: "Acid Lime", color: "#84CC16" }]);
+let customSounds = loadList("kiku_sounds", [{ name: "Boss Quack", tone: "quack" }, { name: "Arcade Win", tone: "victory" }]);
+let customActivities = loadList("kiku_activities", [
+  { name: "Drink Water", tone: "bubble_pop" },
+  { name: "Study Focus", tone: "chime" },
+  { name: "Game On", tone: "retro_arcade" },
+  { name: "Gym Mode", tone: "cyber_beep" },
+]);
+
+function renderAdminLists() {
+  const tBox = document.getElementById("customThemesList");
+  const sBox = document.getElementById("customSoundsList");
+  const aBox = document.getElementById("customActivitiesList");
+
+  if (tBox) {
+    tBox.innerHTML = customThemes.map((t, i) => `
+      <div class="item-row">
+        <button type="button" onclick="applyCustomColor('${t.color}','${t.name}')" style="background:none;border:0;display:flex;align-items:center;gap:8px;font:inherit;cursor:pointer;">
+          <span style="width:14px;height:14px;border-radius:50%;background:${t.color};display:inline-block;border:1px solid #141414;"></span>
+          ${t.name}
+        </button>
+        <button type="button" class="btn-del" onclick="delCustomTheme(${i})">Delete</button>
+      </div>`).join("");
+  }
+  if (sBox) {
+    sBox.innerHTML = customSounds.map((s, i) => `
+      <div class="item-row">
+        <button type="button" onclick="playTone('${s.tone}','${s.name}')" style="background:none;border:0;font:inherit;cursor:pointer;">Play: ${s.name}</button>
+        <button type="button" class="btn-del" onclick="delCustomSound(${i})">Delete</button>
+      </div>`).join("");
+  }
+  if (aBox) {
+    aBox.innerHTML = customActivities.map((a, i) => `
+      <div class="item-row">
+        <button type="button" onclick="runActivity('${a.name}','${a.tone}')" style="background:none;border:0;font:inherit;cursor:pointer;">Run: ${a.name}</button>
+        <button type="button" class="btn-del" onclick="delCustomActivity(${i})">Delete</button>
+      </div>`).join("");
+  }
+}
+
+window.applyCustomColor = function (hex, name) {
+  eyeL.style.background = hex; eyeR.style.background = hex;
+  eyeL.style.boxShadow = `0 0 14px ${hex}`; eyeR.style.boxShadow = `0 0 14px ${hex}`;
+  mouthBox.style.background = hex;
+  metaBuddy.textContent = `Profile: ${curBuddy} · ${name}`;
+  sendCmd({ cmd: "theme_color", value: hex, label: name });
+};
+
+window.addCustomTheme = function () {
+  const name = document.getElementById("newThemeName").value.trim();
+  const color = document.getElementById("newThemeColor").value;
+  if (!name) return;
+  customThemes.push({ name, color });
+  saveList("kiku_themes", customThemes);
+  document.getElementById("newThemeName").value = "";
+  renderAdminLists();
+  log(`Added custom theme: ${name} (${color})`);
+};
+window.delCustomTheme = function (i) { customThemes.splice(i, 1); saveList("kiku_themes", customThemes); renderAdminLists(); };
+
+window.addCustomSound = function () {
+  const name = document.getElementById("newSoundName").value.trim();
+  const tone = document.getElementById("newSoundTone").value;
+  if (!name) return;
+  customSounds.push({ name, tone });
+  saveList("kiku_sounds", customSounds);
+  document.getElementById("newSoundName").value = "";
+  renderAdminLists();
+  log(`Added custom ringtone: ${name} (${tone})`);
+};
+window.delCustomSound = function (i) { customSounds.splice(i, 1); saveList("kiku_sounds", customSounds); renderAdminLists(); };
+
+window.addCustomActivity = function () {
+  const name = document.getElementById("newActName").value.trim();
+  const tone = document.getElementById("newActTone").value;
+  if (!name) return;
+  customActivities.push({ name, tone });
+  saveList("kiku_activities", customActivities);
+  document.getElementById("newActName").value = "";
+  renderAdminLists();
+  log(`Added activity: ${name}`);
+};
+window.delCustomActivity = function (i) { customActivities.splice(i, 1); saveList("kiku_activities", customActivities); renderAdminLists(); };
+
+window.runActivity = function (name, tone) {
+  playTone(tone, name);
+  showAlert("ACTIVITY", name);
+  sendCmd({ cmd: "activity", value: name });
+};
+
+window.syncFromAdmin = async function () {
+  const base = document.getElementById("apiBaseUrl").value.replace(/\/$/, "");
+  try {
+    const res = await fetch(`${base}/api/app-config/`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    (data.sounds || []).forEach((s) => {
+      if (!customSounds.some((x) => x.name === s.name)) customSounds.push({ name: s.name, tone: s.synth_tone || "chime" });
+    });
+    (data.animations || []).forEach((a) => {
+      if (!customThemes.some((x) => x.name === a.name)) customThemes.push({ name: a.name, color: a.preview_color || "#22D3EE" });
+    });
+    (data.notifications || []).forEach((n) => {
+      if (!customActivities.some((x) => x.name === n.title)) customActivities.push({ name: n.title, tone: "bubble_pop" });
+    });
+    saveList("kiku_sounds", customSounds);
+    saveList("kiku_themes", customThemes);
+    saveList("kiku_activities", customActivities);
+    renderAdminLists();
+    log(`Synced from ${base}/api/app-config/ (${(data.sounds||[]).length} sounds, ${(data.animations||[]).length} anims, ${(data.notifications||[]).length} alerts)`);
+    showAlert("ADMIN SYNC", "Synced latest themes, sounds & alerts!");
+  } catch (err) {
+    log(`[SYNC ERR] ${err.message}`);
+    showAlert("SYNC FAILED", "Start Django server or check URL");
+  }
+};
+
+renderAdminLists();

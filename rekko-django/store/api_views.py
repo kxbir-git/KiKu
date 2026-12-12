@@ -5,8 +5,77 @@ from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
-from .models import Coupon, Order, OrderItem, Product, SoundProfile, WaitlistSignup
+from .models import (
+    Coupon,
+    DisplayAnimation,
+    FirmwareUpdate,
+    NotificationPreset,
+    Order,
+    OrderItem,
+    Product,
+    SiteSettings,
+    SoundProfile,
+    WaitlistSignup,
+)
 from .serializers import OrderSerializer, ProductSerializer, WaitlistSerializer
+
+
+@api_view(["GET"])
+def api_app_config(request):
+    """Unified live sync endpoint for KIKU Buddy Mobile App (themes, GIFs, sounds, alerts, firmware)."""
+    cfg = SiteSettings.get_solo()
+    sounds = SoundProfile.objects.filter(is_active=True)
+    anims = DisplayAnimation.objects.filter(is_active=True)
+    notifs = NotificationPreset.objects.filter(is_active=True)
+    firmware = FirmwareUpdate.objects.filter(is_active=True).order_by("-released_at")
+    return Response({
+        "site_settings": {
+            "site_name": cfg.site_name,
+            "default_theme": cfg.default_theme,
+            "primary_accent_color": cfg.primary_accent_color,
+            "background_color": cfg.background_color,
+            "support_email": cfg.support_email,
+        },
+        "sounds": [
+            {
+                "id": s.id,
+                "name": s.name,
+                "sound_type": s.sound_type,
+                "synth_tone": s.synth_tone,
+                "audio_url": s.audio_file.url if s.audio_file else "",
+            }
+            for s in sounds
+        ],
+        "animations": [
+            {
+                "id": a.id,
+                "name": a.name,
+                "animation_key": a.animation_key,
+                "category": a.category,
+                "preview_color": a.preview_color,
+            }
+            for a in anims
+        ],
+        "notifications": [
+            {
+                "id": n.id,
+                "app_type": n.app_type,
+                "title": n.title,
+                "message": n.message,
+                "eye_reaction": n.eye_reaction,
+            }
+            for n in notifs
+        ],
+        "firmware": [
+            {
+                "id": f.id,
+                "version": f.version,
+                "title": f.title,
+                "release_notes": f.release_notes,
+            }
+            for f in firmware[:5]
+        ],
+    })
 
 
 @api_view(["GET"])
