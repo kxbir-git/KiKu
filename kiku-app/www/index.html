@@ -51,6 +51,16 @@
     </section>
 
     <main id="tab-home" class="tab-page active">
+      <div class="card" id="productEnvCard">
+        <div class="card-title">
+          <span>All Products Studio</span>
+          <span style="font-size:10px;color:var(--red);font-family:monospace;">7 ENVIRONMENTS</span>
+        </div>
+        <div class="card-sub">Select your KIKU device to launch its dedicated environment &amp; controls:</div>
+        <div id="productEnvGrid" class="grid-2"></div>
+        <div id="productEnvPanel" style="margin-top:8px;padding:10px;border-radius:14px;background:rgba(255,255,255,0.65);border:1.5px solid var(--line);"></div>
+      </div>
+
       <div class="card">
         <div class="card-title">
           <span>Connect Hardware</span>
@@ -355,5 +365,6 @@
   </div>
   <script src="app.js"></script>
   <script src="studio-pack.js"></script>
+  <script src="product-envs.js"></script>
 </body>
 </html>

@@ -71,9 +71,9 @@ document.getElementById("bleBtn").addEventListener("click", async () => {
     return;
   }
   try {
-    log("Scanning for SmartKeychain...");
+    log("Scanning for KIKU / SmartKeychain devices...");
     bleDevice = await navigator.bluetooth.requestDevice({
-      filters: [{ namePrefix: "SmartKeychain" }, { services: [NUS_SERVICE] }],
+      filters: [{ namePrefix: "SmartKeychain" }, { namePrefix: "KIKU" }, { services: [NUS_SERVICE] }],
       optionalServices: [NUS_SERVICE, BAT_SERVICE],
     });
     bleDevice.addEventListener("gattserverdisconnected", () => { setConn("off", "Disconnected"); log("BLE disconnected."); });
