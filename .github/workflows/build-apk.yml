@@ -53,8 +53,8 @@ jobs:
       - name: Publish Direct APK to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: latest-apk
-          name: KIKU Buddy APK (Latest)
+          tag_name: "v1.0.${{ github.run_number }}"
+          name: "KIKU Buddy APK v1.0.${{ github.run_number }}"
           body: "Build #${{ github.run_number }} | Direct installable Android APK for KIKU Buddy. Download `KIKU-Buddy.apk` below and install directly on Android."
           files: kiku-app/android/KIKU-Buddy.apk
           make_latest: true

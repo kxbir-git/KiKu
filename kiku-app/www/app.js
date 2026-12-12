@@ -460,7 +460,7 @@ window.syncFromAdmin = async function () {
 
 renderAdminLists();
 
-const KIKU_RELEASE_API = "https://api.github.com/repos/kxbir-git/KiKu/releases/tags/latest-apk";
+const KIKU_RELEASE_API = "https://api.github.com/repos/kxbir-git/KiKu/releases/latest";
 const KIKU_APK_URL = "https://github.com/kxbir-git/KiKu/releases/latest/download/KIKU-Buddy.apk";
 
 window.checkAppUpdate = async function (manual = false) {
