@@ -8,6 +8,9 @@ on:
       - ".github/workflows/build-apk.yml"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -37,10 +40,20 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk KIKU-Buddy.apk
 
-      - name: Upload KIKU Buddy APK
+      - name: Upload KIKU Buddy APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: kiku-buddy-debug-apk
-          path: kiku-app/android/app/build/outputs/apk/debug/app-debug.apk
+          path: kiku-app/android/KIKU-Buddy.apk
           retention-days: 30
+
+      - name: Publish Direct APK to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-apk
+          name: KIKU Buddy APK (Latest)
+          body: Direct installable Android APK for KIKU Buddy. Download `KIKU-Buddy.apk` below and install directly on Android.
+          files: kiku-app/android/KIKU-Buddy.apk
+          make_latest: true
