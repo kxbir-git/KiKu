@@ -223,8 +223,11 @@
     #kikuCursorBuddy.is-happy .buddy-eye-normal { opacity: 0; }
     #kikuCursorBuddy.is-happy .buddy-eye-happy { opacity: 1; }
     #kikuCursorBuddy.is-blink .buddy-eye-normal { transform: scaleY(0.15); }
-    @media (hover: none), (pointer: coarse) {
-      #kikuCursorBuddy { display: none !important; }
+    @media (max-width: 768px), (hover: none), (pointer: coarse) {
+      #kikuCursorBuddy {
+        width: 34px;
+        height: 34px;
+      }
     }
 
     /* Floating 3D Keycap */
@@ -657,16 +660,18 @@
     (function () {
       const buddy = document.getElementById("kikuCursorBuddy");
       const eyes = document.getElementById("kikuBuddyEyes");
-      if (!buddy || window.matchMedia("(hover: none), (pointer: coarse)").matches) return;
+      if (!buddy) return;
 
-      let targetX = window.innerWidth / 2;
-      let targetY = window.innerHeight / 2;
+      const isTouch = window.matchMedia("(hover: none), (pointer: coarse)").matches || ("ontouchstart" in window);
+      let targetX = isTouch ? Math.max(16, window.innerWidth - 52) : window.innerWidth / 2;
+      let targetY = isTouch ? Math.max(80, window.innerHeight - 96) : window.innerHeight / 2;
       let curX = targetX;
       let curY = targetY;
       let velX = 0;
       let velY = 0;
       let clickBounce = 0;
-      let started = false;
+      let started = isTouch;
+      if (isTouch) buddy.classList.add("is-active");
 
       window.addEventListener("mousemove", (e) => {
         targetX = e.clientX + 20;
@@ -677,6 +682,27 @@
           started = true;
           buddy.classList.add("is-active");
         }
+      }, { passive: true });
+
+      window.addEventListener("touchstart", (e) => {
+        const t = e.touches && e.touches[0];
+        if (!t) return;
+        targetX = Math.min(window.innerWidth - 40, t.clientX + 12);
+        targetY = Math.max(16, t.clientY - 38);
+        started = true;
+        clickBounce = 1;
+        buddy.classList.add("is-active", "is-happy");
+      }, { passive: true });
+
+      window.addEventListener("touchmove", (e) => {
+        const t = e.touches && e.touches[0];
+        if (!t) return;
+        targetX = Math.min(window.innerWidth - 40, t.clientX + 12);
+        targetY = Math.max(16, t.clientY - 38);
+      }, { passive: true });
+
+      window.addEventListener("touchend", () => {
+        setTimeout(() => buddy.classList.remove("is-happy"), 350);
       }, { passive: true });
 
       document.addEventListener("mouseleave", () => buddy.classList.remove("is-active"));
