@@ -81,6 +81,18 @@ FACE_LOOK_RIGHT = bytearray([
     0x00, 0x00, 0x00, 0x00, 0x0F, 0xF0, 0x0F, 0xF0,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 ])
+FACE_LOOK_UP = bytearray([
+    0x1C, 0x38, 0x3E, 0x7C, 0x3E, 0x7C, 0x1C, 0x38,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0F, 0xF0,
+    0x0F, 0xF0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+])
+FACE_LOOK_DOWN = bytearray([
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x1C, 0x38, 0x3E, 0x7C, 0x3E, 0x7C, 0x1C, 0x38,
+    0x00, 0x00, 0x00, 0x00, 0x0F, 0xF0, 0x0F, 0xF0,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+])
 
 FACE_MAP = {
     "normal": FACE_NORMAL,
@@ -102,6 +114,8 @@ def play_tone(preset="chime"):
         seq = [(1200, 80), (1600, 100), (1200, 80)]
     elif preset == "pulse":
         seq = [(520, 100), (0, 60), (520, 120)]
+    elif preset == "angry_growl":
+        seq = [(240, 120), (180, 160), (140, 220)]
     else:  # chime
         seq = [(660, 100), (880, 160)]
 
@@ -191,9 +205,26 @@ state = {
     "brightness": 80,
     "notify_text": "",
     "notify_until": 0,
+    "angry_until": 0,
     "pending_sound": None,
     "pending_anim": None,
 }
+
+
+def handle_motion(action):
+    """React immediately to keychain Left/Right/Top/Bottom/Push/Punch gestures or IMU."""
+    act = str(action).lower().strip()
+    if act in ("punch", "push", "shake"):
+        state["angry_until"] = time.ticks_add(time.ticks_ms(), 3000)
+        state["pending_sound"] = "angry_growl"
+    elif act == "left":
+        state["pending_anim"] = "look-left"
+    elif act == "right":
+        state["pending_anim"] = "look-right"
+    elif act in ("top", "up"):
+        state["pending_anim"] = "look-up"
+    elif act in ("bottom", "down"):
+        state["pending_anim"] = "look-down"
 
 
 def draw_face(frame_bytes):
@@ -229,6 +260,8 @@ def handle_ble(msg):
                 state["face"] = str(val).lower()
             elif cmd == "anim":
                 state["pending_anim"] = str(val).lower()
+            elif cmd == "motion":
+                handle_motion(val)
             elif cmd == "brightness":
                 lvl = max(0, min(100, int(val)))
                 state["brightness"] = lvl
@@ -276,10 +309,22 @@ def main():
         if state["pending_anim"]:
             anim = state["pending_anim"]
             state["pending_anim"] = None
-            frame = FACE_LOOK_LEFT if anim == "look-left" else FACE_LOOK_RIGHT if anim == "look-right" else FACE_BLINK
+            frame = (
+                FACE_LOOK_LEFT if anim == "look-left"
+                else FACE_LOOK_RIGHT if anim == "look-right"
+                else FACE_LOOK_UP if anim == "look-up"
+                else FACE_LOOK_DOWN if anim == "look-down"
+                else FACE_BLINK
+            )
             draw_face(frame)
             oled.show()
             time.sleep_ms(350)
+
+        if time.ticks_diff(state["angry_until"], now) > 0:
+            draw_face(FACE_ANGRY)
+            oled.show()
+            time.sleep_ms(120)
+            continue
 
         if time.ticks_diff(now, next_blink) >= 0:
             draw_face(FACE_BLINK)

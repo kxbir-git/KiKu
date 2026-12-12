@@ -193,3 +193,66 @@ window.showSmartwatchAlert = function (type, sender, message, tone) {
 
 renderGifLibrary("All");
 renderSavedUIs();
+
+// Keychain Touch / Swipe / Push / Punch Response (Instant Angry Emoji on Push/Punch)
+let motionTimer = null;
+window.triggerMotion = function (action) {
+  const act = String(action).toLowerCase();
+  clearTimeout(motionTimer);
+
+  if (act === "punch" || act === "push" || act === "shake") {
+    applyFace("angry");
+    eyeL.style.background = "#EF4444"; eyeR.style.background = "#EF4444";
+    eyeL.style.boxShadow = "0 0 18px #EF4444"; eyeR.style.boxShadow = "0 0 18px #EF4444";
+    mouthBox.style.background = "#EF4444";
+    eyesRow.className = "eyes-row anim-shake";
+    const tagEl = document.getElementById("oledCustomTag");
+    if (tagEl) { tagEl.textContent = act === "punch" ? "OUCH! GRRR!" : "HEY! GRRR!"; tagEl.style.color = "#EF4444"; }
+    playTone("horn_honk", `Angry (${act})`);
+    log(`Motion Response: ${act.toUpperCase()} -> ANGRY EMOJI`);
+    sendCmd({ cmd: "motion", value: act });
+    motionTimer = setTimeout(() => {
+      eyesRow.className = "eyes-row";
+      applyFace("normal");
+      applyTheme("dual-cyan", "Dual OLED");
+      if (tagEl) tagEl.textContent = "";
+    }, 2600);
+    return;
+  }
+
+  const shifts = {
+    left: "translateX(-22px)",
+    right: "translateX(22px)",
+    top: "translateY(-16px)",
+    bottom: "translateY(16px)",
+  };
+  eyesRow.style.transform = shifts[act] || "";
+  const tagEl = document.getElementById("oledCustomTag");
+  if (tagEl) { tagEl.textContent = act.toUpperCase(); tagEl.style.color = "#22D3EE"; }
+  playTone("bubble_pop", `Look ${act}`);
+  log(`Motion Response: ${act.toUpperCase()}`);
+  sendCmd({ cmd: "motion", value: act });
+  motionTimer = setTimeout(() => {
+    eyesRow.style.transform = "";
+    if (tagEl) tagEl.textContent = "";
+  }, 900);
+};
+
+// Direct swipe/tap on the OLED preview bezel
+(function bindOledGestures() {
+  const bezel = document.getElementById("oledBezel");
+  if (!bezel) return;
+  let sx = 0, sy = 0;
+  bezel.addEventListener("pointerdown", (e) => { sx = e.clientX; sy = e.clientY; });
+  bezel.addEventListener("pointerup", (e) => {
+    const dx = e.clientX - sx;
+    const dy = e.clientY - sy;
+    if (Math.abs(dx) < 14 && Math.abs(dy) < 14) {
+      triggerMotion("punch");
+    } else if (Math.abs(dx) > Math.abs(dy)) {
+      triggerMotion(dx > 0 ? "right" : "left");
+    } else {
+      triggerMotion(dy > 0 ? "bottom" : "top");
+    }
+  });
+})();

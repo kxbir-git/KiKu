@@ -84,6 +84,22 @@
         </div>
         <button type="button" id="findBtn" class="btn btn-primary">Find My KIKU (Beep)</button>
       </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Keychain Motion &amp; Punch Response</span>
+          <span style="font-size:10px;color:var(--red);font-family:monospace;">SWIPE / TAP OLED</span>
+        </div>
+        <div class="card-sub">Swipe Left/Right/Top/Bottom or Tap/Punch the OLED screen above — KIKU reacts instantly (Angry emoji on Push/Punch!).</div>
+        <div class="grid-3">
+          <button type="button" class="btn" onclick="triggerMotion('left')">⬅ Left</button>
+          <button type="button" class="btn" onclick="triggerMotion('top')">⬆ Top</button>
+          <button type="button" class="btn" onclick="triggerMotion('right')">➡ Right</button>
+          <button type="button" class="btn" onclick="triggerMotion('bottom')">⬇ Bottom</button>
+          <button type="button" class="btn btn-primary" onclick="triggerMotion('push')">👇 Push (Angry)</button>
+          <button type="button" class="btn btn-primary" onclick="triggerMotion('punch')">👊 Punch (Angry)</button>
+        </div>
+      </div>
     </main>
 
     <main id="tab-display" class="tab-page">
