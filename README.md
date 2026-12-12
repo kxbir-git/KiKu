@@ -159,27 +159,51 @@ python manage.py runserver
 - **Unified Owner Store Manager (Products, Sold Out, Orders, Coupons, Sounds, Theme & Visits):** `http://127.0.0.1:8000/owner/` *(log in at `http://127.0.0.1:8000/accounts/login/`)*
 - **Django Internal Admin:** `http://127.0.0.1:8000/admin/`
 
-### Run the Test Suite
-```powershell
-cd rekko-django
-.\venv\Scripts\python.exe manage.py test store -v 2
-```
+### 1. Django Website + Hardware Studio + Owner Admin (rekko-django)
 
-### Quick Start on Localhost (Already Set Up)
+PowerShell terminal me ye command chalayein:
 ```powershell
 cd c:\Project\Kiku\rekko-django
-.\venv\Scripts\Activate.ps1
-python manage.py runserver
+.\venv\Scripts\python.exe manage.py runserver
 ```
-###First-Time Setup (Fresh Clone)
+
+### 2. KIKU Mobile App (kiku-app)
+Browser Preview ke liye:
 ```powershell
-cd rekko-django
-python -m venv venv
-.\venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-Copy-Item .env.example .env
-python manage.py migrate
-python manage.py seed_store
-python manage.py createsuperuser
-python manage.py runserver
+cd c:\Project\Kiku\kiku-app
+npx http-server www -p 8080 -o
 ```
+### Android APK / Phone par run karne ke liye:
+```powershell
+cd c:\Project\Kiku\kiku-app
+npx cap sync android
+npx cap open android
+```
+
+---
+
+## Free Android APK Build (`kiku-app`)
+
+### Option A: Cloud Build via GitHub Actions (100% Free — No Android Studio Needed)
+This repository includes [`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml), which automatically builds the Android APK on GitHub's free runners whenever `kiku-app/` changes (or when triggered manually).
+
+1. Open your GitHub repository → **Actions** tab → **Build KIKU Android APK**.
+2. Click **Run workflow** (or open the latest completed run).
+3. Download **`kiku-buddy-debug-apk`** from **Artifacts**, unzip it, and install `app-debug.apk` on your Android phone.
+
+### Option B: Local Build with Android Studio (Free)
+In Android Studio after `npx cap open android`: **Build → Build Bundle(s) / APK(s) → Build APK(s)**.  
+Output path: `kiku-app\android\app\build\outputs\apk\debug\app-debug.apk`
+
+---
+
+## Database Setup (Local SQLite + Free PostgreSQL)
+
+- **Local Development (`rekko-django`):** Uses `rekko-django/db.sqlite3` automatically when `DATABASE_URL` is not set.
+- **Production / Permanent Cloud Database (Free Render PostgreSQL):**
+  1. [`rekko-django/render.yaml`](rekko-django/render.yaml) is pre-configured with a free PostgreSQL database (`kiku-db`) and Django web service (`kiku-store`).
+  2. On [Render.com](https://render.com), choose **New + → Blueprint** and connect `kxbir-git/KiKu`.
+  3. Render automatically runs `migrate --noinput` and `seed_store` with `DATABASE_URL` connected so all orders, products, coupons, and ringtones persist permanently.
+  4. *(Alternative)* Set `DATABASE_URL` in `rekko-django/.env` to any free PostgreSQL connection string (e.g., Neon or Supabase) and run `.\venv\Scripts\python.exe manage.py migrate`.
+- **Mobile App (`kiku-app`):** Stores Custom UIs, 54 GIF animations, ringtones, and local admin edits offline in `localStorage`.
+
