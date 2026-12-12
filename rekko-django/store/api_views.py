@@ -79,7 +79,7 @@ def api_create_order(request):
             return Response({"message": f"{field.replace('_', ' ').title()} is required."}, status=400)
 
     payment_method = data.get("payment_method", "COD")
-    if payment_method not in ("COD", "TEST_GATEWAY"):
+    if payment_method not in ("COD", "UPI", "TEST_GATEWAY"):
         payment_method = "COD"
 
     coupon_code = (data.get("coupon_code") or "").strip().upper()
@@ -110,8 +110,16 @@ def api_create_order(request):
         shipping_fee = Decimal("0.00") if free_shipping else Decimal("250.00")
         total = max(Decimal("0.00"), subtotal - discount + shipping_fee)
 
-        tx_id = f"TEST_{uuid.uuid4().hex[:10].upper()}" if payment_method == "TEST_GATEWAY" else ""
-        pay_status = "PAID" if payment_method == "TEST_GATEWAY" else "UNPAID"
+        custom_tx = (data.get("transaction_id") or "").strip()
+        if payment_method == "TEST_GATEWAY":
+            tx_id = f"TEST_{uuid.uuid4().hex[:10].upper()}"
+            pay_status = "PAID"
+        elif payment_method == "UPI":
+            tx_id = custom_tx or f"UPI_{uuid.uuid4().hex[:8].upper()}"
+            pay_status = "UNPAID"
+        else:
+            tx_id = ""
+            pay_status = "UNPAID"
 
         order = Order.objects.create(
             user=request.user if request.user.is_authenticated else None,

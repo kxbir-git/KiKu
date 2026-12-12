@@ -80,6 +80,7 @@ class WaitlistSignup(models.Model):
 class Order(models.Model):
     PAYMENT_CHOICES = [
         ("COD", "Cash on Delivery"),
+        ("UPI", "UPI / QR Pay"),
         ("TEST_GATEWAY", "Test Payment Gateway (Razorpay/Stripe Sim)"),
     ]
     STATUS_CHOICES = [

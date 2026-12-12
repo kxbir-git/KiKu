@@ -334,3 +334,37 @@ class StoreEndToEndTests(TestCase):
         # Home footer links to /track-order/
         home_resp = self.client.get(reverse("home"))
         self.assertContains(home_resp, "/track-order/")
+        self.assertContains(home_resp, "+91 7830854846")
+        self.assertContains(home_resp, "Lucknow, Uttar Pradesh, India")
+
+    def test_upi_checkout_and_whatsapp_order_alert(self):
+        checkout_resp = self.client.get(reverse("checkout"))
+        self.assertEqual(checkout_resp.status_code, 200)
+        self.assertContains(checkout_resp, "7830854846@upi")
+
+        upi_order = self.client.post(
+            reverse("api_create_order"),
+            data={
+                "full_name": "Zoya UPI",
+                "email": "zoya@kiku.test",
+                "phone": "9123456789",
+                "address": "22 Hazratganj",
+                "city": "Lucknow",
+                "postal_code": "226001",
+                "payment_method": "UPI",
+                "transaction_id": "UTR419283746512",
+                "items": [{"slug": self.neo.slug, "color": "Cobalt Blue", "quantity": 1}],
+            },
+            content_type="application/json",
+        )
+        self.assertEqual(upi_order.status_code, 201)
+        order_id = upi_order.json()["order"]["id"]
+        order = Order.objects.get(id=order_id)
+        self.assertEqual(order.payment_method, "UPI")
+        self.assertEqual(order.transaction_id, "UTR419283746512")
+
+        conf_resp = self.client.get(reverse("order_confirmation", args=[order_id]))
+        self.assertEqual(conf_resp.status_code, 200)
+        self.assertContains(conf_resp, "UTR419283746512")
+        self.assertContains(conf_resp, "https://wa.me/917830854846")
+        self.assertContains(conf_resp, "Send Order Alert on WhatsApp")
