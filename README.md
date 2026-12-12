@@ -130,26 +130,33 @@ Reset the ESP32-C3 — the OLED will display the **KIKU** animated eyes and adve
 
 ---
 
-## Step-by-Step Web Storefront, Admin & Hardware UI Setup
+## Run on Localhost (Windows PowerShell)
 
+### Quick Start (Already Set Up)
+```powershell
+cd c:\Project\Kiku\rekko-django
+.\venv\Scripts\Activate.ps1
+python manage.py runserver
+```
+
+### First-Time Setup (Fresh Clone)
 ```powershell
 cd rekko-django
 python -m venv venv
 .\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 Copy-Item .env.example .env
-python manage.py makemigrations
 python manage.py migrate
 python manage.py seed_store
-python manage.py createsuperuser
+python manage.py createsuperuser   # Creates your /owner/ & /admin/ login
 python manage.py runserver
 ```
 
-### App URLs
+### Localhost URLs
 - **Storefront (3D 360° Product Viewer & Catalog):** `http://127.0.0.1:8000/`
 - **Track Order (Public Live Order Status):** `http://127.0.0.1:8000/track-order/`
 - **Hardware Studio (Web Bluetooth + Buddy Themes):** `http://127.0.0.1:8000/hardware/`
-- **Unified Owner Store Manager (Products, Sold Out, Orders, Coupons, Sounds, Theme & Visits):** `http://127.0.0.1:8000/owner/`
+- **Unified Owner Store Manager (Products, Sold Out, Orders, Coupons, Sounds, Theme & Visits):** `http://127.0.0.1:8000/owner/` *(log in at `http://127.0.0.1:8000/accounts/login/`)*
 - **Django Internal Admin:** `http://127.0.0.1:8000/admin/`
 
 ### Run the Test Suite
