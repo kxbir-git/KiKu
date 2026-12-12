@@ -439,7 +439,7 @@
     if (anim === "blink") {
       eyeLeft.style.height = "2px";
       eyeRight.style.height = "2px";
-      setTimeout(() => applyFacePreview(currentFace), 220);
+      setTimeout(() => applyFacePreview(currentFace), 160);
     } else if (anim === "look-left") {
       eyesRow.style.transform = "translateX(-12px)";
       setTimeout(() => (eyesRow.style.transform = ""), 900);
@@ -452,6 +452,12 @@
       setTimeout(() => applyFacePreview(currentFace), 950);
     }
   }
+
+  setInterval(() => {
+    if (currentFace !== "sleep") {
+      triggerEyeAnim("blink");
+    }
+  }, 3100);
 
   document.querySelectorAll(".buddy-btn").forEach((btn) => {
     btn.addEventListener("click", () => {

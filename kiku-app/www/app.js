@@ -175,6 +175,24 @@ document.querySelectorAll(".face-btn").forEach((b) => b.addEventListener("click"
   sendCmd({ cmd: "face", value: b.dataset.face });
 }));
 
+function triggerAutoBlink() {
+  if (curFace === "sleep") return;
+  if (alertBanner && alertBanner.classList.contains("show")) return;
+  eyeL.classList.add("is-blink");
+  eyeR.classList.add("is-blink");
+  setTimeout(() => {
+    eyeL.classList.remove("is-blink");
+    eyeR.classList.remove("is-blink");
+  }, 130);
+}
+
+setInterval(() => {
+  triggerAutoBlink();
+  if (Math.random() < 0.25) {
+    setTimeout(triggerAutoBlink, 240);
+  }
+}, 2900);
+
 document.querySelectorAll(".anim-btn").forEach((b) => b.addEventListener("click", () => {
   const a = b.dataset.anim;
   if (a === "blink") { eyeL.style.height = "3px"; eyeR.style.height = "3px"; setTimeout(() => applyFace(curFace), 220); }

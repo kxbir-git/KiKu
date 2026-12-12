@@ -1199,11 +1199,27 @@
     const faceEl = document.getElementById("heroOledFace");
     const textEl = document.getElementById("heroOledText");
     if (faceEl && textEl) {
+      function blinkHeroEyes() {
+        const eyes = faceEl.querySelectorAll(".eye");
+        if (!eyes.length) return;
+        eyes.forEach((e) => {
+          e.style.transition = "transform 0.1s ease-in-out";
+          e.style.transform = "scaleY(0.08)";
+        });
+        setTimeout(() => {
+          eyes.forEach((e) => {
+            e.style.transform = "";
+          });
+        }, 140);
+      }
       setInterval(() => {
         frameIdx = (frameIdx + 1) % oledFrames.length;
         faceEl.innerHTML = oledFrames[frameIdx].html;
         textEl.textContent = oledFrames[frameIdx].text;
+        setTimeout(blinkHeroEyes, 650);
+        setTimeout(blinkHeroEyes, 1450);
       }, 2200);
+      setTimeout(blinkHeroEyes, 800);
     }
   </script>
 

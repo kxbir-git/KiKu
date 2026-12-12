@@ -125,8 +125,8 @@
             <div class="buddy-face buddy-front p-4">
               <div class="w-full h-24 rounded-2xl bg-[#070B14] border-2 border-zinc-800 pixel-grid flex flex-col items-center justify-center gap-1.5 shadow-inner overflow-hidden">
                 <div class="flex items-center gap-4">
-                  <span class="w-4 h-5 rounded-md bg-cyan-300 shadow-[0_0_10px_#22d3ee]"></span>
-                  <span class="w-4 h-5 rounded-md bg-cyan-300 shadow-[0_0_10px_#22d3ee]"></span>
+                  <span id="cubeEyeL" class="w-4 h-5 rounded-md bg-cyan-300 shadow-[0_0_10px_#22d3ee] transition-transform duration-100"></span>
+                  <span id="cubeEyeR" class="w-4 h-5 rounded-md bg-cyan-300 shadow-[0_0_10px_#22d3ee] transition-transform duration-100"></span>
                 </div>
                 <span class="mono text-[9px] text-cyan-200 tracking-widest">HI !!</span>
               </div>
@@ -525,7 +525,7 @@
   // Interactive Dark OLED Moods
   const MOODS = {
     happy: {
-      html: `<span class="w-8 h-9 rounded-lg bg-cyan-300 shadow-[0_0_18px_rgba(34,211,238,0.7)]"></span><span class="w-8 h-9 rounded-lg bg-cyan-300 shadow-[0_0_18px_rgba(34,211,238,0.7)]"></span>`,
+      html: `<span class="mood-eye w-8 h-9 rounded-lg bg-cyan-300 shadow-[0_0_18px_rgba(34,211,238,0.7)] transition-transform duration-100"></span><span class="mood-eye w-8 h-9 rounded-lg bg-cyan-300 shadow-[0_0_18px_rgba(34,211,238,0.7)] transition-transform duration-100"></span>`,
       caption: "HI !!",
     },
     sleepy: {
@@ -555,5 +555,22 @@
     });
     btn.className = "mood-pill px-4 py-2 rounded-full bg-white text-black text-xs font-bold transition";
   }
+
+  function blinkProductOledEyes() {
+    const eyes = [
+      document.getElementById("cubeEyeL"),
+      document.getElementById("cubeEyeR"),
+      ...document.querySelectorAll("#moodFace .mood-eye")
+    ].filter(Boolean);
+    if (!eyes.length) return;
+    eyes.forEach((e) => { e.style.transform = "scaleY(0.08)"; });
+    setTimeout(() => {
+      eyes.forEach((e) => { e.style.transform = ""; });
+    }, 130);
+  }
+  setInterval(() => {
+    blinkProductOledEyes();
+    if (Math.random() < 0.25) setTimeout(blinkProductOledEyes, 240);
+  }, 2900);
 </script>
 {% endblock %}
