@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0E14" />
+  <title>KIKU Buddy — Hardware Control App</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <img src="icon.png" alt="KIKU" />
+        <span>KIKU <span style="color:var(--red);">BUDDY</span></span>
+      </div>
+      <div class="status-pill">
+        <span id="statusDot" class="dot"></span>
+        <span id="statusLabel">Disconnected</span>
+      </div>
+    </header>
+
+    <section class="oled-wrap">
+      <div id="oledBezel" class="oled-bezel">
+        <img id="gifOverlay" class="gif-overlay" alt="Custom GIF preview" />
+        <div id="eyesRow" class="eyes-row">
+          <div id="eyeL" class="eye"></div>
+          <div id="eyeR" class="eye"></div>
+        </div>
+        <div id="mouthBox" class="mouth"></div>
+        <div id="alertBanner" class="oled-alert-banner">
+          <div id="alertTitle" style="font-size:11px;font-family:monospace;color:var(--green);letter-spacing:0.1em;">KIKU ALERT</div>
+          <div id="alertMsg" style="font-size:15px;font-weight:800;color:#fff;">Incoming Call</div>
+        </div>
+      </div>
+      <div class="oled-meta">
+        <span id="metaBuddy">Profile: Neo · Dual OLED</span>
+        <span id="metaBat">BAT --%</span>
+      </div>
+    </section>
+
+    <main id="tab-home" class="tab-page active">
+      <div class="card">
+        <div class="card-title">
+          <span>Connect Hardware</span>
+          <label style="font-size:11px;font-weight:600;color:var(--amber);display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="simToggle" class="switch" /> Demo Sim
+          </label>
+        </div>
+        <div class="grid-2">
+          <button type="button" id="bleBtn" class="btn btn-primary">Connect BLE</button>
+          <button type="button" id="wifiBtn" class="btn btn-cyan">Connect WiFi</button>
+        </div>
+        <input id="wifiIp" class="field" value="http://192.168.4.1" placeholder="ESP32 WiFi URL" />
+        <div class="card-sub">Supports ESP32-C3 SuperMini over <strong>Nordic UART BLE</strong> or local <strong>WiFi HTTP</strong>.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Quick Hardware Controls</div>
+        <div>
+          <div class="row" style="font-size:12px;margin-bottom:6px;">
+            <span>OLED Brightness</span><strong id="brightVal" style="color:var(--cyan);">80%</strong>
+          </div>
+          <input id="brightSlider" type="range" min="0" max="100" value="80" class="slider" />
+        </div>
+        <div>
+          <div class="row" style="font-size:12px;margin-bottom:6px;">
+            <span>Buzzer Volume</span><strong id="volVal" style="color:var(--green);">75%</strong>
+          </div>
+          <input id="volSlider" type="range" min="0" max="100" value="75" class="slider" />
+        </div>
+        <div class="row" style="padding:4px 0;">
+          <div>
+            <div style="font-size:13px;font-weight:700;">Always-On Display (AOD)</div>
+            <div class="card-sub">Keep eyes glowing when idle</div>
+          </div>
+          <input id="aodToggle" type="checkbox" checked class="switch" />
+        </div>
+        <button type="button" id="findBtn" class="btn btn-primary">Find My KIKU (Beep)</button>
+      </div>
+    </main>
+
+    <main id="tab-display" class="tab-page">
+      <div class="card">
+        <div class="card-title">Buddy Hardware Profile</div>
+        <div class="grid-2">
+          <button type="button" class="btn buddy-btn selected" data-buddy="neo" data-theme="dual-cyan">Neo</button>
+          <button type="button" class="btn buddy-btn" data-buddy="mochi" data-theme="mochi-pastel">Mochi</button>
+          <button type="button" class="btn buddy-btn" data-buddy="gaming" data-theme="gaming-arcade">Gaming</button>
+          <button type="button" class="btn buddy-btn" data-buddy="clip-headphones" data-theme="headphone-pulse">Clip Buddy</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Expressions &amp; Eye Animations</div>
+        <div class="grid-3">
+          <button type="button" class="btn face-btn selected" data-face="normal">Normal</button>
+          <button type="button" class="btn face-btn" data-face="happy">Happy</button>
+          <button type="button" class="btn face-btn" data-face="sad">Sad</button>
+          <button type="button" class="btn face-btn" data-face="angry">Angry</button>
+          <button type="button" class="btn face-btn" data-face="sleep">Sleep</button>
+          <button type="button" class="btn anim-btn" data-anim="blink">Blink</button>
+          <button type="button" class="btn anim-btn" data-anim="look-left">Left</button>
+          <button type="button" class="btn anim-btn" data-anim="look-right">Right</button>
+          <button type="button" class="btn anim-btn" data-anim="confused">Confused</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">OLED Themes &amp; Custom GIF</div>
+        <div class="grid-3">
+          <button type="button" class="btn theme-btn selected" data-theme="dual-cyan">Dual OLED</button>
+          <button type="button" class="btn theme-btn" data-theme="vermilion">Vermilion</button>
+          <button type="button" class="btn theme-btn" data-theme="cyber">Cyber</button>
+          <button type="button" class="btn theme-btn" data-theme="amber">Amber</button>
+          <button type="button" class="btn theme-btn" data-theme="mochi-pastel">Mochi</button>
+          <button type="button" class="btn theme-btn" data-theme="gaming-arcade">Arcade</button>
+          <button type="button" class="btn theme-btn" data-theme="headphone-pulse">Pulse EQ</button>
+          <button type="button" class="btn theme-btn" data-theme="violet">Violet</button>
+          <button type="button" class="btn theme-btn" data-theme="ivory">Ivory</button>
+        </div>
+        <div class="row" style="margin-top:4px;">
+          <input id="gifInput" type="file" accept="image/gif,image/png,image/webp" class="field" style="font-size:11px;padding:8px;" />
+          <button type="button" onclick="clearGif()" class="btn" style="padding:9px 12px;font-size:11px;">Clear</button>
+        </div>
+      </div>
+    </main>
+
+    <main id="tab-sounds" class="tab-page">
+      <div class="card">
+        <div class="card-title">Call Ringtones</div>
+        <div class="grid-2">
+          <button type="button" class="btn" onclick="playTone('classic_ring','Classic Ring')">Classic Ring</button>
+          <button type="button" class="btn" onclick="playTone('retro_arcade','Retro Arcade')">Retro Arcade</button>
+          <button type="button" class="btn" onclick="playTone('police_siren','Police Siren')">Siren (Funny)</button>
+          <button type="button" class="btn" onclick="playTone('victory','Victory Fanfare')">Fanfare</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">WhatsApp &amp; Message Tones</div>
+        <div class="grid-2">
+          <button type="button" class="btn" onclick="playTone('chime','Soft Chime')">Soft Chime</button>
+          <button type="button" class="btn" onclick="playTone('bubble_pop','Bubble Pop')">Bubble Pop</button>
+          <button type="button" class="btn" onclick="playTone('cyber_beep','Cyber Ping')">Cyber Ping</button>
+          <button type="button" class="btn" onclick="playTone('pulse','Double Pulse')">Double Pulse</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Funny Soundboard</div>
+        <div class="grid-2">
+          <button type="button" class="btn btn-cyan" onclick="playTone('quack','Duck Quack')">Duck Quack</button>
+          <button type="button" class="btn btn-cyan" onclick="playTone('boing','Boing Spring')">Boing!</button>
+          <button type="button" class="btn btn-cyan" onclick="playTone('laser','Laser Pew')">Laser Pew</button>
+          <button type="button" class="btn btn-cyan" onclick="playTone('uhoh','Uh-Oh Drop')">Uh-Oh</button>
+        </div>
+        <div style="margin-top:4px;">
+          <div class="card-sub" style="margin-bottom:6px;">Upload Custom MP3 / WAV Ringtone (Preview):</div>
+          <input id="customAudioInput" type="file" accept="audio/*" class="field" style="font-size:11px;padding:8px;" />
+          <audio id="customAudioPlayer" controls style="width:100%;margin-top:8px;display:none;"></audio>
+        </div>
+      </div>
+    </main>
+
+    <main id="tab-alerts" class="tab-page">
+      <div class="card">
+        <div class="card-title">
+          <span>Accessibility &amp; App Alerts</span>
+          <span style="font-size:10px;color:var(--green);font-family:monospace;">ANDROID APK</span>
+        </div>
+        <div class="row"><span style="font-size:13px;">WhatsApp Messages</span><input type="checkbox" checked class="switch" onchange="log('WhatsApp forward: ' + this.checked)" /></div>
+        <div class="row"><span style="font-size:13px;">Incoming Phone Calls</span><input type="checkbox" checked class="switch" onchange="log('Call alerts: ' + this.checked)" /></div>
+        <div class="row"><span style="font-size:13px;">SMS / OTP Messages</span><input type="checkbox" checked class="switch" onchange="log('SMS alerts: ' + this.checked)" /></div>
+        <div class="row"><span style="font-size:13px;">Snapchat / Instagram</span><input type="checkbox" checked class="switch" onchange="log('Social alerts: ' + this.checked)" /></div>
+        <button type="button" class="btn btn-green" onclick="log('[ANDROID] Open Settings > Notification Access > Enable KIKU Buddy'); showAlert('ACCESSIBILITY','Enable Notification Access in Android Settings');">
+          Enable Android Notification Access
+        </button>
+      </div>
+      <div class="card">
+        <div class="card-title">Send Test Alert to KIKU OLED</div>
+        <div class="row">
+          <input id="alertInput" class="field" placeholder="e.g. CALL: Mom or WhatsApp: Hi!" />
+          <button type="button" class="btn btn-primary" onclick="sendCustomAlert()">Send</button>
+        </div>
+        <div class="grid-2">
+          <button type="button" class="btn" onclick="triggerAlert('CALL: Mom', 'classic_ring')">Test Call</button>
+          <button type="button" class="btn" onclick="triggerAlert('WA: Riya - Hi!', 'bubble_pop')">Test WhatsApp</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <span>BLE / WiFi Activity Log</span>
+          <button type="button" onclick="document.getElementById('consoleBox').innerHTML=''" style="background:none;border:0;color:var(--muted);font-size:11px;cursor:pointer;">Clear</button>
+        </div>
+        <div id="consoleBox" class="log-box">[SYSTEM] KIKU Buddy App Ready. Tap Connect BLE, WiFi, or Demo Sim.</div>
+      </div>
+    </main>
+
+    <nav class="bottom-nav">
+      <button type="button" class="nav-btn active" data-tab="home"><span class="ico">H</span>Home</button>
+      <button type="button" class="nav-btn" data-tab="display"><span class="ico">D</span>Display</button>
+      <button type="button" class="nav-btn" data-tab="sounds"><span class="ico">S</span>Sounds</button>
+      <button type="button" class="nav-btn" data-tab="alerts"><span class="ico">A</span>Alerts</button>
+    </nav>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

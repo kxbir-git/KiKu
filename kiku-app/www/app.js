@@ -1,0 +1,284 @@
+const NUS_SERVICE = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+const NUS_RX = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
+const BAT_SERVICE = "0000180f-0000-1000-8000-00805f9b34fb";
+const BAT_CHAR = "00002a19-0000-1000-8000-00805f9b34fb";
+
+let mode = "off";
+let bleDevice = null;
+let rxChar = null;
+let audioCtx = null;
+let masterVol = 0.75;
+let curBuddy = "Neo";
+let curThemeLabel = "Dual OLED";
+let curFace = "normal";
+
+const statusDot = document.getElementById("statusDot");
+const statusLabel = document.getElementById("statusLabel");
+const metaBuddy = document.getElementById("metaBuddy");
+const metaBat = document.getElementById("metaBat");
+const consoleBox = document.getElementById("consoleBox");
+
+function log(msg) {
+  const t = new Date().toLocaleTimeString([], { hour12: false });
+  const line = document.createElement("div");
+  line.textContent = `[${t}] ${msg}`;
+  consoleBox.appendChild(line);
+  consoleBox.scrollTop = consoleBox.scrollHeight;
+}
+
+function setConn(m, label) {
+  mode = m;
+  statusDot.className = "dot" + (m === "ble" || m === "wifi" ? " ok" : m === "sim" ? " sim" : "");
+  statusLabel.textContent = label;
+}
+
+async function sendCmd(payload) {
+  const text = typeof payload === "string" ? payload : JSON.stringify(payload);
+  if (mode === "sim") { log(`[SIM TX] ${text}`); return; }
+  if (mode === "ble" && rxChar && bleDevice?.gatt?.connected) {
+    await rxChar.writeValue(new TextEncoder().encode(text));
+    log(`[BLE TX] ${text}`);
+    return;
+  }
+  if (mode === "wifi") {
+    const base = document.getElementById("wifiIp").value.replace(/\/$/, "");
+    try {
+      await fetch(`${base}/cmd`, { method: "POST", headers: { "Content-Type": "application/json" }, body: text });
+      log(`[WIFI TX] ${text}`);
+    } catch (err) {
+      log(`[WIFI ERR] ${err.message}`);
+    }
+    return;
+  }
+  log(`Not connected. Turn on Demo Sim, BLE, or WiFi to send: ${text}`);
+}
+
+document.querySelectorAll(".nav-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".tab-page").forEach((p) => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+  });
+});
+
+document.getElementById("bleBtn").addEventListener("click", async () => {
+  if (!navigator.bluetooth) {
+    document.getElementById("simToggle").checked = true;
+    setConn("sim", "Demo Sim");
+    metaBat.textContent = "BAT 92%";
+    log("Web Bluetooth unavailable here — switched to Demo Sim.");
+    return;
+  }
+  try {
+    log("Scanning for SmartKeychain...");
+    bleDevice = await navigator.bluetooth.requestDevice({
+      filters: [{ namePrefix: "SmartKeychain" }, { services: [NUS_SERVICE] }],
+      optionalServices: [NUS_SERVICE, BAT_SERVICE],
+    });
+    bleDevice.addEventListener("gattserverdisconnected", () => { setConn("off", "Disconnected"); log("BLE disconnected."); });
+    const server = await bleDevice.gatt.connect();
+    const svc = await server.getPrimaryService(NUS_SERVICE);
+    rxChar = await svc.getCharacteristic(NUS_RX);
+    try {
+      const bSvc = await server.getPrimaryService(BAT_SERVICE);
+      const bChar = await bSvc.getCharacteristic(BAT_CHAR);
+      metaBat.textContent = `BAT ${(await bChar.readValue()).getUint8(0)}%`;
+    } catch {}
+    document.getElementById("simToggle").checked = false;
+    setConn("ble", `BLE: ${bleDevice.name}`);
+    log("Connected via Bluetooth LE!");
+  } catch (e) {
+    log(`BLE Error: ${e.message}`);
+  }
+});
+
+document.getElementById("wifiBtn").addEventListener("click", () => {
+  const base = document.getElementById("wifiIp").value.replace(/\/$/, "");
+  document.getElementById("simToggle").checked = false;
+  setConn("wifi", "WiFi Mode");
+  log(`WiFi target set to ${base}/cmd`);
+  sendCmd({ cmd: "ping", value: true });
+});
+
+document.getElementById("simToggle").addEventListener("change", (e) => {
+  if (e.target.checked) { setConn("sim", "Demo Sim"); metaBat.textContent = "BAT 92%"; log("Demo Simulation Mode ON."); }
+  else { setConn("off", "Disconnected"); }
+});
+
+const THEMES = {
+  "dual-cyan": { bg: "linear-gradient(180deg,#FACC15 28%,#22D3EE 32%)", m: "#22D3EE", g: "0 0 14px rgba(34,211,238,0.65)" },
+  vermilion: { bg: "#ED4027", m: "#F8FAFC", g: "0 0 14px rgba(237,64,39,0.75)" },
+  cyber: { bg: "#22C55E", m: "#4ADE80", g: "0 0 14px rgba(34,197,94,0.75)" },
+  amber: { bg: "#FBBF24", m: "#F59E0B", g: "0 0 14px rgba(251,191,36,0.7)" },
+  "mochi-pastel": { bg: "linear-gradient(180deg,#F9A8D4 0%,#67E8F9 100%)", m: "#F9A8D4", g: "0 0 14px rgba(249,168,212,0.75)" },
+  "gaming-arcade": { bg: "linear-gradient(180deg,#F43F5E 0%,#22D3EE 100%)", m: "#FACC15", g: "0 0 14px rgba(244,63,94,0.75)" },
+  "headphone-pulse": { bg: "linear-gradient(180deg,#38BDF8 0%,#818CF8 100%)", m: "#A855F7", g: "0 0 14px rgba(129,140,248,0.75)" },
+  violet: { bg: "linear-gradient(180deg,#C084FC 0%,#38BDF8 100%)", m: "#C084FC", g: "0 0 14px rgba(192,132,252,0.75)" },
+  ivory: { bg: "#F8FAFC", m: "#E2E8F0", g: "0 0 12px rgba(248,250,252,0.55)" },
+};
+
+const eyeL = document.getElementById("eyeL");
+const eyeR = document.getElementById("eyeR");
+const mouthBox = document.getElementById("mouthBox");
+const eyesRow = document.getElementById("eyesRow");
+
+function applyTheme(key, label) {
+  const t = THEMES[key] || THEMES["dual-cyan"];
+  eyeL.style.background = t.bg; eyeR.style.background = t.bg;
+  eyeL.style.boxShadow = t.g; eyeR.style.boxShadow = t.g;
+  mouthBox.style.background = t.m;
+  curThemeLabel = label || key;
+  metaBuddy.textContent = `Profile: ${curBuddy} · ${curThemeLabel}`;
+}
+
+function applyFace(face) {
+  curFace = face;
+  eyeL.style.transform = ""; eyeR.style.transform = "";
+  eyeL.style.height = "34px"; eyeR.style.height = "34px";
+  eyeL.style.borderRadius = "9px"; eyeR.style.borderRadius = "9px";
+  mouthBox.style.width = "28px"; mouthBox.style.height = "5px";
+  if (face === "happy") {
+    eyeL.style.height = "16px"; eyeR.style.height = "16px";
+    eyeL.style.borderRadius = "99px 99px 4px 4px"; eyeR.style.borderRadius = "99px 99px 4px 4px";
+  } else if (face === "sad") {
+    eyeL.style.transform = "rotate(-12deg)"; eyeR.style.transform = "rotate(12deg)";
+    eyeL.style.height = "22px"; eyeR.style.height = "22px";
+  } else if (face === "angry") {
+    eyeL.style.transform = "rotate(14deg)"; eyeR.style.transform = "rotate(-14deg)";
+    eyeL.style.height = "22px"; eyeR.style.height = "22px";
+  } else if (face === "sleep") {
+    eyeL.style.height = "5px"; eyeR.style.height = "5px";
+    mouthBox.style.width = "10px"; mouthBox.style.height = "10px";
+  }
+}
+
+document.querySelectorAll(".buddy-btn").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll(".buddy-btn").forEach((x) => x.classList.remove("selected"));
+  b.classList.add("selected");
+  curBuddy = b.textContent.trim();
+  applyTheme(b.dataset.theme, b.dataset.theme);
+  sendCmd({ cmd: "buddy", value: b.dataset.buddy });
+}));
+
+document.querySelectorAll(".theme-btn").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll(".theme-btn").forEach((x) => x.classList.remove("selected"));
+  b.classList.add("selected");
+  applyTheme(b.dataset.theme, b.textContent.trim());
+  sendCmd({ cmd: "theme", value: b.dataset.theme });
+}));
+
+document.querySelectorAll(".face-btn").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll(".face-btn").forEach((x) => x.classList.remove("selected"));
+  b.classList.add("selected");
+  applyFace(b.dataset.face);
+  sendCmd({ cmd: "face", value: b.dataset.face });
+}));
+
+document.querySelectorAll(".anim-btn").forEach((b) => b.addEventListener("click", () => {
+  const a = b.dataset.anim;
+  if (a === "blink") { eyeL.style.height = "3px"; eyeR.style.height = "3px"; setTimeout(() => applyFace(curFace), 220); }
+  if (a === "look-left") { eyesRow.style.transform = "translateX(-18px)"; setTimeout(() => eyesRow.style.transform = "", 800); }
+  if (a === "look-right") { eyesRow.style.transform = "translateX(18px)"; setTimeout(() => eyesRow.style.transform = "", 800); }
+  if (a === "confused") { eyeL.style.transform = "scale(1.2) translateY(-5px)"; eyeR.style.transform = "scale(0.75) translateY(5px)"; setTimeout(() => applyFace(curFace), 900); }
+  sendCmd({ cmd: "anim", value: a });
+}));
+
+document.getElementById("brightSlider").addEventListener("input", (e) => {
+  const v = Number(e.target.value);
+  document.getElementById("brightVal").textContent = `${v}%`;
+  document.getElementById("oledBezel").style.opacity = Math.max(0.28, v / 100);
+  sendCmd({ cmd: "brightness", value: v });
+});
+document.getElementById("volSlider").addEventListener("input", (e) => {
+  const v = Number(e.target.value);
+  masterVol = v / 100;
+  document.getElementById("volVal").textContent = `${v}%`;
+  sendCmd({ cmd: "volume", value: v });
+});
+document.getElementById("aodToggle").addEventListener("change", (e) => sendCmd({ cmd: "aod", value: e.target.checked }));
+document.getElementById("findBtn").addEventListener("click", () => { playTone("cyber_beep", "Find My KIKU"); sendCmd({ cmd: "beep", value: true }); });
+
+document.getElementById("gifInput").addEventListener("change", (e) => {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  const overlay = document.getElementById("gifOverlay");
+  overlay.src = URL.createObjectURL(f);
+  overlay.style.display = "block";
+  log(`Loaded custom GIF preview: ${f.name}`);
+  sendCmd({ cmd: "anim", value: "custom_gif" });
+});
+window.clearGif = function () {
+  const overlay = document.getElementById("gifOverlay");
+  overlay.style.display = "none";
+  overlay.src = "";
+};
+
+document.getElementById("customAudioInput").addEventListener("change", (e) => {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  const player = document.getElementById("customAudioPlayer");
+  player.src = URL.createObjectURL(f);
+  player.style.display = "block";
+  player.volume = masterVol;
+  log(`Custom ringtone ready: ${f.name}`);
+});
+
+function playNotes(seq) {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  let t = audioCtx.currentTime;
+  seq.forEach(([freq, dur, type = "sine", slideTo = null]) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    gain.gain.setValueAtTime(Math.max(0.01, masterVol * 0.25), t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + dur);
+    t += dur + 0.03;
+  });
+}
+
+const TONES = {
+  classic_ring: [[880,0.12,"square"],[660,0.12,"square"],[880,0.12,"square"],[660,0.16,"square"]],
+  retro_arcade: [[523,0.08,"square"],[659,0.08,"square"],[784,0.08,"square"],[1046,0.18,"square"]],
+  police_siren: [[600,0.22,"sawtooth",1200],[1200,0.22,"sawtooth",600],[600,0.22,"sawtooth",1200]],
+  victory: [[523,0.1,"triangle"],[659,0.1,"triangle"],[784,0.1,"triangle"],[1046,0.32,"triangle"]],
+  chime: [[784,0.12,"sine"],[1046,0.22,"sine"]],
+  bubble_pop: [[260,0.09,"sine",720]],
+  cyber_beep: [[1200,0.07,"square"],[1600,0.1,"square"]],
+  pulse: [[620,0.09,"sine"],[620,0.09,"sine"]],
+  quack: [[420,0.1,"sawtooth",240],[380,0.14,"sawtooth",210]],
+  boing: [[160,0.28,"sine",680],[680,0.18,"sine",280]],
+  laser: [[1400,0.18,"sawtooth",180]],
+  uhoh: [[440,0.14,"triangle",340],[320,0.26,"triangle",180]],
+};
+
+window.playTone = function (key, label) {
+  playNotes(TONES[key] || TONES.chime);
+  log(`Sound played: ${label} (${key})`);
+  sendCmd({ cmd: "sound", value: key });
+};
+
+function showAlert(title, msg) {
+  const b = document.getElementById("alertBanner");
+  document.getElementById("alertTitle").textContent = title;
+  document.getElementById("alertMsg").textContent = msg;
+  b.classList.add("show");
+  setTimeout(() => b.classList.remove("show"), 3200);
+}
+
+window.triggerAlert = function (msg, tone) {
+  playTone(tone, msg);
+  showAlert(msg.startsWith("CALL:") ? "INCOMING CALL" : "WHATSAPP ALERT", msg);
+  sendCmd(msg.startsWith("CALL:") ? msg : { cmd: "notify", value: msg });
+};
+
+window.sendCustomAlert = function () {
+  const v = document.getElementById("alertInput").value.trim();
+  if (!v) return;
+  triggerAlert(v, v.toUpperCase().startsWith("CALL:") ? "classic_ring" : "bubble_pop");
+  document.getElementById("alertInput").value = "";
+};
