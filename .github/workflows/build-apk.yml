@@ -29,9 +29,10 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Install dependencies and sync Capacitor
+      - name: Stamp app build number and sync Capacitor
         working-directory: kiku-app
         run: |
+          echo "{\"version\":\"1.0.${{ github.run_number }}\",\"build\":${{ github.run_number }}}" > www/version.json
           npm ci || npm install
           npx cap sync android
 
@@ -54,6 +55,6 @@ jobs:
         with:
           tag_name: latest-apk
           name: KIKU Buddy APK (Latest)
-          body: Direct installable Android APK for KIKU Buddy. Download `KIKU-Buddy.apk` below and install directly on Android.
+          body: "Build #${{ github.run_number }} | Direct installable Android APK for KIKU Buddy. Download `KIKU-Buddy.apk` below and install directly on Android."
           files: kiku-app/android/KIKU-Buddy.apk
           make_latest: true

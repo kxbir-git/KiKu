@@ -459,3 +459,51 @@ window.syncFromAdmin = async function () {
 };
 
 renderAdminLists();
+
+const KIKU_RELEASE_API = "https://api.github.com/repos/kxbir-git/KiKu/releases/tags/latest-apk";
+const KIKU_APK_URL = "https://github.com/kxbir-git/KiKu/releases/latest/download/KIKU-Buddy.apk";
+
+window.checkAppUpdate = async function (manual = false) {
+  const verEl = document.getElementById("appVersionText");
+  const statusEl = document.getElementById("updateStatusText");
+  const dlBtn = document.getElementById("downloadUpdateBtn");
+  const banner = document.getElementById("updateBanner");
+  const bannerText = document.getElementById("updateBannerText");
+
+  let localBuild = 1;
+  try {
+    const vRes = await fetch("version.json", { cache: "no-store" });
+    if (vRes.ok) {
+      const vData = await vRes.json();
+      localBuild = Number(vData.build || 1);
+      if (verEl) verEl.textContent = `v${vData.version || "1.0.0"} (#${localBuild})`;
+    }
+  } catch (_) {}
+
+  if (manual && statusEl) statusEl.textContent = "Checking GitHub for new APK...";
+
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 4500);
+    const res = await fetch(KIKU_RELEASE_API, { signal: ctrl.signal, cache: "no-store" });
+    clearTimeout(timer);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const rel = await res.json();
+    const match = String(rel.body || "").match(/Build #(\d+)/i);
+    const remoteBuild = match ? Number(match[1]) : 0;
+
+    if (remoteBuild > localBuild) {
+      if (banner) banner.style.display = "flex";
+      if (bannerText) bannerText.textContent = `New Update Ready (Build #${remoteBuild})`;
+      if (statusEl) statusEl.textContent = `Update available: Build #${remoteBuild} (current #${localBuild}).`;
+      if (dlBtn) { dlBtn.href = KIKU_APK_URL; dlBtn.style.display = "inline-block"; }
+      log(`Update available: Build #${remoteBuild}`);
+    } else if (manual && statusEl) {
+      statusEl.textContent = `You are on the latest version (Build #${localBuild}).`;
+    }
+  } catch (_) {
+    if (manual && statusEl) statusEl.textContent = "Offline — connect to internet to check updates.";
+  }
+};
+
+setTimeout(() => checkAppUpdate(false), 2000);

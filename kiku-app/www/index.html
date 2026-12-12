@@ -25,6 +25,11 @@
       </div>
     </header>
 
+    <div id="updateBanner" style="display:none;margin:8px 12px 0;padding:10px 12px;border-radius:14px;background:#111;color:#FEF5E1;align-items:center;justify-content:space-between;gap:10px;border:1.5px solid #ED4027;">
+      <div style="font-size:12px;font-weight:700;">🚀 <span id="updateBannerText">New KIKU APK Update Ready!</span></div>
+      <a href="https://github.com/kxbir-git/KiKu/releases/latest/download/KIKU-Buddy.apk" target="_blank" rel="noopener" style="background:#ED4027;color:#fff;padding:6px 12px;border-radius:99px;font-size:11px;font-weight:800;text-decoration:none;white-space:nowrap;">Update APK</a>
+    </div>
+
     <section class="oled-wrap">
       <div id="oledBezel" class="oled-bezel">
         <img id="gifOverlay" class="gif-overlay" alt="Custom GIF preview" />
@@ -280,6 +285,18 @@
         <div class="card-sub">Pull Ringtones, GIF Themes, Animations, Notifications &amp; Firmware from your Django <code>/owner/</code> panel.</div>
         <input id="apiBaseUrl" class="field" value="http://127.0.0.1:8000" placeholder="Store URL (e.g. https://kiku-store.onrender.com)" />
         <button type="button" class="btn btn-dark" onclick="syncFromAdmin()">Sync from /api/app-config/</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>App Update (GitHub Releases)</span>
+          <span id="appVersionText" style="font-size:11px;color:var(--muted);">v1.0.0</span>
+        </div>
+        <div id="updateStatusText" class="card-sub">Auto-checks for new APK builds when online.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-dark" style="flex:1;" onclick="checkAppUpdate(true)">Check for Update</button>
+          <a id="downloadUpdateBtn" href="https://github.com/kxbir-git/KiKu/releases/latest/download/KIKU-Buddy.apk" target="_blank" rel="noopener" class="btn btn-primary" style="display:none;flex:1;text-align:center;text-decoration:none;">Download APK</a>
+        </div>
       </div>
 
       <div class="card">
