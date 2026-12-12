@@ -732,25 +732,39 @@
         setTimeout(() => buddy.classList.remove("is-blink"), 150);
       }, 3400);
 
+      let lastTime = performance.now();
+      let curTilt = -6;
+      let curEyeX = 0;
+      let curEyeY = 0;
+
       function tick(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+
+        const followRate = 1 - Math.exp(-(isTouch ? 8.5 : 11.5) * dt);
         const dx = targetX - curX;
         const dy = targetY - curY;
-        velX = velX * 0.68 + dx * 0.14;
-        velY = velY * 0.68 + dy * 0.14;
-        curX += velX;
-        curY += velY;
+        const prevX = curX;
+        curX += dx * followRate;
+        curY += dy * followRate;
 
-        clickBounce *= 0.84;
-        const floatY = Math.sin(now * 0.004) * 3.5;
-        const tilt = Math.max(-18, Math.min(18, velX * 0.9 - 6));
-        const scale = 1 + clickBounce * 0.22;
+        const instVelX = (curX - prevX) / Math.max(dt, 0.008);
+        const targetTilt = Math.max(-16, Math.min(16, instVelX * 0.018 - 6));
+        curTilt += (targetTilt - curTilt) * (1 - Math.exp(-10 * dt));
 
-        buddy.style.transform = `translate3d(${curX.toFixed(1)}px, ${(curY + floatY - clickBounce * 10).toFixed(1)}px, 0) rotate(${tilt.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+        clickBounce *= Math.exp(-8 * dt);
+        const floatY = Math.sin(now * 0.0032) * (isTouch ? 2.5 : 3.5);
+        const scale = 1 + clickBounce * 0.18;
+
+        buddy.style.transform = `translate3d(${curX.toFixed(2)}px, ${(curY + floatY - clickBounce * 8).toFixed(2)}px, 0) rotate(${curTilt.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
 
         if (eyes) {
-          const ex = Math.max(-3.5, Math.min(3.5, dx * 0.05));
-          const ey = Math.max(-2.5, Math.min(2.5, dy * 0.05));
-          eyes.setAttribute("transform", `translate(${ex.toFixed(1)}, ${ey.toFixed(1)})`);
+          const targetEx = Math.max(-3.5, Math.min(3.5, dx * 0.045));
+          const targetEy = Math.max(-2.5, Math.min(2.5, dy * 0.045));
+          const eyeRate = 1 - Math.exp(-14 * dt);
+          curEyeX += (targetEx - curEyeX) * eyeRate;
+          curEyeY += (targetEy - curEyeY) * eyeRate;
+          eyes.setAttribute("transform", `translate(${curEyeX.toFixed(2)}, ${curEyeY.toFixed(2)})`);
         }
         requestAnimationFrame(tick);
       }
