@@ -164,3 +164,22 @@ python manage.py runserver
 cd rekko-django
 .\venv\Scripts\python.exe manage.py test store -v 2
 ```
+
+### Quick Start on Localhost (Already Set Up)
+```powershell
+cd c:\Project\Kiku\rekko-django
+.\venv\Scripts\Activate.ps1
+python manage.py runserver
+```
+###First-Time Setup (Fresh Clone)
+```powershell
+cd rekko-django
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env
+python manage.py migrate
+python manage.py seed_store
+python manage.py createsuperuser
+python manage.py runserver
+```
