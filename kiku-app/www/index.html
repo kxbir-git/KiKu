@@ -56,19 +56,9 @@
     </section>
 
     <main id="tab-home" class="tab-page active">
-      <div class="card" id="productEnvCard">
-        <div class="card-title">
-          <span>All Products Studio</span>
-          <span style="font-size:10px;color:var(--red);font-family:monospace;">7 ENVIRONMENTS</span>
-        </div>
-        <div class="card-sub">Select your CokeBuddy device to launch its dedicated environment &amp; controls:</div>
-        <div id="productEnvGrid" class="grid-2"></div>
-        <div id="productEnvPanel" style="margin-top:8px;padding:10px;border-radius:14px;background:rgba(255,255,255,0.65);border:1.5px solid var(--line);"></div>
-      </div>
-
       <div class="card">
         <div class="card-title">
-          <span>Connect Hardware</span>
+          <span>1. Connect Your Device</span>
           <label style="font-size:11px;font-weight:600;color:var(--amber);display:flex;align-items:center;gap:6px;cursor:pointer;">
             <input type="checkbox" id="simToggle" class="switch" /> Demo Sim
           </label>
@@ -79,6 +69,25 @@
         </div>
         <input id="wifiIp" class="field" value="http://192.168.4.1" placeholder="ESP32 WiFi URL" />
         <div class="card-sub">Supports ESP32-C3 SuperMini over <strong>Nordic UART BLE</strong> or local <strong>WiFi HTTP</strong>.</div>
+      </div>
+
+      <div class="card" id="modeHubCard">
+        <div class="card-title">
+          <span>2. Display Themes &amp; Modes</span>
+          <span style="font-size:10px;color:var(--red);font-family:monospace;">COKEBOTTLE EYES</span>
+        </div>
+        <div id="modeGridView" class="mode-grid"></div>
+        <div id="modeDetailView" style="display:none;"></div>
+      </div>
+
+      <div class="card" id="productEnvCard">
+        <div class="card-title">
+          <span>3. All Products Studio</span>
+          <span style="font-size:10px;color:var(--red);font-family:monospace;">7 ENVIRONMENTS</span>
+        </div>
+        <div class="card-sub">Select your CokeBuddy device to launch its dedicated environment &amp; controls:</div>
+        <div id="productEnvGrid" class="grid-2"></div>
+        <div id="productEnvPanel" style="margin-top:8px;padding:10px;border-radius:14px;background:rgba(255,255,255,0.65);border:1.5px solid var(--line);"></div>
       </div>
 
       <div class="card">
@@ -414,5 +423,6 @@
   <script src="app.js"></script>
   <script src="studio-pack.js"></script>
   <script src="product-envs.js"></script>
+  <script src="modes.js"></script>
 </body>
 </html>
