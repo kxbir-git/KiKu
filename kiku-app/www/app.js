@@ -143,6 +143,7 @@ const eyesRow = document.getElementById("eyesRow");
 function applyTheme(key, label) {
   if (typeof applyCokeBottleEyes === "function") applyCokeBottleEyes(false);
   if (typeof applyPupilEyes === "function") applyPupilEyes(false);
+  eyeL.classList.remove("svg-eye"); eyeR.classList.remove("svg-eye");
   const bezel = document.getElementById("oledBezel");
   if (bezel) bezel.style.backgroundColor = "#070A10";
   const t = THEMES[key] || THEMES["dual-cyan"];

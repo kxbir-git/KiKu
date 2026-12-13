@@ -61,7 +61,8 @@
   let activeModeId = localStorage.getItem("kiku_active_mode") || "cokebuddy";
   let activeColor = "#ED4027";
   let activeFont = FONTS[0].val;
-  let activePupilStyle = "cyan-red";
+  let activePupilStyle = "half-lid";
+  let lazyTimer = null;
 
   function cokeBottleSvg(color) {
     return `<svg viewBox="0 0 36 52" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -90,21 +91,47 @@
     }
   };
 
-  function pupilEyeSvg(iris, pupil, lidAngle, isStarWink) {
+  function pupilEyeSvg(iris, pupil, lidAngle, isStarWink, isRight) {
     if (isStarWink) {
       return `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
         <path d="M16 4l2.4 7.6L26 14l-7.6 2.4L16 24l-2.4-7.6L6 14l7.6-2.4L16 4z" fill="#BEF264"/>
         <rect x="6" y="29" width="28" height="4.5" rx="2.2" fill="${iris}"/>
       </svg>`;
     }
+    const px = isRight ? 16 : 24;
     const lid = lidAngle
-      ? `<path d="M0 0h40v18L0 ${18 + lidAngle}z" fill="#05070D"/>`
+      ? (isRight
+          ? `<path d="M0 0h40v${15 - Math.abs(lidAngle)}L0 20z" fill="#05070D"/>`
+          : `<path d="M0 0h40v20L0 ${15 - Math.abs(lidAngle)}z" fill="#05070D"/>`)
       : "";
     return `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="20" cy="20" r="17" fill="${iris}"/>
-      <circle cx="20" cy="21" r="7.5" fill="${pupil}"/>
-      <circle cx="16.5" cy="16.5" r="2.5" fill="#FFFFFF" opacity="0.85"/>
+      <circle cx="20" cy="20" r="18" fill="${iris}"/>
+      <circle cx="${px}" cy="22" r="7.2" fill="${pupil}"/>
+      <circle cx="${px - 2.5}" cy="17.5" r="2.2" fill="#FFFFFF" opacity="0.88"/>
       ${lid}
+    </svg>`;
+  }
+
+  function tireSvg(color) {
+    return `<svg class="spin-tire" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="22" cy="22" r="19" fill="#0F172A" stroke="${color}" stroke-width="3.5" stroke-dasharray="6 3"/>
+      <circle cx="22" cy="22" r="11" fill="none" stroke="#E2E8F0" stroke-width="2.2"/>
+      <line x1="22" y1="9" x2="22" y2="35" stroke="${color}" stroke-width="2.2"/>
+      <line x1="9" y1="22" x2="35" y2="22" stroke="${color}" stroke-width="2.2"/>
+      <line x1="13" y1="13" x2="31" y2="31" stroke="#94A3B8" stroke-width="1.8"/>
+      <line x1="31" y1="13" x2="13" y2="31" stroke="#94A3B8" stroke-width="1.8"/>
+      <circle cx="22" cy="22" r="4" fill="#FEF5E1"/>
+    </svg>`;
+  }
+
+  function controllerSvg(color) {
+    return `<svg viewBox="0 0 48 36" xmlns="http://www.w3.org/2000/svg">
+      <rect x="4" y="8" width="40" height="20" rx="10" fill="#1E293B" stroke="${color}" stroke-width="2.4"/>
+      <path d="M14 14v8M10 18h8" stroke="#38BDF8" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="32" cy="15" r="2.1" fill="#FACC15"/>
+      <circle cx="36" cy="18" r="2.1" fill="#4ADE80"/>
+      <circle cx="32" cy="21" r="2.1" fill="#F43F5E"/>
+      <circle cx="28" cy="18" r="2.1" fill="#38BDF8"/>
     </svg>`;
   }
 
@@ -121,12 +148,12 @@
     eyeR.classList.add("pupil-eye");
     const cfg = {
       "cyan-red": { i: irisColor || "#38BDF8", p: "#F43F5E", lL: 0, lR: 0, star: false },
-      "half-lid": { i: irisColor || "#BAE6FD", p: "#FB7185", lL: 5, lR: -5, star: false },
+      "half-lid": { i: "#D8F3FF", p: "#FF3B1D", lL: 6, lR: -6, star: false },
       "neon-wink": { i: "#4ADE80", p: "#14532D", lL: 0, lR: 0, star: true },
       "royal-gold": { i: "#2563EB", p: "#F59E0B", lL: 6, lR: -6, star: false },
     }[styleKey] || { i: irisColor, p: "#F43F5E", lL: 0, lR: 0, star: false };
-    eyeL.innerHTML = pupilEyeSvg(cfg.i, cfg.p, cfg.lL, cfg.star);
-    eyeR.innerHTML = pupilEyeSvg(cfg.i, cfg.p, cfg.lR, false);
+    eyeL.innerHTML = pupilEyeSvg(cfg.i, cfg.p, cfg.lL, cfg.star, false);
+    eyeR.innerHTML = pupilEyeSvg(cfg.i, cfg.p, cfg.lR, false, true);
     mouthBox.style.background = cfg.i;
   };
 
@@ -136,6 +163,38 @@
     if (m) applyModeVisuals(m, activeColor, activeFont);
   };
 
+  function applyModeFx(m, color) {
+    if (lazyTimer) { clearInterval(lazyTimer); lazyTimer = null; }
+    eyeL.classList.remove("svg-eye");
+    eyeR.classList.remove("svg-eye");
+    if (!m.cokeEyes && !m.pupilEyes) { eyeL.innerHTML = ""; eyeR.innerHTML = ""; }
+    const fx = document.getElementById("oledFxLayer");
+    if (!fx) return;
+    if (m.id === "happy") {
+      mouthBox.style.width = "36px"; mouthBox.style.height = "10px";
+      mouthBox.style.borderRadius = "0 0 99px 99px";
+      fx.innerHTML = `<span class="happy-cheek left"></span><span class="happy-cheek right"></span><span class="sparkle-star" style="left:16%;top:22px;">✦</span><span class="sparkle-star" style="right:16%;top:26px;animation-delay:0.6s;">✦</span>`;
+    } else if (m.id === "sports") {
+      eyeL.classList.add("svg-eye"); eyeR.classList.add("svg-eye");
+      eyeL.innerHTML = tireSvg(color); eyeR.innerHTML = tireSvg(color);
+      fx.innerHTML = `<span class="speed-line" style="top:26px;width:90px;"></span><span class="speed-line" style="top:64px;width:120px;animation-delay:0.35s;"></span><span class="speed-line" style="top:116px;width:80px;animation-delay:0.6s;"></span><div class="roam-tire">${tireSvg(color)}</div>`;
+    } else if (m.id === "gaming") {
+      eyeL.classList.add("svg-eye"); eyeR.classList.add("svg-eye");
+      eyeL.innerHTML = controllerSvg(color); eyeR.innerHTML = controllerSvg(color);
+      fx.innerHTML = `<span class="game-hud-chip">LVL UP +100</span><span class="sparkle-star" style="left:14%;top:20px;">★</span>`;
+    } else if (m.id === "lazy") {
+      const poses = ["translateY(10px)", "translate(-10px, 9px)", "translate(10px, 9px)", "translateY(6px)"];
+      let pi = 0;
+      lazyTimer = setInterval(() => {
+        if (activeModeId !== "lazy") { clearInterval(lazyTimer); lazyTimer = null; return; }
+        eyesRow.style.transform = poses[pi++ % poses.length];
+      }, 1500);
+    } else if (m.id === "music") {
+      const bars = Array.from({ length: 10 }, (_, i) => `<span class="eq-bar" style="animation-delay:${(i * 0.08).toFixed(2)}s;"></span>`).join("");
+      fx.innerHTML = `<span class="music-note" style="left:12%;top:72px;">🎵</span><span class="music-note" style="left:32%;top:84px;animation-delay:0.6s;">♪</span><span class="music-note" style="right:28%;top:78px;animation-delay:1.1s;">🎵</span><span class="music-note" style="right:10%;top:88px;animation-delay:1.7s;">♫</span><span class="sparkle-star" style="left:20%;top:22px;">✦</span><span class="sparkle-star" style="right:18%;top:24px;animation-delay:0.7s;">✦</span><div class="eq-bars">${bars}</div>`;
+    }
+  }
+
   function applyModeVisuals(m, color, font) {
     if (typeof clearSpecialOledText === "function") clearSpecialOledText(true);
     const bezel = document.getElementById("oledBezel");
@@ -144,6 +203,7 @@
     applyCokeBottleEyes(Boolean(m.cokeEyes), color);
     applyPupilEyes(Boolean(m.pupilEyes), activePupilStyle, color);
     if (!m.cokeEyes && !m.pupilEyes && typeof applyCustomColor === "function") applyCustomColor(color, m.name);
+    applyModeFx(m, color);
     const tag = document.getElementById("oledCustomTag");
     if (tag) { tag.textContent = m.defaultText; tag.style.color = color; tag.style.fontFamily = font; }
     const spec = document.getElementById("oledSpecialText");
