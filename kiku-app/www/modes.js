@@ -91,14 +91,45 @@
     }
   };
 
-  function pupilEyeSvg(iris, pupil, lidAngle, isStarWink, isRight) {
-    if (isStarWink) {
+  function pupilEyeSvg(iris, pupil, lidAngle, modeKey, isRight) {
+    if (modeKey === "neon-wink" && !isRight) {
       return `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
         <path d="M16 4l2.4 7.6L26 14l-7.6 2.4L16 24l-2.4-7.6L6 14l7.6-2.4L16 4z" fill="#BEF264"/>
         <rect x="6" y="29" width="28" height="4.5" rx="2.2" fill="${iris}"/>
       </svg>`;
     }
-    const px = isRight ? 16 : 24;
+    if (modeKey === "dizzy") {
+      return `<svg class="spin-tire" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="20" cy="20" r="17" fill="#0F172A" stroke="${iris}" stroke-width="2.5"/>
+        <path d="M20 20c0-3 3-5 5-3 3 3 0 8-5 8-6 0-10-5-10-11 0-7 6-12 13-12" fill="none" stroke="${pupil}" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>`;
+    }
+    if (modeKey === "heart-eyes") {
+      return `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+        <path d="M20 34s-13-8.2-13-17.2C7 11.4 11.2 8 15.5 8c2.4 0 4.5 1.3 4.5 3.2C20 9.3 22.1 8 24.5 8 28.8 8 33 11.4 33 16.8 33 25.8 20 34 20 34z" fill="${iris}"/>
+        <circle cx="14" cy="14" r="2.2" fill="#FFF" opacity="0.75"/>
+      </svg>`;
+    }
+    if (modeKey === "shades") {
+      return `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2" y="10" width="36" height="19" rx="5" fill="#090D16" stroke="${iris}" stroke-width="2.5"/>
+        <line x1="8" y1="25" x2="18" y2="13" stroke="#FFF" stroke-width="2.5" opacity="0.65"/>
+      </svg>`;
+    }
+    if (modeKey === "dollar") {
+      return `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="20" cy="20" r="18" fill="#052E16" stroke="${iris}" stroke-width="2.2"/>
+        <text x="20" y="27" text-anchor="middle" font-size="22" font-weight="900" fill="${iris}" font-family="Inter,sans-serif">$</text>
+      </svg>`;
+    }
+    if (modeKey === "laser") {
+      return `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2" y="13" width="36" height="14" rx="7" fill="${iris}"/>
+        <rect x="8" y="17" width="24" height="6" rx="3" fill="#FFF" opacity="0.9"/>
+      </svg>`;
+    }
+    const px = modeKey === "goofy" ? (isRight ? 27 : 13) : (isRight ? 16 : 24);
+    const py = modeKey === "goofy" ? (isRight ? 15 : 26) : 22;
     const lid = lidAngle
       ? (isRight
           ? `<path d="M0 0h40v${15 - Math.abs(lidAngle)}L0 20z" fill="#05070D"/>`
@@ -106,8 +137,8 @@
       : "";
     return `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
       <circle cx="20" cy="20" r="18" fill="${iris}"/>
-      <circle cx="${px}" cy="22" r="7.2" fill="${pupil}"/>
-      <circle cx="${px - 2.5}" cy="17.5" r="2.2" fill="#FFFFFF" opacity="0.88"/>
+      <circle cx="${px}" cy="${py}" r="7.2" fill="${pupil}"/>
+      <circle cx="${px - 2.5}" cy="${py - 4.5}" r="2.2" fill="#FFFFFF" opacity="0.88"/>
       ${lid}
     </svg>`;
   }
@@ -149,13 +180,19 @@
     eyeL.classList.add("pupil-eye");
     eyeR.classList.add("pupil-eye");
     const cfg = {
-      "cyan-red": { i: irisColor || "#38BDF8", p: "#F43F5E", lL: 0, lR: 0, star: false },
-      "half-lid": { i: "#D8F3FF", p: "#FF3B1D", lL: 6, lR: -6, star: false },
-      "neon-wink": { i: "#4ADE80", p: "#14532D", lL: 0, lR: 0, star: true },
-      "royal-gold": { i: "#2563EB", p: "#F59E0B", lL: 6, lR: -6, star: false },
-    }[styleKey] || { i: irisColor, p: "#F43F5E", lL: 0, lR: 0, star: false };
-    eyeL.innerHTML = pupilEyeSvg(cfg.i, cfg.p, cfg.lL, cfg.star, false);
-    eyeR.innerHTML = pupilEyeSvg(cfg.i, cfg.p, cfg.lR, false, true);
+      "cyan-red": { i: irisColor || "#38BDF8", p: "#F43F5E", lL: 0, lR: 0 },
+      "half-lid": { i: "#D8F3FF", p: "#FF3B1D", lL: 6, lR: -6 },
+      "neon-wink": { i: "#4ADE80", p: "#14532D", lL: 0, lR: 0 },
+      "royal-gold": { i: "#2563EB", p: "#F59E0B", lL: 6, lR: -6 },
+      "dizzy": { i: irisColor || "#A855F7", p: "#22D3EE", lL: 0, lR: 0 },
+      "heart-eyes": { i: "#FB7185", p: "#FFF", lL: 0, lR: 0 },
+      "shades": { i: irisColor || "#22D3EE", p: "#FFF", lL: 0, lR: 0 },
+      "dollar": { i: "#4ADE80", p: "#052E16", lL: 0, lR: 0 },
+      "goofy": { i: "#FACC15", p: "#0F172A", lL: 0, lR: 0 },
+      "laser": { i: "#EF4444", p: "#FFF", lL: 0, lR: 0 },
+    }[styleKey] || { i: irisColor, p: "#F43F5E", lL: 0, lR: 0 };
+    eyeL.innerHTML = pupilEyeSvg(cfg.i, cfg.p, cfg.lL, styleKey, false);
+    eyeR.innerHTML = pupilEyeSvg(cfg.i, cfg.p, cfg.lR, styleKey, true);
     mouthBox.style.background = cfg.i;
   };
 
@@ -329,7 +366,7 @@
       const ps = document.createElement("div");
       ps.className = "grid-2";
       ps.style.marginTop = "10px";
-      [["cyan-red", "Cyan + Red Pupil"], ["half-lid", "Half-Lid Smug"], ["neon-wink", "Neon Star Wink ✦"], ["royal-gold", "Blue + Gold Lid"]].forEach(([k, lbl]) => {
+      [["cyan-red", "Cyan + Red"], ["half-lid", "Half-Lid Smug"], ["neon-wink", "Neon Wink"], ["royal-gold", "Blue + Gold"], ["dizzy", "Dizzy Spiral"], ["heart-eyes", "Heart Eyes"], ["shades", "Cool Shades"], ["dollar", "$ Rich $"], ["goofy", "Goofy Eyes"], ["laser", "Laser Visor"]].forEach(([k, lbl]) => {
         const b = document.createElement("button");
         b.type = "button";
         b.className = "btn" + (k === activePupilStyle ? " selected" : "");
