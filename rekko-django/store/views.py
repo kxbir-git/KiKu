@@ -5,7 +5,9 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.db import connection
 from django.db.models import Sum
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -100,6 +102,20 @@ def hardware_studio(request):
     return render(request, "store/hardware.html", {"sounds": sounds})
 
 
+def health_check(request):
+    """Database & app health check endpoint for Render/cloud hosting."""
+    db_ok = True
+    try:
+        connection.ensure_connection()
+    except Exception:
+        db_ok = False
+    cfg = SiteSettings.get_solo()
+    return JsonResponse(
+        {"status": "ok" if db_ok else "degraded", "database": "connected" if db_ok else "error", "site": cfg.site_name},
+        status=200 if db_ok else 503,
+    )
+
+
 def signup_view(request):
     if request.user.is_authenticated:
         return redirect("profile")
@@ -107,7 +123,7 @@ def signup_view(request):
     if request.method == "POST" and form.is_valid():
         user = form.save()
         login(request, user)
-        messages.success(request, "Welcome to REKKO!")
+        messages.success(request, "Welcome to CokeBuddy!")
         return redirect("profile")
     return render(request, "store/signup.html", {"form": form})
 
@@ -497,7 +513,7 @@ def owner_requirement_update(request, req_id):
 @require_POST
 def owner_settings_save(request):
     cfg = SiteSettings.get_solo()
-    cfg.site_name = (request.POST.get("site_name") or "KIKU").strip()
+    cfg.site_name = (request.POST.get("site_name") or "CokeBuddy").strip()
     cfg.default_theme = request.POST.get("default_theme", cfg.default_theme)
     cfg.primary_accent_color = (request.POST.get("primary_accent_color") or "#ED4027").strip()
     cfg.background_color = (request.POST.get("background_color") or "#FEF5E1").strip()

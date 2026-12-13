@@ -10,6 +10,7 @@ urlpatterns = [
     path("order/<int:order_id>/confirmation/", views.order_confirmation, name="order_confirmation"),
     path("track-order/", views.track_order_view, name="track_order"),
     path("hardware/", views.hardware_studio, name="hardware_studio"),
+    path("health/", views.health_check, name="health_check"),
 
     # Owner Store Manager (Single Unified Admin Panel)
     path("owner/", views.owner_dashboard, name="owner_dashboard"),
@@ -40,6 +41,10 @@ urlpatterns = [
     path("accounts/profile/", views.profile_view, name="profile"),
 
     # DRF API Endpoints
+    path("api/auth/me/", api_views.api_auth_me, name="api_auth_me"),
+    path("api/auth/login/", api_views.api_auth_login, name="api_auth_login"),
+    path("api/auth/signup/", api_views.api_auth_signup, name="api_auth_signup"),
+    path("api/auth/logout/", api_views.api_auth_logout, name="api_auth_logout"),
     path("api/app-config/", api_views.api_app_config, name="api_app_config"),
     path("api/products/", api_views.api_product_list, name="api_products"),
     path("api/sounds/", api_views.api_sound_list, name="api_sounds"),

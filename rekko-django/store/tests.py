@@ -383,3 +383,35 @@ class StoreEndToEndTests(TestCase):
         self.assertIn("firmware", data)
         self.assertEqual(data["animations"][0]["name"], "Sakura Loop")
         self.assertEqual(data["firmware"][0]["version"], "v3.0.0")
+
+    def test_auth_apis_middleware_and_health_check(self):
+        health = self.client.get(reverse("health_check"))
+        self.assertEqual(health.status_code, 200)
+        self.assertEqual(health.json()["database"], "connected")
+        self.assertEqual(health["X-Content-Type-Options"], "nosniff")
+
+        cors_resp = self.client.get(reverse("api_products"), HTTP_ORIGIN="https://cokebuddy.netlify.app")
+        self.assertEqual(cors_resp["Access-Control-Allow-Origin"], "https://cokebuddy.netlify.app")
+
+        signup = self.client.post(
+            reverse("api_auth_signup"),
+            data={"username": "cokeuser", "password": "StrongPassword99", "email": "coke@test.com"},
+            content_type="application/json",
+        )
+        self.assertEqual(signup.status_code, 201)
+        self.assertTrue(signup.json()["authenticated"])
+
+        me = self.client.get(reverse("api_auth_me"))
+        self.assertEqual(me.json()["user"]["username"], "cokeuser")
+
+        self.client.post(reverse("api_auth_logout"))
+        me_out = self.client.get(reverse("api_auth_me"))
+        self.assertFalse(me_out.json()["authenticated"])
+
+        login_resp = self.client.post(
+            reverse("api_auth_login"),
+            data={"username": "cokeuser", "password": "StrongPassword99"},
+            content_type="application/json",
+        )
+        self.assertEqual(login_resp.status_code, 200)
+        self.assertTrue(login_resp.json()["authenticated"])

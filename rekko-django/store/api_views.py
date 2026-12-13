@@ -1,5 +1,7 @@
 import uuid
 from decimal import Decimal
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.models import User
 from django.db import transaction
 from rest_framework import status
 from rest_framework.decorators import api_view
@@ -217,3 +219,44 @@ def api_create_order(request):
             )
 
     return Response({"order": OrderSerializer(order).data}, status=status.HTTP_201_CREATED)
+
+
+@api_view(["GET"])
+def api_auth_me(request):
+    if not request.user.is_authenticated:
+        return Response({"authenticated": False, "user": None})
+    return Response({
+        "authenticated": True,
+        "user": {"id": request.user.id, "username": request.user.username, "email": request.user.email, "is_staff": request.user.is_staff},
+    })
+
+
+@api_view(["POST"])
+def api_auth_login(request):
+    username = (request.data.get("username") or "").strip()
+    password = request.data.get("password") or ""
+    user = authenticate(request, username=username, password=password)
+    if not user:
+        return Response({"detail": "Invalid username or password."}, status=status.HTTP_401_UNAUTHORIZED)
+    login(request, user)
+    return Response({"authenticated": True, "user": {"id": user.id, "username": user.username, "is_staff": user.is_staff}})
+
+
+@api_view(["POST"])
+def api_auth_signup(request):
+    username = (request.data.get("username") or "").strip()
+    password = request.data.get("password") or ""
+    email = (request.data.get("email") or "").strip()
+    if len(username) < 3 or len(password) < 6:
+        return Response({"detail": "Username (min 3) and password (min 6) required."}, status=status.HTTP_400_BAD_REQUEST)
+    if User.objects.filter(username=username).exists():
+        return Response({"detail": "Username already taken."}, status=status.HTTP_400_BAD_REQUEST)
+    user = User.objects.create_user(username=username, email=email, password=password)
+    login(request, user)
+    return Response({"authenticated": True, "user": {"id": user.id, "username": user.username, "is_staff": user.is_staff}}, status=status.HTTP_201_CREATED)
+
+
+@api_view(["POST"])
+def api_auth_logout(request):
+    logout(request)
+    return Response({"authenticated": False})
