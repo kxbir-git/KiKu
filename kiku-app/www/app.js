@@ -71,9 +71,9 @@ document.getElementById("bleBtn").addEventListener("click", async () => {
     return;
   }
   try {
-    log("Scanning for KIKU / SmartKeychain devices...");
+    log("Scanning for CokeBuddy / SmartKeychain devices...");
     bleDevice = await navigator.bluetooth.requestDevice({
-      filters: [{ namePrefix: "SmartKeychain" }, { namePrefix: "KIKU" }, { services: [NUS_SERVICE] }],
+      filters: [{ namePrefix: "SmartKeychain" }, { namePrefix: "CokeBuddy" }, { services: [NUS_SERVICE] }],
       optionalServices: [NUS_SERVICE, BAT_SERVICE],
     });
     bleDevice.addEventListener("gattserverdisconnected", () => { setConn("off", "Disconnected"); log("BLE disconnected."); });
@@ -244,7 +244,7 @@ document.getElementById("volSlider").addEventListener("input", (e) => {
   sendCmd({ cmd: "volume", value: v });
 });
 document.getElementById("aodToggle").addEventListener("change", (e) => sendCmd({ cmd: "aod", value: e.target.checked }));
-document.getElementById("findBtn").addEventListener("click", () => { playTone("cyber_beep", "Find My KIKU"); sendCmd({ cmd: "beep", value: true }); });
+document.getElementById("findBtn").addEventListener("click", () => { playTone("cyber_beep", "Find My CokeBuddy"); sendCmd({ cmd: "beep", value: true }); });
 
 document.getElementById("gifInput").addEventListener("change", (e) => {
   const f = e.target.files?.[0];
@@ -462,7 +462,7 @@ window.syncFromAdmin = async function () {
 renderAdminLists();
 
 const KIKU_RELEASE_API = "https://api.github.com/repos/kxbir-git/KiKu/releases/latest";
-const KIKU_APK_URL = "https://github.com/kxbir-git/KiKu/releases/latest/download/KIKU-Buddy.apk";
+const KIKU_APK_URL = "https://github.com/kxbir-git/KiKu/releases/latest/download/CokeBuddy.apk";
 
 window.checkAppUpdate = async function (manual = false) {
   const verEl = document.getElementById("appVersionText");

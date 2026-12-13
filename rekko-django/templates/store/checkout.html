@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Checkout — KIKU{% endblock %}
+{% block title %}Checkout — CokeBuddy{% endblock %}
 
 {% block content %}
 <section class="max-w-5xl mx-auto px-4 sm:px-6 py-12 grid lg:grid-cols-12 gap-10">
@@ -39,10 +39,10 @@
       <div id="upiBox" class="hidden rounded-2xl border border-black/15 bg-ivory2 p-4 space-y-3 text-sm">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div class="mono text-[10px] text-black/55">Pay to KIKU UPI ID</div>
+            <div class="mono text-[10px] text-black/55">Pay to CokeBuddy UPI ID</div>
             <div class="font-mono font-bold text-sm">7830854846@upi</div>
           </div>
-          <a id="upiPayLink" href="upi://pay?pa=7830854846@upi&pn=KIKU&cu=INR" class="px-4 py-2 rounded-full bg-kikuInk text-ivory text-xs font-semibold hover:bg-kikuRed transition">Open UPI App →</a>
+          <a id="upiPayLink" href="upi://pay?pa=7830854846@upi&pn=CokeBuddy&cu=INR" class="px-4 py-2 rounded-full bg-kikuInk text-ivory text-xs font-semibold hover:bg-kikuRed transition">Open UPI App →</a>
         </div>
         <input name="transaction_id" placeholder="Enter UPI UTR / Transaction Ref (optional)" class="w-full px-3.5 py-2.5 rounded-xl border border-black/20 bg-white text-xs font-mono" />
       </div>
@@ -106,7 +106,7 @@
     document.getElementById("sumTotal").textContent = `Rs.${totalVal.toLocaleString()}`;
     const upiLink = document.getElementById("upiPayLink");
     if (upiLink) {
-      upiLink.href = `upi://pay?pa=7830854846@upi&pn=KIKU&am=${totalVal}&cu=INR`;
+      upiLink.href = `upi://pay?pa=7830854846@upi&pn=CokeBuddy&am=${totalVal}&cu=INR`;
     }
   }
 

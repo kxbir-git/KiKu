@@ -1,6 +1,6 @@
 {
   "appId": "com.kiku.companion",
-  "appName": "KIKU Buddy",
+  "appName": "CokeBuddy",
   "webDir": "www",
   "bundledWebRuntime": false,
   "android": {

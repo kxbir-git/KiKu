@@ -1,7 +1,7 @@
-// KIKU Studio Pack: 54 OLED GIF/Video Animations + Extra Ringtones + Custom UI Builder + Smartwatch Alerts
+// CokeBuddy Studio Pack: 54 OLED GIF/Video Animations + Extra Ringtones + Custom UI Builder + Smartwatch Alerts
 
 const GIF_ANIMATIONS = [
-  { key: "kiku-wake", name: "KIKU Wake", cat: "Moods", color: "#22D3EE", fx: "anim-float", face: "normal", tag: "HI!!" },
+  { key: "kiku-wake", name: "CokeBuddy Wake", cat: "Moods", color: "#22D3EE", fx: "anim-float", face: "normal", tag: "HI!!" },
   { key: "double-blink", name: "Double Blink", cat: "Moods", color: "#38BDF8", fx: "anim-float", face: "normal", tag: "BLINK" },
   { key: "happy-bounce", name: "Happy Bounce", cat: "Moods", color: "#4ADE80", fx: "anim-beat", face: "happy", tag: "YAY!" },
   { key: "sleepy-zzz", name: "Sleepy Zzz", cat: "Moods", color: "#818CF8", fx: "anim-float", face: "sleep", tag: "ZZZ..." },
@@ -104,7 +104,7 @@ window.playGifAnim = function (key, btn) {
 let savedCustomUIs = loadList("kiku_user_custom_uis", []);
 
 window.previewAndSaveCustomUI = function (shouldSave = false) {
-  const name = (document.getElementById("cuiName")?.value || "My KIKU UI").trim();
+  const name = (document.getElementById("cuiName")?.value || "My CokeBuddy UI").trim();
   const eyeColor = document.getElementById("cuiEyeColor")?.value || "#22D3EE";
   const shape = document.getElementById("cuiEyeShape")?.value || "round";
   const size = Number(document.getElementById("cuiEyeSize")?.value || 32);
@@ -134,7 +134,7 @@ window.previewAndSaveCustomUI = function (shouldSave = false) {
     saveList("kiku_user_custom_uis", savedCustomUIs);
     renderSavedUIs();
     log(`Saved Custom UI: ${name}`);
-    showSmartwatchAlert("whatsapp", "CUSTOM UI SAVED", `${name} applied to KIKU!`, "magic_spark");
+    showSmartwatchAlert("whatsapp", "CUSTOM UI SAVED", `${name} applied to CokeBuddy!`, "magic_spark");
   }
 };
 

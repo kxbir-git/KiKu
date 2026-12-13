@@ -176,7 +176,7 @@ class StoreEndToEndTests(TestCase):
 
         dash = self.client.get("/admin/")
         self.assertEqual(dash.status_code, 200)
-        self.assertContains(dash, "KIKU Command Center")
+        self.assertContains(dash, "CokeBuddy Command Center")
         self.assertContains(dash, "WhatsApp Message")
         self.assertContains(dash, "Call Ringing")
         self.assertContains(dash, "Snapchat Snap")
@@ -216,7 +216,7 @@ class StoreEndToEndTests(TestCase):
 
         owner_resp = self.client.get(reverse("owner_dashboard"))
         self.assertEqual(owner_resp.status_code, 200)
-        self.assertContains(owner_resp, "KIKU Store Manager")
+        self.assertContains(owner_resp, "CokeBuddy Store Manager")
 
         # 4. Owner adds a new product
         create_resp = self.client.post(

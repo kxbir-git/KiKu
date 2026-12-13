@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#FEF5E1" />
-  <title>KIKU Buddy — Hardware Control App</title>
+  <title>CokeBuddy — Hardware Control App</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet" />
@@ -16,8 +16,8 @@
   <div class="app-shell">
     <header class="topbar">
       <div class="brand">
-        <img src="icon.png" alt="KIKU" />
-        <span>KIKU <span style="color:var(--red);">BUDDY</span></span>
+        <img src="icon.png" alt="CokeBuddy" />
+        <span>CokeBuddy <span style="color:var(--red);">BUDDY</span></span>
       </div>
       <div class="status-pill">
         <span id="statusDot" class="dot"></span>
@@ -26,9 +26,9 @@
     </header>
 
     <div id="updateBanner" style="display:none;margin:8px 12px 0;padding:10px 12px;border-radius:14px;background:#111;color:#FEF5E1;align-items:center;justify-content:space-between;gap:8px;border:1.5px solid #ED4027;">
-      <div style="font-size:12px;font-weight:700;">🚀 <span id="updateBannerText">New KIKU APK Update Ready!</span></div>
+      <div style="font-size:12px;font-weight:700;">🚀 <span id="updateBannerText">New CokeBuddy APK Update Ready!</span></div>
       <div style="display:flex;align-items:center;gap:6px;">
-        <a href="https://github.com/kxbir-git/KiKu/releases/latest/download/KIKU-Buddy.apk" target="_blank" rel="noopener" style="background:#ED4027;color:#fff;padding:6px 12px;border-radius:99px;font-size:11px;font-weight:800;text-decoration:none;white-space:nowrap;">Update APK</a>
+        <a href="https://github.com/kxbir-git/KiKu/releases/latest/download/CokeBuddy.apk" target="_blank" rel="noopener" style="background:#ED4027;color:#fff;padding:6px 12px;border-radius:99px;font-size:11px;font-weight:800;text-decoration:none;white-space:nowrap;">Update APK</a>
         <button type="button" onclick="document.getElementById('updateBanner').style.display='none'" style="background:transparent;border:0;color:#FEF5E1;font-size:16px;line-height:1;cursor:pointer;padding:2px 4px;">×</button>
       </div>
     </div>
@@ -44,7 +44,7 @@
         <div id="oledSpecialText" class="oled-special-text"></div>
         <div id="oledCustomTag" class="oled-custom-tag"></div>
         <div id="alertBanner" class="oled-alert-banner">
-          <div id="alertTitle" style="font-size:11px;font-family:monospace;color:var(--green);letter-spacing:0.1em;">KIKU ALERT</div>
+          <div id="alertTitle" style="font-size:11px;font-family:monospace;color:var(--green);letter-spacing:0.1em;">COKEBUDDY ALERT</div>
           <div id="alertMsg" style="font-size:15px;font-weight:800;color:#fff;">Incoming Call</div>
         </div>
       </div>
@@ -60,7 +60,7 @@
           <span>All Products Studio</span>
           <span style="font-size:10px;color:var(--red);font-family:monospace;">7 ENVIRONMENTS</span>
         </div>
-        <div class="card-sub">Select your KIKU device to launch its dedicated environment &amp; controls:</div>
+        <div class="card-sub">Select your CokeBuddy device to launch its dedicated environment &amp; controls:</div>
         <div id="productEnvGrid" class="grid-2"></div>
         <div id="productEnvPanel" style="margin-top:8px;padding:10px;border-radius:14px;background:rgba(255,255,255,0.65);border:1.5px solid var(--line);"></div>
       </div>
@@ -101,7 +101,7 @@
           </div>
           <input id="aodToggle" type="checkbox" checked class="switch" />
         </div>
-        <button type="button" id="findBtn" class="btn btn-primary">Find My KIKU (Beep)</button>
+        <button type="button" id="findBtn" class="btn btn-primary">Find My CokeBuddy (Beep)</button>
       </div>
 
       <div class="card">
@@ -109,7 +109,7 @@
           <span>Keychain Motion &amp; Punch Response</span>
           <span style="font-size:10px;color:var(--red);font-family:monospace;">SWIPE / TAP OLED</span>
         </div>
-        <div class="card-sub">Swipe Left/Right/Top/Bottom or Tap/Punch the OLED screen above — KIKU reacts instantly (Angry emoji on Push/Punch!).</div>
+        <div class="card-sub">Swipe Left/Right/Top/Bottom or Tap/Punch the OLED screen above — CokeBuddy reacts instantly (Angry emoji on Push/Punch!).</div>
         <div class="grid-3">
           <button type="button" class="btn" onclick="triggerMotion('left')">⬅ Left</button>
           <button type="button" class="btn" onclick="triggerMotion('top')">⬆ Top</button>
@@ -128,11 +128,11 @@
           <span style="font-size:10px;color:var(--red);font-family:monospace;">TEXT / EMOJI</span>
         </div>
         <div class="card-sub">Write any custom name, status, or special symbols to show directly where the OLED eyes appear.</div>
-        <input id="specialOledInput" class="field" maxlength="40" placeholder="e.g. KIKU ♥ YOU  or  DO NOT DISTURB" />
+        <input id="specialOledInput" class="field" maxlength="40" placeholder="e.g. CokeBuddy ♥ YOU  or  DO NOT DISTURB" />
         <div class="grid-2">
           <select id="specialOledColor" class="field">
             <option value="#22D3EE">Cyan Neon</option>
-            <option value="#ED4027">KIKU Red</option>
+            <option value="#ED4027">CokeBuddy Red</option>
             <option value="#FACC15">Gold Amber</option>
             <option value="#F472B6">Sakura Pink</option>
             <option value="#22C55E">Spotify Green</option>
@@ -149,7 +149,7 @@
           <button type="button" class="btn" onclick="clearSpecialOledText()">Back to Eyes</button>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;">
-          <button type="button" class="btn" style="padding:6px 10px;font-size:11px;" onclick="showSpecialOledText('KIKU ♥ YOU')">KIKU ♥ YOU</button>
+          <button type="button" class="btn" style="padding:6px 10px;font-size:11px;" onclick="showSpecialOledText('CokeBuddy ♥ YOU')">CokeBuddy ♥ YOU</button>
           <button type="button" class="btn" style="padding:6px 10px;font-size:11px;" onclick="showSpecialOledText('GAMING ON')">GAMING ON</button>
           <button type="button" class="btn" style="padding:6px 10px;font-size:11px;" onclick="showSpecialOledText('DO NOT DISTURB')">DND</button>
           <button type="button" class="btn" style="padding:6px 10px;font-size:11px;" onclick="showSpecialOledText('BRB ⚡')">BRB ⚡</button>
@@ -240,7 +240,7 @@
           <span>Eye Size</span>
           <input id="cuiEyeSize" type="range" min="18" max="42" value="30" class="slider" style="max-width:68%;" oninput="previewAndSaveCustomUI(false)" />
         </div>
-        <input id="cuiTag" class="field" maxlength="14" placeholder="Custom OLED Text (e.g. KIKU PRO)" />
+        <input id="cuiTag" class="field" maxlength="14" placeholder="Custom OLED Text (e.g. CokeBuddy PRO)" />
         <div class="grid-2">
           <button type="button" class="btn btn-cyan" onclick="previewAndSaveCustomUI(false)">Preview Live</button>
           <button type="button" class="btn btn-primary" onclick="previewAndSaveCustomUI(true)">Save Custom UI</button>
@@ -302,19 +302,19 @@
         <div class="row"><span style="font-size:13px;">Incoming Phone Calls</span><input type="checkbox" checked class="switch" onchange="log('Call alerts: ' + this.checked)" /></div>
         <div class="row"><span style="font-size:13px;">SMS / OTP Messages</span><input type="checkbox" checked class="switch" onchange="log('SMS alerts: ' + this.checked)" /></div>
         <div class="row"><span style="font-size:13px;">Snapchat / Instagram</span><input type="checkbox" checked class="switch" onchange="log('Social alerts: ' + this.checked)" /></div>
-        <button type="button" class="btn btn-green" onclick="log('[ANDROID] Open Settings > Notification Access > Enable KIKU Buddy'); showAlert('ACCESSIBILITY','Enable Notification Access in Android Settings');">
+        <button type="button" class="btn btn-green" onclick="log('[ANDROID] Open Settings > Notification Access > Enable CokeBuddy'); showAlert('ACCESSIBILITY','Enable Notification Access in Android Settings');">
           Enable Android Notification Access
         </button>
       </div>
       <div class="card">
-        <div class="card-title">Send Test Alert to KIKU OLED</div>
+        <div class="card-title">Send Test Alert to CokeBuddy OLED</div>
         <div class="row">
           <input id="alertInput" class="field" placeholder="e.g. CALL: Mom or WhatsApp: Hi!" />
           <button type="button" class="btn btn-primary" onclick="sendCustomAlert()">Send</button>
         </div>
         <div class="grid-2">
           <button type="button" class="btn btn-green" onclick="showSmartwatchAlert('call','Mom Calling...','+91 98765 43210 · Mobile','classic_ring')">Test Call (Phone Logo)</button>
-          <button type="button" class="btn btn-cyan" onclick="showSmartwatchAlert('whatsapp','Riya (WhatsApp)','Hey! KIKU keychain ready hai?','whatsapp_ping')">Test WhatsApp Watch</button>
+          <button type="button" class="btn btn-cyan" onclick="showSmartwatchAlert('whatsapp','Riya (WhatsApp)','Hey! CokeBuddy keychain ready hai?','whatsapp_ping')">Test WhatsApp Watch</button>
         </div>
       </div>
       <div class="card">
@@ -322,7 +322,7 @@
           <span>BLE / WiFi Activity Log</span>
           <button type="button" onclick="document.getElementById('consoleBox').innerHTML=''" style="background:none;border:0;color:var(--muted);font-size:11px;cursor:pointer;">Clear</button>
         </div>
-        <div id="consoleBox" class="log-box">[SYSTEM] KIKU Buddy App Ready. Tap Connect BLE, WiFi, or Demo Sim.</div>
+        <div id="consoleBox" class="log-box">[SYSTEM] CokeBuddy App Ready. Tap Connect BLE, WiFi, or Demo Sim.</div>
       </div>
     </main>
 
@@ -343,7 +343,7 @@
         <div id="updateStatusText" class="card-sub">Auto-checks for new APK builds when online.</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-dark" style="flex:1;" onclick="checkAppUpdate(true)">Check for Update</button>
-          <a id="downloadUpdateBtn" href="https://github.com/kxbir-git/KiKu/releases/latest/download/KIKU-Buddy.apk" target="_blank" rel="noopener" class="btn btn-primary" style="display:none;flex:1;text-align:center;text-decoration:none;">Download APK</a>
+          <a id="downloadUpdateBtn" href="https://github.com/kxbir-git/KiKu/releases/latest/download/CokeBuddy.apk" target="_blank" rel="noopener" class="btn btn-primary" style="display:none;flex:1;text-align:center;text-decoration:none;">Download APK</a>
         </div>
       </div>
 

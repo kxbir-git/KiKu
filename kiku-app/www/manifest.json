@@ -1,6 +1,6 @@
 {
-  "name": "KIKU Buddy",
-  "short_name": "KIKU",
+  "name": "CokeBuddy",
+  "short_name": "CokeBuddy",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#0B0E14",

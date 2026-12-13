@@ -1,4 +1,4 @@
-name: Build KIKU Android APK
+name: Build CokeBuddy Android APK
 
 on:
   push:
@@ -41,20 +41,20 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk KIKU-Buddy.apk
+          cp app/build/outputs/apk/debug/app-debug.apk CokeBuddy.apk
 
-      - name: Upload KIKU Buddy APK Artifact
+      - name: Upload CokeBuddy APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: kiku-buddy-debug-apk
-          path: kiku-app/android/KIKU-Buddy.apk
+          name: cokebuddy-debug-apk
+          path: kiku-app/android/CokeBuddy.apk
           retention-days: 30
 
       - name: Publish Direct APK to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: "v1.0.${{ github.run_number }}"
-          name: "KIKU Buddy APK v1.0.${{ github.run_number }}"
-          body: "Build #${{ github.run_number }} | Direct installable Android APK for KIKU Buddy. Download `KIKU-Buddy.apk` below and install directly on Android."
-          files: kiku-app/android/KIKU-Buddy.apk
+          name: "CokeBuddy APK v1.0.${{ github.run_number }}"
+          body: "Build #${{ github.run_number }} | Direct installable Android APK for CokeBuddy. Download `CokeBuddy.apk` below and install directly on Android."
+          files: kiku-app/android/CokeBuddy.apk
           make_latest: true

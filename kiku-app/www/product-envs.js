@@ -1,18 +1,18 @@
 (function () {
   const PRODUCT_ENVS = [
     {
-      id: "neo", name: "KIKU Buddy", short: "KIKU Buddy", blePrefix: "SmartKeychain",
+      id: "neo", name: "CokeBuddy", short: "CokeBuddy", blePrefix: "SmartKeychain",
       theme: "dual-cyan", themeLabel: "Dual OLED", face: "normal", badge: "ESP32-C3 · Keychain",
       desc: "Flagship smart OLED keychain with tactile switch, punch/motion reaction & BLE alerts.",
       controls: [
         { label: "Tactile Click", cmd: "click", val: "single", tone: "cyber_beep", alert: "CLICK OK" },
-        { label: "Happy Wink", cmd: "face", val: "happy", tone: "bubble_pop", alert: "KIKU HAPPY" },
+        { label: "Happy Wink", cmd: "face", val: "happy", tone: "bubble_pop", alert: "CokeBuddy HAPPY" },
         { label: "Punch Test (Angry)", cmd: "motion", val: "punch", tone: "uhoh", alert: "OUCH! ANGRY" },
-        { label: "Find My KIKU", cmd: "beep", val: true, tone: "classic_ring", alert: "BEEP SENT" },
+        { label: "Find My CokeBuddy", cmd: "beep", val: true, tone: "classic_ring", alert: "BEEP SENT" },
       ],
     },
     {
-      id: "desk-buddy", name: "Desk Buddy", short: "Desk Buddy", blePrefix: "KIKU-DeskBuddy",
+      id: "desk-buddy", name: "Desk Buddy", short: "Desk Buddy", blePrefix: "CokeBuddy-DeskBuddy",
       theme: "amber", themeLabel: "Amber Desk", face: "normal", badge: "Desk Stand · Pomodoro",
       desc: "Desktop OLED companion with 25m focus timer, desk clock, posture & water reminders.",
       controls: [
@@ -23,7 +23,7 @@
       ],
     },
     {
-      id: "mochi", name: "Mochi Keychain", short: "Mochi Keychain", blePrefix: "KIKU-Mochi",
+      id: "mochi", name: "Mochi Keychain", short: "Mochi Keychain", blePrefix: "CokeBuddy-Mochi",
       theme: "mochi-pastel", themeLabel: "Mochi Pastel", face: "happy", badge: "Kawaii Curve · Pastel",
       desc: "Soft-curve pastel OLED buddy with kawaii blush eyes & gentle mochi chimes.",
       controls: [
@@ -34,7 +34,7 @@
       ],
     },
     {
-      id: "gaming", name: "Gaming Keychain", short: "Gaming Keychain", blePrefix: "KIKU-Gaming",
+      id: "gaming", name: "Gaming Keychain", short: "Gaming Keychain", blePrefix: "CokeBuddy-Gaming",
       theme: "gaming-arcade", themeLabel: "Arcade RGB", face: "normal", badge: "D-Pad + A/B · Arcade",
       desc: "Retro handheld OLED buddy with D-Pad, A/B triggers, chiptune SFX & combo mode.",
       controls: [
@@ -45,7 +45,7 @@
       ],
     },
     {
-      id: "clip-headphones", name: "Clip Headphones Buddy", short: "Clip Headphones", blePrefix: "KIKU-ClipBuddy",
+      id: "clip-headphones", name: "Clip Headphones Buddy", short: "Clip Headphones", blePrefix: "CokeBuddy-ClipBuddy",
       theme: "headphone-pulse", themeLabel: "Pulse EQ", face: "normal", badge: "Spring Clip · Audio EQ",
       desc: "Clips onto headphones or desk edge with EQ pulse eyes & gentle call/message alerts.",
       controls: [
@@ -56,7 +56,7 @@
       ],
     },
     {
-      id: "spotify", name: "Spotify Buddy", short: "Spotify", blePrefix: "KIKU-Spotify",
+      id: "spotify", name: "Spotify Buddy", short: "Spotify", blePrefix: "CokeBuddy-Spotify",
       theme: "cyber", themeLabel: "Spotify Green", face: "happy", badge: "Now Playing · Beat Sync",
       desc: "Live Spotify track display on OLED, beat-reactive eyes & instant Play/Pause/Skip control.",
       hasMusicControls: true,
@@ -68,7 +68,7 @@
       ],
     },
     {
-      id: "spotify-hairpin", name: "Spotify Girls Hair Pin", short: "Spotify Hair Pin", blePrefix: "KIKU-HairPin",
+      id: "spotify-hairpin", name: "Spotify Girls Hair Pin", short: "Spotify Hair Pin", blePrefix: "CokeBuddy-HairPin",
       theme: "mochi-pastel", themeLabel: "Rose Sparkle", face: "happy", badge: "Smart Hairpin · Music LED",
       desc: "Wearable smart music hairpin — tap pin to play/skip Spotify & glow in pastel beat sync.",
       hasMusicControls: true,

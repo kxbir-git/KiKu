@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}{{ site_settings.site_name|default:"KIKU" }} — Tech with personality{% endblock %}</title>
+  <title>{% block title %}{{ site_settings.site_name|default:"CokeBuddy" }} — Tech with personality{% endblock %}</title>
   <link rel="icon" type="image/png" href="/static/favicon.png?v=3" />
   <link rel="shortcut icon" href="/static/favicon.ico?v=3" />
   <link rel="apple-touch-icon" href="/static/favicon.png?v=3" />
@@ -197,7 +197,7 @@
       #kikuCursorBuddy { display: none !important; }
     }
 
-    /* Animated KIKU Cursor Buddy */
+    /* Animated CokeBuddy Cursor Buddy */
     #kikuCursorBuddy {
       position: fixed;
       top: 0;
@@ -363,8 +363,8 @@
       <div class="flex items-center gap-6">
         <button type="button" onclick="toggleMobileMenu()" class="md:hidden p-2 -ml-2 rounded-lg hover:bg-black/10 text-xl" aria-label="Menu">☰</button>
         <a href="{% url 'home' %}" class="brand-logo shrink-0 group">
-          <img src="/static/kiku-logo.png" alt="KIKU Mascot" class="w-9 h-9 object-contain shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3" />
-          <span>KIKU</span>
+          <img src="/static/kiku-logo.png" alt="CokeBuddy Mascot" class="w-9 h-9 object-contain shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3" />
+          <span>CokeBuddy</span>
         </a>
         <nav class="hidden md:flex items-center gap-6 text-[14px] font-semibold tracking-tight">
           <a href="{% url 'home' %}#shop" class="px-2.5 py-1.5 rounded-full hover:bg-black/5 transition">Shop all</a>
@@ -421,18 +421,18 @@
   <footer class="mt-16" data-theme-trigger="ivory">
     <div class="footer__marquee">
       <div class="footer__track">
-        <span>KIKU · TECH WITH PERSONALITY · NEO · KIKI ·</span>
-        <span>KIKU · TECH WITH PERSONALITY · NEO · KIKI ·</span>
+        <span>CokeBuddy · TECH WITH PERSONALITY · NEO · KIKI ·</span>
+        <span>CokeBuddy · TECH WITH PERSONALITY · NEO · KIKI ·</span>
       </div>
     </div>
 
     <div style="max-width: var(--wrap); margin: 0 auto; padding: 52px var(--pad) 36px;" class="grid grid-cols-2 md:grid-cols-4 gap-8">
       <div class="col-span-2 md:col-span-1">
         <div class="brand-logo mb-3">
-          <img src="/static/kiku-logo.png" alt="KIKU Mascot" class="w-8 h-8 object-contain shrink-0" />
-          <span>KIKU</span>
+          <img src="/static/kiku-logo.png" alt="CokeBuddy Mascot" class="w-8 h-8 object-contain shrink-0" />
+          <span>CokeBuddy</span>
         </div>
-        <p class="text-sm" style="color: var(--soft);">KIKU gives your everyday tech some personality.</p>
+        <p class="text-sm" style="color: var(--soft);">CokeBuddy gives your everyday tech some personality.</p>
       </div>
       <div>
         <h3 class="mono mb-3" style="color: var(--soft);">Shop</h3>
@@ -614,7 +614,7 @@
     });
   </script>
 
-  <!-- Animated KIKU Robot Cursor Buddy -->
+  <!-- Animated CokeBuddy Robot Cursor Buddy -->
   <div id="kikuCursorBuddy" aria-hidden="true">
     <svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
       <defs>

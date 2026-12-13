@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}KIKU Hardware Studio — Web Bluetooth Control{% endblock %}
+{% block title %}CokeBuddy Hardware Studio — Web Bluetooth Control{% endblock %}
 
 {% block content %}
 <section style="max-width: var(--wrap); margin: 0 auto; padding: clamp(28px, 4vw, 56px) var(--pad);" class="space-y-8">
@@ -21,7 +21,7 @@
 
       <div>
         <div class="mono text-[11px] text-kikuAmber">ESP32-C3 + SSD1306 + Buzzer</div>
-        <h1 class="statement text-3xl sm:text-4xl mt-1">KIKU Hardware UI</h1>
+        <h1 class="statement text-3xl sm:text-4xl mt-1">CokeBuddy Hardware UI</h1>
         <p class="text-xs text-ivory/75 mt-1 flex items-center gap-2">
           <span id="bleDot" class="w-2.5 h-2.5 rounded-full bg-kikuRed inline-block"></span>
           <span id="bleStatus">Disconnected</span>
@@ -73,7 +73,7 @@
           <button type="button" data-theme="dual-cyan" data-theme-label="Dual Yellow-Cyan" class="theme-btn py-2.5 px-3 rounded-xl border-2 border-kikuInk bg-kikuInk text-ivory text-xs font-semibold flex items-center gap-2">
             <span class="w-3 h-3 rounded-full shrink-0" style="background: linear-gradient(180deg, #FACC15 45%, #22D3EE 55%);"></span> Dual OLED
           </button>
-          <button type="button" data-theme="vermilion" data-theme-label="KIKU Vermilion" class="theme-btn py-2.5 px-3 rounded-xl border-2 border-black/15 bg-white text-xs font-semibold hover:border-kikuInk flex items-center gap-2">
+          <button type="button" data-theme="vermilion" data-theme-label="CokeBuddy Vermilion" class="theme-btn py-2.5 px-3 rounded-xl border-2 border-black/15 bg-white text-xs font-semibold hover:border-kikuInk flex items-center gap-2">
             <span class="w-3 h-3 rounded-full bg-kikuRed shrink-0"></span> Vermilion
           </button>
           <button type="button" data-theme="cyber" data-theme-label="Cyber Matrix" class="theme-btn py-2.5 px-3 rounded-xl border-2 border-black/15 bg-white text-xs font-semibold hover:border-kikuInk flex items-center gap-2">
@@ -180,33 +180,33 @@
     </div>
   </div>
 
-  <!-- KIKU Smart Buddy Hardware Lineup Showcase -->
+  <!-- CokeBuddy Smart Hardware Lineup Showcase -->
   <div class="rounded-3xl border-2 border-black/15 bg-white p-6 space-y-4">
     <div class="flex flex-wrap justify-between items-center gap-2">
       <div>
         <div class="mono text-xs text-black/60">Hardware Preview</div>
-        <h2 class="font-bold text-xl">KIKU Smart Buddy Lineup</h2>
+        <h2 class="font-bold text-xl">CokeBuddy Smart Lineup</h2>
       </div>
       <span class="mono text-xs px-3 py-1 rounded-full bg-ivory2">ESP32-C3 · 0.96" OLED · BLE 5.0</span>
     </div>
     <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <a href="/product/neo-keychain/" class="rounded-2xl bg-ivory2/60 border border-black/10 p-3 hover:border-kikuInk transition space-y-2">
-        <img src="/static/products/neo-keychain.png" alt="KIKU Neo Smart OLED Keychain" class="w-full aspect-square object-contain rounded-xl" />
+        <img src="/static/products/neo-keychain.png" alt="CokeBuddy Neo Smart OLED Keychain" class="w-full aspect-square object-contain rounded-xl" />
         <div class="font-semibold text-sm">Neo Keychain</div>
         <div class="mono text-[10px] text-black/60">Tactile Switch + OLED</div>
       </a>
       <a href="/product/mochi-keychain/" class="rounded-2xl bg-ivory2/60 border border-black/10 p-3 hover:border-kikuInk transition space-y-2">
-        <img src="/static/products/mochi-keychain.png" alt="KIKU Mochi Keychain" class="w-full aspect-square object-contain rounded-xl" />
+        <img src="/static/products/mochi-keychain.png" alt="CokeBuddy Mochi Keychain" class="w-full aspect-square object-contain rounded-xl" />
         <div class="font-semibold text-sm">Mochi Keychain</div>
         <div class="mono text-[10px] text-black/60">Kawaii Curve + Pastel OLED</div>
       </a>
       <a href="/product/gaming-keychain/" class="rounded-2xl bg-ivory2/60 border border-black/10 p-3 hover:border-kikuInk transition space-y-2">
-        <img src="/static/products/gaming-keychain.png" alt="KIKU Gaming Keychain" class="w-full aspect-square object-contain rounded-xl" />
+        <img src="/static/products/gaming-keychain.png" alt="CokeBuddy Gaming Keychain" class="w-full aspect-square object-contain rounded-xl" />
         <div class="font-semibold text-sm">Gaming Keychain</div>
         <div class="mono text-[10px] text-black/60">Mini Handheld + D-Pad</div>
       </a>
       <a href="/product/clip-headphones-buddy/" class="rounded-2xl bg-ivory2/60 border border-black/10 p-3 hover:border-kikuInk transition space-y-2">
-        <img src="/static/products/clip-headphones-buddy.png" alt="KIKU Clip Headphones Buddy" class="w-full aspect-square object-contain rounded-xl" />
+        <img src="/static/products/clip-headphones-buddy.png" alt="CokeBuddy Clip Headphones Buddy" class="w-full aspect-square object-contain rounded-xl" />
         <div class="font-semibold text-sm">Clip Headphones Buddy</div>
         <div class="mono text-[10px] text-black/60">Spring Clip + Pulse EQ</div>
       </a>

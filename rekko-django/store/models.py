@@ -165,7 +165,7 @@ class SiteSettings(models.Model):
         ("Plus Jakarta Sans", "Plus Jakarta Sans"),
     ]
 
-    site_name = models.CharField(max_length=40, default="KIKU")
+    site_name = models.CharField(max_length=40, default="CokeBuddy")
     default_theme = models.CharField(max_length=16, choices=THEME_CHOICES, default="ivory")
     primary_accent_color = models.CharField(max_length=16, default="#ED4027")
     background_color = models.CharField(max_length=16, default="#FEF5E1")
@@ -179,7 +179,7 @@ class SiteSettings(models.Model):
     hero_headline = models.CharField(max_length=120, default="Tech with personality.")
     hero_subtext = models.CharField(
         max_length=255,
-        default="KIKU makes everyday devices fun to use, and makes sure you stand out in public.",
+        default="CokeBuddy makes everyday devices fun to use, and makes sure you stand out in public.",
     )
 
     enable_easter_egg = models.BooleanField(default=True, help_text="Show 'Type kiku' keyboard puzzle")
