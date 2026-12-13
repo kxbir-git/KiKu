@@ -41,6 +41,7 @@
           <div id="eyeR" class="eye"></div>
         </div>
         <div id="mouthBox" class="mouth"></div>
+        <div id="oledFxLayer" class="oled-fx-layer"></div>
         <div id="oledSpecialText" class="oled-special-text"></div>
         <div id="oledCustomTag" class="oled-custom-tag"></div>
         <div id="alertBanner" class="oled-alert-banner">
@@ -204,14 +205,14 @@
           <span>54 OLED GIF Animations</span>
           <span id="gifCountLabel" style="font-size:11px;color:var(--red);">54 / 54</span>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;">
-          <button type="button" class="btn" style="padding:6px 10px;font-size:11px;" onclick="renderGifLibrary('All')">All</button>
-          <button type="button" class="btn" style="padding:6px 10px;font-size:11px;" onclick="renderGifLibrary('Moods')">Moods</button>
-          <button type="button" class="btn" style="padding:6px 10px;font-size:11px;" onclick="renderGifLibrary('Cute')">Cute</button>
-          <button type="button" class="btn" style="padding:6px 10px;font-size:11px;" onclick="renderGifLibrary('Gaming')">Gaming</button>
-          <button type="button" class="btn" style="padding:6px 10px;font-size:11px;" onclick="renderGifLibrary('Audio')">Audio</button>
-          <button type="button" class="btn" style="padding:6px 10px;font-size:11px;" onclick="renderGifLibrary('Cyber')">Cyber</button>
-          <button type="button" class="btn" style="padding:6px 10px;font-size:11px;" onclick="renderGifLibrary('Fun')">Fun</button>
+        <div id="gifCatRow" style="display:flex;flex-wrap:wrap;gap:7px;">
+          <button type="button" class="btn gif-cat-btn selected" style="min-height:32px;padding:6px 12px;font-size:11px;" onclick="renderGifLibrary('All', this)">All</button>
+          <button type="button" class="btn gif-cat-btn" style="min-height:32px;padding:6px 12px;font-size:11px;" onclick="renderGifLibrary('Moods', this)">Moods</button>
+          <button type="button" class="btn gif-cat-btn" style="min-height:32px;padding:6px 12px;font-size:11px;" onclick="renderGifLibrary('Cute', this)">Cute</button>
+          <button type="button" class="btn gif-cat-btn" style="min-height:32px;padding:6px 12px;font-size:11px;" onclick="renderGifLibrary('Gaming', this)">Gaming</button>
+          <button type="button" class="btn gif-cat-btn" style="min-height:32px;padding:6px 12px;font-size:11px;" onclick="renderGifLibrary('Audio', this)">Audio</button>
+          <button type="button" class="btn gif-cat-btn" style="min-height:32px;padding:6px 12px;font-size:11px;" onclick="renderGifLibrary('Cyber', this)">Cyber</button>
+          <button type="button" class="btn gif-cat-btn" style="min-height:32px;padding:6px 12px;font-size:11px;" onclick="renderGifLibrary('Fun', this)">Fun</button>
         </div>
         <div id="gifLibraryGrid" class="gif-grid"></div>
       </div>
@@ -221,15 +222,20 @@
         <div class="card-title">Custom UI Designer (Create Your Own)</div>
         <div class="grid-2">
           <input id="cuiName" class="field" placeholder="UI Name (e.g. Kabir Neon)" />
-          <input id="cuiEyeColor" type="color" value="#22D3EE" class="field" style="height:40px;padding:3px;" />
-          <select id="cuiEyeShape" class="field">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-size:11px;font-weight:700;">Eye</span>
+            <input id="cuiEyeColor" type="color" value="#22D3EE" class="field" style="height:38px;padding:3px;" oninput="previewAndSaveCustomUI(false)" />
+            <span style="font-size:11px;font-weight:700;">BG</span>
+            <input id="cuiBgColor" type="color" value="#070A10" class="field" style="height:38px;padding:3px;" oninput="previewAndSaveCustomUI(false)" />
+          </div>
+          <select id="cuiEyeShape" class="field" onchange="previewAndSaveCustomUI(false)">
             <option value="round">Round Eyes</option>
             <option value="circle">Circle Eyes</option>
             <option value="block">Pixel Block</option>
             <option value="arch">Happy Arch</option>
             <option value="line">Chill Line</option>
           </select>
-          <select id="cuiMouth" class="field">
+          <select id="cuiMouth" class="field" onchange="previewAndSaveCustomUI(false)">
             <option value="line">Dash Mouth</option>
             <option value="smile">Smile</option>
             <option value="o">Surprised O</option>
@@ -238,9 +244,13 @@
         </div>
         <div class="row" style="font-size:12px;">
           <span>Eye Size</span>
-          <input id="cuiEyeSize" type="range" min="18" max="42" value="30" class="slider" style="max-width:68%;" oninput="previewAndSaveCustomUI(false)" />
+          <input id="cuiEyeSize" type="range" min="18" max="42" value="30" class="slider" style="max-width:65%;" oninput="previewAndSaveCustomUI(false)" />
         </div>
-        <input id="cuiTag" class="field" maxlength="14" placeholder="Custom OLED Text (e.g. CokeBuddy PRO)" />
+        <div class="row" style="font-size:12px;">
+          <span>Contrast / Glow</span>
+          <input id="cuiContrast" type="range" min="1" max="3" step="0.2" value="1.6" class="slider" style="max-width:65%;" oninput="previewAndSaveCustomUI(false)" />
+        </div>
+        <input id="cuiTag" class="field" maxlength="20" placeholder="Custom OLED Text (e.g. CokeBuddy PRO)" oninput="previewAndSaveCustomUI(false)" />
         <div class="grid-2">
           <button type="button" class="btn btn-cyan" onclick="previewAndSaveCustomUI(false)">Preview Live</button>
           <button type="button" class="btn btn-primary" onclick="previewAndSaveCustomUI(true)">Save Custom UI</button>

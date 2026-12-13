@@ -124,6 +124,8 @@ const mouthBox = document.getElementById("mouthBox");
 const eyesRow = document.getElementById("eyesRow");
 
 function applyTheme(key, label) {
+  const bezel = document.getElementById("oledBezel");
+  if (bezel) bezel.style.backgroundColor = "#070A10";
   const t = THEMES[key] || THEMES["dual-cyan"];
   eyeL.style.background = t.bg; eyeR.style.background = t.bg;
   eyeL.style.boxShadow = t.g; eyeR.style.boxShadow = t.g;
@@ -150,6 +152,16 @@ function applyFace(face) {
   } else if (face === "sleep") {
     eyeL.style.height = "5px"; eyeR.style.height = "5px";
     mouthBox.style.width = "10px"; mouthBox.style.height = "10px";
+  }
+  const fxLayer = document.getElementById("oledFxLayer");
+  if (fxLayer) {
+    if (face === "sad") {
+      fxLayer.innerHTML = `<span class="tear-drop left"></span><span class="tear-drop right"></span><span class="tear-drop left2"></span><span class="tear-drop right2"></span>`;
+    } else if (face === "sleep") {
+      fxLayer.innerHTML = `<span class="sleep-bubble"></span><span class="sleep-z z1">z</span><span class="sleep-z z2">z</span><span class="sleep-z z3">Z</span>`;
+    } else {
+      fxLayer.innerHTML = "";
+    }
   }
 }
 

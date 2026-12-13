@@ -70,7 +70,11 @@ if (typeof TONES === "object") {
   });
 }
 
-window.renderGifLibrary = function (cat = "All") {
+window.renderGifLibrary = function (cat = "All", btnEl = null) {
+  if (btnEl) {
+    document.querySelectorAll(".gif-cat-btn").forEach((b) => b.classList.remove("selected"));
+    btnEl.classList.add("selected");
+  }
   const grid = document.getElementById("gifLibraryGrid");
   if (!grid) return;
   const items = cat === "All" ? GIF_ANIMATIONS : GIF_ANIMATIONS.filter((g) => g.cat === cat);
@@ -85,6 +89,7 @@ window.renderGifLibrary = function (cat = "All") {
 };
 
 window.playGifAnim = function (key, btn) {
+  if (typeof clearSpecialOledText === "function") clearSpecialOledText(true);
   const g = GIF_ANIMATIONS.find((x) => x.key === key);
   if (!g) return;
   document.querySelectorAll(".gif-tile").forEach((t) => t.classList.remove("active"));
@@ -104,20 +109,27 @@ window.playGifAnim = function (key, btn) {
 let savedCustomUIs = loadList("kiku_user_custom_uis", []);
 
 window.previewAndSaveCustomUI = function (shouldSave = false) {
+  if (typeof clearSpecialOledText === "function") clearSpecialOledText(true);
   const name = (document.getElementById("cuiName")?.value || "My CokeBuddy UI").trim();
   const eyeColor = document.getElementById("cuiEyeColor")?.value || "#22D3EE";
+  const bgColor = document.getElementById("cuiBgColor")?.value || "#070A10";
+  const contrast = Number(document.getElementById("cuiContrast")?.value || 1.6);
   const shape = document.getElementById("cuiEyeShape")?.value || "round";
   const size = Number(document.getElementById("cuiEyeSize")?.value || 32);
   const mouth = document.getElementById("cuiMouth")?.value || "line";
   const tag = (document.getElementById("cuiTag")?.value || "").trim().toUpperCase();
 
+  const bezel = document.getElementById("oledBezel");
+  if (bezel) bezel.style.backgroundColor = bgColor;
+
   const rad = shape === "circle" ? "50%" : shape === "block" ? "3px" : shape === "arch" ? "99px 99px 4px 4px" : "10px";
   const h = shape === "line" ? 7 : shape === "arch" ? Math.round(size * 0.55) : size;
+  const glowPx = Math.round(12 * contrast);
   eyeL.style.width = `${size}px`; eyeR.style.width = `${size}px`;
   eyeL.style.height = `${h}px`; eyeR.style.height = `${h}px`;
   eyeL.style.borderRadius = rad; eyeR.style.borderRadius = rad;
   eyeL.style.background = eyeColor; eyeR.style.background = eyeColor;
-  eyeL.style.boxShadow = `0 0 16px ${eyeColor}`; eyeR.style.boxShadow = `0 0 16px ${eyeColor}`;
+  eyeL.style.boxShadow = `0 0 ${glowPx}px ${eyeColor}`; eyeR.style.boxShadow = `0 0 ${glowPx}px ${eyeColor}`;
   mouthBox.style.background = eyeColor;
   mouthBox.style.display = mouth === "none" ? "none" : "block";
   mouthBox.style.width = mouth === "o" ? "12px" : mouth === "smile" ? "34px" : "24px";
@@ -128,9 +140,9 @@ window.previewAndSaveCustomUI = function (shouldSave = false) {
   const tagEl = document.getElementById("oledCustomTag");
   if (tagEl) { tagEl.textContent = tag; tagEl.style.color = eyeColor; }
 
-  sendCmd({ cmd: "custom_ui", name, eyeColor, shape, size, mouth, tag });
+  sendCmd({ cmd: "custom_ui", name, eyeColor, bgColor, contrast, shape, size, mouth, tag });
   if (shouldSave) {
-    savedCustomUIs.unshift({ name, eyeColor, shape, size, mouth, tag });
+    savedCustomUIs.unshift({ name, eyeColor, bgColor, contrast, shape, size, mouth, tag });
     saveList("kiku_user_custom_uis", savedCustomUIs);
     renderSavedUIs();
     log(`Saved Custom UI: ${name}`);
@@ -157,6 +169,8 @@ window.applySavedUI = function (i) {
   if (!u) return;
   document.getElementById("cuiName").value = u.name;
   document.getElementById("cuiEyeColor").value = u.eyeColor;
+  if (document.getElementById("cuiBgColor")) document.getElementById("cuiBgColor").value = u.bgColor || "#070A10";
+  if (document.getElementById("cuiContrast")) document.getElementById("cuiContrast").value = u.contrast || 1.6;
   document.getElementById("cuiEyeShape").value = u.shape;
   document.getElementById("cuiEyeSize").value = u.size;
   document.getElementById("cuiMouth").value = u.mouth;
