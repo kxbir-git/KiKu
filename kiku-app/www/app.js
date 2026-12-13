@@ -480,6 +480,9 @@ window.checkAppUpdate = async function (manual = false) {
     }
   } catch (_) {}
 
+  if (!manual && (location.hostname === "127.0.0.1" || location.hostname === "localhost") && !window.Capacitor?.isNativePlatform?.()) {
+    return;
+  }
   if (manual && statusEl) statusEl.textContent = "Checking GitHub for new APK...";
 
   try {
