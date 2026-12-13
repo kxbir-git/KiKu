@@ -53,13 +53,30 @@ async function sendCmd(payload) {
   log(`Not connected. Turn on Demo Sim, BLE, or WiFi to send: ${text}`);
 }
 
+const tabHistory = ["home"];
+function switchAppTab(tabName, pushHist = true) {
+  const cur = tabHistory[tabHistory.length - 1];
+  if (pushHist && tabName !== cur) tabHistory.push(tabName);
+  document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
+  document.querySelectorAll(".tab-page").forEach((p) => p.classList.toggle("active", p.id === `tab-${tabName}`));
+  const bk = document.getElementById("topBackBtn");
+  if (bk) bk.style.display = tabHistory.length > 1 ? "inline-flex" : "none";
+}
+
+window.goAppBack = function () {
+  const dv = document.getElementById("modeDetailView");
+  if (tabHistory[tabHistory.length - 1] === "home" && dv && dv.style.display === "block" && typeof closeModePage === "function") {
+    closeModePage();
+    return;
+  }
+  if (tabHistory.length > 1) {
+    tabHistory.pop();
+    switchAppTab(tabHistory[tabHistory.length - 1], false);
+  }
+};
+
 document.querySelectorAll(".nav-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
-    document.querySelectorAll(".tab-page").forEach((p) => p.classList.remove("active"));
-    btn.classList.add("active");
-    document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
-  });
+  btn.addEventListener("click", () => switchAppTab(btn.dataset.tab, true));
 });
 
 document.getElementById("bleBtn").addEventListener("click", async () => {

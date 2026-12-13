@@ -197,6 +197,8 @@
     const dv = document.getElementById("modeDetailView");
     if (gv) gv.style.display = "none";
     if (dv) dv.style.display = "block";
+    const bk = document.getElementById("topBackBtn");
+    if (bk) bk.style.display = "inline-flex";
     if (typeof log === "function") log(`Opened ${m.name} page`);
   };
 
@@ -205,6 +207,8 @@
     const dv = document.getElementById("modeDetailView");
     if (dv) dv.style.display = "none";
     if (gv) gv.style.display = "grid";
+    const bk = document.getElementById("topBackBtn");
+    if (bk && typeof tabHistory !== "undefined" && tabHistory.length <= 1) bk.style.display = "none";
   };
 
   function renderModeDetail(m) {

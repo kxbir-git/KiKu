@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#FEF5E1" />
+  <meta name="theme-color" content="#070B14" />
   <title>CokeBuddy — Hardware Control App</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon.png" />
   <link rel="stylesheet" href="styles.css" />
@@ -16,6 +16,7 @@
   <div class="app-shell">
     <header class="topbar">
       <div class="brand">
+        <button type="button" id="topBackBtn" class="back-btn" style="display:none;" onclick="goAppBack()">Back</button>
         <img src="icon.png" alt="CokeBuddy" />
         <span>COKE<span style="color:var(--red);">BUDDY</span></span>
       </div>
@@ -80,23 +81,13 @@
         <div id="modeDetailView" style="display:none;"></div>
       </div>
 
-      <div class="card" id="productEnvCard">
-        <div class="card-title">
-          <span>3. All Products Studio</span>
-          <span style="font-size:10px;color:var(--red);font-family:monospace;">7 ENVIRONMENTS</span>
-        </div>
-        <div class="card-sub">Select your CokeBuddy device to launch its dedicated environment &amp; controls:</div>
-        <div id="productEnvGrid" class="grid-2"></div>
-        <div id="productEnvPanel" style="margin-top:8px;padding:10px;border-radius:14px;background:rgba(255,255,255,0.65);border:1.5px solid var(--line);"></div>
-      </div>
-
       <div class="card">
         <div class="card-title">Quick Hardware Controls</div>
         <div>
           <div class="row" style="font-size:12px;margin-bottom:6px;">
-            <span>OLED Brightness</span><strong id="brightVal" style="color:var(--cyan);">80%</strong>
+            <span>OLED Brightness</span><strong id="brightVal" style="color:var(--cyan);">100%</strong>
           </div>
-          <input id="brightSlider" type="range" min="0" max="100" value="80" class="slider" />
+          <input id="brightSlider" type="range" min="0" max="100" value="100" class="slider" />
         </div>
         <div>
           <div class="row" style="font-size:12px;margin-bottom:6px;">
@@ -112,22 +103,6 @@
           <input id="aodToggle" type="checkbox" checked class="switch" />
         </div>
         <button type="button" id="findBtn" class="btn btn-primary">Find My CokeBuddy (Beep)</button>
-      </div>
-
-      <div class="card">
-        <div class="card-title">
-          <span>Keychain Motion &amp; Punch Response</span>
-          <span style="font-size:10px;color:var(--red);font-family:monospace;">SWIPE / TAP OLED</span>
-        </div>
-        <div class="card-sub">Swipe Left/Right/Top/Bottom or Tap/Punch the OLED screen above — CokeBuddy reacts instantly (Angry emoji on Push/Punch!).</div>
-        <div class="grid-3">
-          <button type="button" class="btn" onclick="triggerMotion('left')">⬅ Left</button>
-          <button type="button" class="btn" onclick="triggerMotion('top')">⬆ Top</button>
-          <button type="button" class="btn" onclick="triggerMotion('right')">➡ Right</button>
-          <button type="button" class="btn" onclick="triggerMotion('bottom')">⬇ Bottom</button>
-          <button type="button" class="btn btn-primary" onclick="triggerMotion('push')">👇 Push (Angry)</button>
-          <button type="button" class="btn btn-primary" onclick="triggerMotion('punch')">👊 Punch (Angry)</button>
-        </div>
       </div>
     </main>
 
