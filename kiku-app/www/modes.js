@@ -125,13 +125,15 @@
   }
 
   function controllerSvg(color) {
-    return `<svg viewBox="0 0 48 36" xmlns="http://www.w3.org/2000/svg">
-      <rect x="4" y="8" width="40" height="20" rx="10" fill="#1E293B" stroke="${color}" stroke-width="2.4"/>
-      <path d="M14 14v8M10 18h8" stroke="#38BDF8" stroke-width="2.6" stroke-linecap="round"/>
-      <circle cx="32" cy="15" r="2.1" fill="#FACC15"/>
-      <circle cx="36" cy="18" r="2.1" fill="#4ADE80"/>
-      <circle cx="32" cy="21" r="2.1" fill="#F43F5E"/>
-      <circle cx="28" cy="18" r="2.1" fill="#38BDF8"/>
+    return `<svg class="hero-controller" viewBox="0 0 112 74" xmlns="http://www.w3.org/2000/svg">
+      <path d="M26 16h60c12 0 22 10 22 24 0 13-7 22-16 22-6 0-10-4-14-10H34c-4 6-8 10-14 10-9 0-16-9-16-22 0-14 10-24 22-24z" fill="#0F172A" stroke="${color}" stroke-width="3"/>
+      <path d="M28 28v16M20 36h16" stroke="#38BDF8" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="80" cy="29" r="3.5" fill="#FACC15"/>
+      <circle cx="88" cy="36" r="3.5" fill="#4ADE80"/>
+      <circle cx="80" cy="43" r="3.5" fill="#F43F5E"/>
+      <circle cx="72" cy="36" r="3.5" fill="#38BDF8"/>
+      <circle cx="46" cy="42" r="5" fill="#1E293B" stroke="#94A3B8" stroke-width="1.5"/>
+      <circle cx="66" cy="42" r="5" fill="#1E293B" stroke="#94A3B8" stroke-width="1.5"/>
     </svg>`;
   }
 
@@ -167,6 +169,8 @@
     if (lazyTimer) { clearInterval(lazyTimer); lazyTimer = null; }
     eyeL.classList.remove("svg-eye");
     eyeR.classList.remove("svg-eye");
+    eyeL.style.width = ""; eyeR.style.width = "";
+    eyeR.style.display = ""; mouthBox.style.display = "";
     if (!m.cokeEyes && !m.pupilEyes) { eyeL.innerHTML = ""; eyeR.innerHTML = ""; }
     const fx = document.getElementById("oledFxLayer");
     if (!fx) return;
@@ -175,13 +179,17 @@
       mouthBox.style.borderRadius = "0 0 99px 99px";
       fx.innerHTML = `<span class="happy-cheek left"></span><span class="happy-cheek right"></span><span class="sparkle-star" style="left:16%;top:22px;">✦</span><span class="sparkle-star" style="right:16%;top:26px;animation-delay:0.6s;">✦</span>`;
     } else if (m.id === "sports") {
+      eyeL.style.transform = ""; eyeR.style.transform = "";
       eyeL.classList.add("svg-eye"); eyeR.classList.add("svg-eye");
       eyeL.innerHTML = tireSvg(color); eyeR.innerHTML = tireSvg(color);
-      fx.innerHTML = `<span class="speed-line" style="top:26px;width:90px;"></span><span class="speed-line" style="top:64px;width:120px;animation-delay:0.35s;"></span><span class="speed-line" style="top:116px;width:80px;animation-delay:0.6s;"></span><div class="roam-tire">${tireSvg(color)}</div>`;
+      fx.innerHTML = `<span class="speed-line" style="top:24px;width:110px;"></span><span class="speed-line" style="top:64px;width:140px;animation-delay:0.25s;"></span><span class="speed-line" style="top:116px;width:95px;animation-delay:0.5s;"></span><div class="roam-tire">${tireSvg(color)}</div>`;
     } else if (m.id === "gaming") {
-      eyeL.classList.add("svg-eye"); eyeR.classList.add("svg-eye");
-      eyeL.innerHTML = controllerSvg(color); eyeR.innerHTML = controllerSvg(color);
-      fx.innerHTML = `<span class="game-hud-chip">LVL UP +100</span><span class="sparkle-star" style="left:14%;top:20px;">★</span>`;
+      eyeL.style.transform = ""; eyeR.style.transform = "";
+      eyeR.style.display = "none"; mouthBox.style.display = "none";
+      eyeL.classList.add("svg-eye");
+      eyeL.style.width = "112px"; eyeL.style.height = "74px";
+      eyeL.innerHTML = controllerSvg(color);
+      fx.innerHTML = `<span class="game-hud-chip">LVL UP +100</span><span class="sparkle-star" style="left:12%;top:18px;">★</span><span class="sparkle-star" style="right:14%;bottom:24px;animation-delay:0.5s;">★</span>`;
     } else if (m.id === "lazy") {
       const poses = ["translateY(10px)", "translate(-10px, 9px)", "translate(10px, 9px)", "translateY(6px)"];
       let pi = 0;
