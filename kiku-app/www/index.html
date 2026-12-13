@@ -41,6 +41,7 @@
           <div id="eyeR" class="eye"></div>
         </div>
         <div id="mouthBox" class="mouth"></div>
+        <div id="oledSpecialText" class="oled-special-text"></div>
         <div id="oledCustomTag" class="oled-custom-tag"></div>
         <div id="alertBanner" class="oled-alert-banner">
           <div id="alertTitle" style="font-size:11px;font-family:monospace;color:var(--green);letter-spacing:0.1em;">KIKU ALERT</div>
@@ -121,6 +122,40 @@
     </main>
 
     <main id="tab-display" class="tab-page">
+      <div class="card">
+        <div class="card-title">
+          <span>Custom OLED Special Text</span>
+          <span style="font-size:10px;color:var(--red);font-family:monospace;">TEXT / EMOJI</span>
+        </div>
+        <div class="card-sub">Write any custom name, status, or special symbols to show directly where the OLED eyes appear.</div>
+        <input id="specialOledInput" class="field" maxlength="40" placeholder="e.g. KIKU ♥ YOU  or  DO NOT DISTURB" />
+        <div class="grid-2">
+          <select id="specialOledColor" class="field">
+            <option value="#22D3EE">Cyan Neon</option>
+            <option value="#ED4027">KIKU Red</option>
+            <option value="#FACC15">Gold Amber</option>
+            <option value="#F472B6">Sakura Pink</option>
+            <option value="#22C55E">Spotify Green</option>
+            <option value="#FFFFFF">Pure White</option>
+          </select>
+          <select id="specialOledEffect" class="field">
+            <option value="static">Static Glow</option>
+            <option value="pulse">Pulse Glow</option>
+            <option value="scroll">Scroll Marquee</option>
+          </select>
+        </div>
+        <div class="grid-2">
+          <button type="button" class="btn btn-primary" onclick="showSpecialOledText()">Show on OLED</button>
+          <button type="button" class="btn" onclick="clearSpecialOledText()">Back to Eyes</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <button type="button" class="btn" style="padding:6px 10px;font-size:11px;" onclick="showSpecialOledText('KIKU ♥ YOU')">KIKU ♥ YOU</button>
+          <button type="button" class="btn" style="padding:6px 10px;font-size:11px;" onclick="showSpecialOledText('GAMING ON')">GAMING ON</button>
+          <button type="button" class="btn" style="padding:6px 10px;font-size:11px;" onclick="showSpecialOledText('DO NOT DISTURB')">DND</button>
+          <button type="button" class="btn" style="padding:6px 10px;font-size:11px;" onclick="showSpecialOledText('BRB ⚡')">BRB ⚡</button>
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-title">Buddy Hardware Profile</div>
         <div class="grid-2">

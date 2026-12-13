@@ -250,3 +250,29 @@ body {
 .oled-alert-app { font-family: monospace; font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
 .oled-alert-sender { font-size: 15px; font-weight: 800; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .oled-alert-text { font-size: 12px; color: #CBD5E1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; }
+.oled-special-text {
+  display: none;
+  position: relative;
+  z-index: 3;
+  max-width: 92%;
+  text-align: center;
+  font-family: "Orbitron", monospace;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+  color: #22D3EE;
+  text-shadow: 0 0 14px rgba(34,211,238,0.8);
+  word-break: break-word;
+}
+.oled-special-text.show { display: block; }
+.oled-special-text.pulse { animation: oledBeat 1.1s ease-in-out infinite; }
+.oled-special-text.scroll {
+  white-space: nowrap;
+  max-width: none;
+  animation: oledMarquee 5s linear infinite;
+}
+@keyframes oledMarquee {
+  0% { transform: translateX(115%); }
+  100% { transform: translateX(-115%); }
+}

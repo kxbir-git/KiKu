@@ -169,6 +169,7 @@ document.querySelectorAll(".theme-btn").forEach((b) => b.addEventListener("click
 }));
 
 document.querySelectorAll(".face-btn").forEach((b) => b.addEventListener("click", () => {
+  if (typeof clearSpecialOledText === "function") clearSpecialOledText(true);
   document.querySelectorAll(".face-btn").forEach((x) => x.classList.remove("selected"));
   b.classList.add("selected");
   applyFace(b.dataset.face);
@@ -510,3 +511,45 @@ window.checkAppUpdate = async function (manual = false) {
 };
 
 setTimeout(() => checkAppUpdate(false), 2000);
+
+window.showSpecialOledText = function (preset) {
+  const input = document.getElementById("specialOledInput");
+  const colorEl = document.getElementById("specialOledColor");
+  const effectEl = document.getElementById("specialOledEffect");
+  const textBox = document.getElementById("oledSpecialText");
+  if (!textBox) return;
+
+  const text = (typeof preset === "string" ? preset : (input ? input.value : "")).trim();
+  if (!text) return;
+  if (input && typeof preset === "string") input.value = preset;
+
+  const color = colorEl ? colorEl.value : "#22D3EE";
+  const effect = effectEl ? effectEl.value : "static";
+
+  eyesRow.style.display = "none";
+  mouthBox.style.display = "none";
+  textBox.textContent = text;
+  textBox.style.color = color;
+  textBox.style.textShadow = `0 0 14px ${color}`;
+  textBox.className = "oled-special-text show" + (effect === "pulse" ? " pulse" : effect === "scroll" ? " scroll" : "");
+
+  localStorage.setItem("kiku_special_text", JSON.stringify({ text, color, effect }));
+  metaBuddy.textContent = `OLED Text · ${text}`;
+  log(`OLED Special Text -> "${text}" (${effect})`);
+  sendCmd({ cmd: "oled_text", text, color, effect });
+};
+
+window.clearSpecialOledText = function (silent = false) {
+  const textBox = document.getElementById("oledSpecialText");
+  if (textBox) {
+    textBox.className = "oled-special-text";
+    textBox.textContent = "";
+  }
+  eyesRow.style.display = "";
+  mouthBox.style.display = "";
+  if (!silent) {
+    metaBuddy.textContent = `Profile: ${curBuddy} · ${curThemeLabel}`;
+    sendCmd({ cmd: "oled_text", text: "" });
+    log("OLED restored to animated eyes.");
+  }
+};
