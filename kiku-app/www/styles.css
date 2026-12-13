@@ -403,3 +403,16 @@ body {
   justify-content: center;
 }
 .eye.coke-eye svg { width: 100%; height: 100%; filter: drop-shadow(0 0 10px rgba(237, 64, 39, 0.75)); }
+.eye.pupil-eye {
+  width: 38px !important;
+  height: 40px !important;
+  border-radius: 50% !important;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.eye.pupil-eye svg { width: 100%; height: 100%; }

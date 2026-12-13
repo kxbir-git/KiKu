@@ -42,6 +42,13 @@
       defaultText: "NOW PLAYING ♪",
       desc: "Music-reactive glow for Spotify Buddy & Hair Pin."
     },
+    {
+      id: "robopupil", ico: "👀", name: "RoboPupil", sub: "Video Buddy Pupils",
+      face: "normal", cokeEyes: false, pupilEyes: true, bg: "#05070D",
+      colors: ["#38BDF8", "#22C55E", "#2563EB", "#A5F3FC", "#F43F5E"],
+      defaultText: "ROBO BUDDY",
+      desc: "Video-inspired 2-layer iris + pupil eyes, half-lids & neon star wink!"
+    },
   ];
 
   const FONTS = [
@@ -54,6 +61,7 @@
   let activeModeId = localStorage.getItem("kiku_active_mode") || "cokebuddy";
   let activeColor = "#ED4027";
   let activeFont = FONTS[0].val;
+  let activePupilStyle = "cyan-red";
 
   function cokeBottleSvg(color) {
     return `<svg viewBox="0 0 36 52" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -82,13 +90,60 @@
     }
   };
 
+  function pupilEyeSvg(iris, pupil, lidAngle, isStarWink) {
+    if (isStarWink) {
+      return `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+        <path d="M16 4l2.4 7.6L26 14l-7.6 2.4L16 24l-2.4-7.6L6 14l7.6-2.4L16 4z" fill="#BEF264"/>
+        <rect x="6" y="29" width="28" height="4.5" rx="2.2" fill="${iris}"/>
+      </svg>`;
+    }
+    const lid = lidAngle
+      ? `<path d="M0 0h40v18L0 ${18 + lidAngle}z" fill="#05070D"/>`
+      : "";
+    return `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="20" cy="20" r="17" fill="${iris}"/>
+      <circle cx="20" cy="21" r="7.5" fill="${pupil}"/>
+      <circle cx="16.5" cy="16.5" r="2.5" fill="#FFFFFF" opacity="0.85"/>
+      ${lid}
+    </svg>`;
+  }
+
+  window.applyPupilEyes = function (active, styleKey = activePupilStyle, irisColor = activeColor) {
+    if (!eyeL || !eyeR) return;
+    if (!active) {
+      eyeL.classList.remove("pupil-eye");
+      eyeR.classList.remove("pupil-eye");
+      return;
+    }
+    eyeL.classList.remove("coke-eye");
+    eyeR.classList.remove("coke-eye");
+    eyeL.classList.add("pupil-eye");
+    eyeR.classList.add("pupil-eye");
+    const cfg = {
+      "cyan-red": { i: irisColor || "#38BDF8", p: "#F43F5E", lL: 0, lR: 0, star: false },
+      "half-lid": { i: irisColor || "#BAE6FD", p: "#FB7185", lL: 5, lR: -5, star: false },
+      "neon-wink": { i: "#4ADE80", p: "#14532D", lL: 0, lR: 0, star: true },
+      "royal-gold": { i: "#2563EB", p: "#F59E0B", lL: 6, lR: -6, star: false },
+    }[styleKey] || { i: irisColor, p: "#F43F5E", lL: 0, lR: 0, star: false };
+    eyeL.innerHTML = pupilEyeSvg(cfg.i, cfg.p, cfg.lL, cfg.star);
+    eyeR.innerHTML = pupilEyeSvg(cfg.i, cfg.p, cfg.lR, false);
+    mouthBox.style.background = cfg.i;
+  };
+
+  window.setPupilStyle = function (styleKey) {
+    activePupilStyle = styleKey;
+    const m = MODES.find((x) => x.id === "robopupil");
+    if (m) applyModeVisuals(m, activeColor, activeFont);
+  };
+
   function applyModeVisuals(m, color, font) {
     if (typeof clearSpecialOledText === "function") clearSpecialOledText(true);
     const bezel = document.getElementById("oledBezel");
     if (bezel) bezel.style.backgroundColor = m.bg;
     if (typeof applyFace === "function") applyFace(m.face);
     applyCokeBottleEyes(Boolean(m.cokeEyes), color);
-    if (!m.cokeEyes && typeof applyCustomColor === "function") applyCustomColor(color, m.name);
+    applyPupilEyes(Boolean(m.pupilEyes), activePupilStyle, color);
+    if (!m.cokeEyes && !m.pupilEyes && typeof applyCustomColor === "function") applyCustomColor(color, m.name);
     const tag = document.getElementById("oledCustomTag");
     if (tag) { tag.textContent = m.defaultText; tag.style.color = color; tag.style.fontFamily = font; }
     const spec = document.getElementById("oledSpecialText");
@@ -198,6 +253,21 @@
     tx.style.gap = "6px";
     tx.innerHTML = `<input id="modeCustomTextInp" class="field" maxlength="28" value="${m.defaultText}" style="flex:1;" /><button type="button" class="btn btn-primary" style="min-height:36px;" onclick="applyModeCustomText()">Show</button>`;
     dv.appendChild(tx);
+    if (m.pupilEyes) {
+      const ps = document.createElement("div");
+      ps.className = "grid-2";
+      ps.style.marginTop = "10px";
+      [["cyan-red", "Cyan + Red Pupil"], ["half-lid", "Half-Lid Smug"], ["neon-wink", "Neon Star Wink ✦"], ["royal-gold", "Blue + Gold Lid"]].forEach(([k, lbl]) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn" + (k === activePupilStyle ? " selected" : "");
+        b.style.minHeight = "34px"; b.style.fontSize = "11px";
+        b.textContent = lbl;
+        b.onclick = () => { window.setPupilStyle(k); renderModeDetail(m); };
+        ps.appendChild(b);
+      });
+      dv.appendChild(ps);
+    }
   }
 
   function renderModeGrid() {
