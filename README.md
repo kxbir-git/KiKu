@@ -1,29 +1,29 @@
 <p align="center">
-  <img src="rekko-django/static/kiku-logo.png" alt="KIKU Mascot Logo" width="120" />
+  <img src="rekko-django/static/kiku-logo.png" alt="CokeBuddy Mascot Logo" width="120" />
 </p>
 
-# KIKU — Smart Animated Keychain & E-Commerce Platform
+# CokeBuddy Smart Animated Keychain & E-Commerce Platform
 
-**KIKU** is a personality-driven IoT buddy ecosystem combining an **ESP32-C3 + OLED + Piezo Buzzer** hardware device (**Neo Keychain**, **Mochi Keychain**, **Gaming Keychain**, and **Clip Headphones Buddy**), a **Web Bluetooth Hardware Control UI**, and a full-stack **Django + DRF E-Commerce Storefront & Unified Owner Admin Panel**.
+**CokeBuddy** is a personality-driven IoT buddy ecosystem combining an **ESP32-C3 + OLED + Piezo Buzzer** hardware device (**Neo Keychain**, **Mochi Keychain**, **Gaming Keychain**, and **Clip Headphones Buddy**), a **Web Bluetooth Hardware Control UI**, and a full-stack **Django + DRF E-Commerce Storefront & Unified Owner Admin Panel**.
 
 ---
 
 ## Live Animated OLED & Hardware Preview
 
 <p align="center">
-  <img src="docs/images/kiku-oled-demo.gif" alt="KIKU Animated OLED Demo" width="600" />
+  <img src="docs/images/kiku-oled-demo.gif" alt="CokeBuddy Animated OLED Demo" width="600" />
 </p>
 
-| Finished KIKU Keychain | Internal Components & 3D Case |
+| Finished CokeBuddy Keychain | Internal Components & 3D Case |
 |---|---|
-| ![Finished KIKU Keychain](docs/images/kiku-keychain-final.png) | ![KIKU Hardware Components](docs/images/kiku-hardware-components.png) |
+| ![Finished CokeBuddy Keychain](docs/images/kiku-keychain-final.png) | ![CokeBuddy Hardware Components](docs/images/kiku-hardware-components.png) |
 
 ---
 
 ## Repository Structure
 
 ```text
-Kiku/
+CodeBuddy/
 ├── rekko-django/          # Main Django + DRF Storefront, Admin Command Center & Hardware UI
 ├── firmware/              # ESP32-C3 MicroPython firmware (OLED eyes, BLE UART, Buzzer ringtones)
 ├── case/                  # OpenSCAD 3D-printable snap-fit keychain enclosure
@@ -41,7 +41,7 @@ Kiku/
 |---|---|---|---|
 | 1 | **ESP32-C3 SuperMini** | 22mm × 18mm, USB-C, BLE 5.0 | Main microcontroller & Bluetooth LE |
 | 2 | **0.96" I2C OLED Display** | SSD1306, 128×64 (`VCC, GND, SDA, SCL`) | Animated eyes & call/message alerts |
-| 3 | **Passive Piezo Buzzer** | 3.3V–5V passive buzzer | Call ringtones, notification chimes, Find My KIKU beep |
+| 3 | **Passive Piezo Buzzer** | 3.3V–5V passive buzzer | Call ringtones, notification chimes, Find My CokeBuddy beep |
 | 4 | **300mAh 3.7V LiPo Battery** | 30mm × 20mm × 5mm | Portable power |
 | 5 | **TP4056 USB-C Charger** | 1A LiPo charging module | Safe USB-C charging |
 | 6 | **Mini Slide Switch (SPDT)** | 3-pin micro toggle switch | Power ON/OFF |
@@ -52,9 +52,9 @@ Kiku/
 
 ## Circuit Schematic & Hardware Wiring Guide
 
-![Complete KIKU Smart Keychain Hardware System](docs/images/kiku-breadboard-wiring.png)
+![Complete CokeBuddy Smart Keychain Hardware System](docs/images/kiku-breadboard-wiring.png)
 
-![KIKU Circuit Schematic](docs/images/kiku-circuit-schematic.png)
+![CokeBuddy Circuit Schematic](docs/images/kiku-circuit-schematic.png)
 
 ```mermaid
 flowchart LR
@@ -86,9 +86,9 @@ flowchart LR
 
 ---
 
-## KIKU Buddy Lineup — How to Build & Sell Each Variant
+## CokeBuddy Buddy Lineup — How to Build & Sell Each Variant
 
-All 4 KIKU buddies share the same **ESP32-C3 SuperMini + 0.96" SSD1306 OLED + Piezo Buzzer + 300mAh LiPo + TP4056** core electronics and run `firmware/main.py`, while differing in enclosure geometry, mounts, optional tactile inputs, and default `/hardware/` Buddy Themes:
+All 4 CokeBuddy buddies share the same **ESP32-C3 SuperMini + 0.96" SSD1306 OLED + Piezo Buzzer + 300mAh LiPo + TP4056** core electronics and run `firmware/main.py`, while differing in enclosure geometry, mounts, optional tactile inputs, and default `/hardware/` Buddy Themes:
 
 | Product | Slug | Hardware Structure & Extras | Default Buddy Theme (`/hardware/`) |
 |---|---|---|---|
@@ -126,7 +126,7 @@ mpremote mip install ssd1306
 mpremote cp firmware/main.py :main.py
 ```
 
-Reset the ESP32-C3 — the OLED will display the **KIKU** animated eyes and advertise over BLE as **`SmartKeychain`**.
+Reset the ESP32-C3 — the OLED will display the **CokeBuddy** animated eyes and advertise over BLE as **`REKKO Neo`** / **`SmartKeychain`**.
 
 ---
 
@@ -167,33 +167,32 @@ cd c:\Project\Kiku\rekko-django
 .\venv\Scripts\python.exe manage.py runserver
 ```
 
-### 2. KIKU Mobile App (kiku-app)
-Browser Preview ke liye:
+### 2. CokeBuddy Mobile App (Flutter — `kiku-app`)
+Run locally (requires Flutter SDK):
 ```powershell
 cd c:\Project\Kiku\kiku-app
-npx http-server www -p 8080 -o
-```
-### Android APK / Phone par run karne ke liye:
-```powershell
-cd c:\Project\Kiku\kiku-app
-npx cap sync android
-npx cap open android
+flutter create --org com.cokebuddy --project-name cokebuddy_app --platforms=android .
+flutter pub get
+flutter test
+flutter run
 ```
 
 ---
 
 ## Free Android APK Build (`kiku-app`)
 
-### Option A: Cloud Build via GitHub Actions (100% Free — No Android Studio Needed)
-This repository includes [`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml), which automatically builds the Android APK on GitHub's free runners whenever `kiku-app/` changes (or when triggered manually).
+### Option A: Cloud Build via GitHub Actions (100% Free — No Local SDK Needed)
+This repository includes [`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml), which automatically runs `flutter analyze`, `flutter test`, and builds the release APK on GitHub's free runners whenever `kiku-app/` changes.
 
-1. Open your GitHub repository → **Actions** tab → **Build KIKU Android APK**.
-2. Click **Run workflow** (or open the latest completed run).
-3. Download **`kiku-buddy-debug-apk`** from **Artifacts**, unzip it, and install `app-debug.apk` on your Android phone.
+1. Open your GitHub repository → **Actions** tab → **Build CokeBuddy Flutter APK**.
+2. Or download the direct APK from **Releases**: `https://github.com/kxbir-git/KiKu/releases/latest/download/CokeBuddy.apk`.
 
-### Option B: Local Build with Android Studio (Free)
-In Android Studio after `npx cap open android`: **Build → Build Bundle(s) / APK(s) → Build APK(s)**.  
-Output path: `kiku-app\android\app\build\outputs\apk\debug\app-debug.apk`
+### Option B: Local Flutter Release Build
+```powershell
+cd c:\Project\Kiku\kiku-app
+flutter build apk --release
+```
+Output path: `kiku-app\build\app\outputs\flutter-apk\app-release.apk`
 
 ---
 
@@ -205,5 +204,5 @@ Output path: `kiku-app\android\app\build\outputs\apk\debug\app-debug.apk`
   2. On [Render.com](https://render.com), choose **New + → Blueprint** and connect `kxbir-git/KiKu`.
   3. Render automatically runs `migrate --noinput` and `seed_store` with `DATABASE_URL` connected so all orders, products, coupons, and ringtones persist permanently.
   4. *(Alternative)* Set `DATABASE_URL` in `rekko-django/.env` to any free PostgreSQL connection string (e.g., Neon or Supabase) and run `.\venv\Scripts\python.exe manage.py migrate`.
-- **Mobile App (`kiku-app`):** Stores Custom UIs, 54 GIF animations, ringtones, and local admin edits offline in `localStorage`.
+- **Mobile App (`kiku-app`):** Uses **Hive** (`lib/core/storage/hive_store.dart`) for instant `<16ms` offline loading of custom 128×64 animations, themes, and motion/power presets.
 
