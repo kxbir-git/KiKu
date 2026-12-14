@@ -1,32 +1,19 @@
-# KIKU Buddy — Android Companion App (APK)
+# CokeBuddy - Series 01 Companion App (Flutter)
 
-Control your **KIKU ESP32-C3 + OLED + Buzzer** hardware (**Neo**, **Mochi**, **Gaming**, **Clip Headphones Buddy**) over **Bluetooth LE (Nordic UART)** or **WiFi HTTP**.
+Production-grade Flutter companion app for **CokeBuddy - Series 01** (0.96" 128×64 OLED keychain robot, 550mAh Li-Po, motion sensor, 72+ animations).
 
-## Features Included
-- **Home / Connect:** BLE Scan & Connect (`SmartKeychain`), WiFi IP Mode (`http://192.168.4.1/cmd`), Demo Simulation Mode, OLED Brightness, Buzzer Volume, AOD toggle, and **Find My KIKU**.
-- **Display, GIF & Themes:** 4 Buddy profiles, 9 OLED themes (`Dual OLED`, `Vermilion`, `Cyber`, `Amber`, `Mochi`, `Arcade`, `Pulse EQ`, `Violet`, `Ivory`), 5 expressions, 4 quick eye animations, and **custom GIF upload preview**.
-- **Sounds & Funny Ringtones:** Built-in **Web Audio synthesizer** (plays live audio in the app) for Call Ringtones, WhatsApp/Message Tones, **Funny Soundboard** (`Duck Quack`, `Boing!`, `Laser Pew`, `Uh-Oh`, `Police Siren`), plus custom MP3/WAV upload.
-- **Alerts & Accessibility:** WhatsApp, Call, SMS, and Snapchat/Instagram alert toggles, Android Notification Listener reference (`android-permissions-reference.xml`), live alert tester, and BLE/WiFi JSON console log.
+## Architecture
+- **State Management:** Riverpod (`lib/providers/app_providers.dart`) separating BLE transport, Hive storage, and UI.
+- **Local Storage:** Hive (`lib/core/storage/hive_store.dart`) for instant `<16ms` hydration.
+- **120fps OLED Rendering:** `CustomPainter` (`lib/features/oled/oled_canvas.dart`) for 128×64 2-color OLED preview.
+- **Binary BLE Protocol:** `[0xAA, 0x55, cmdId, lenHi, lenLo, ...payload, crc8]` (`lib/core/ble/ble_protocol.dart`) with chunked frame/OTA writes and **Virtual Neo** demo mode.
+- **Theme:** "Ice White" Anti-AI theme (`#F6F8FA`, `#FFFFFF`, `#DDE3EA`, `#0F172A`, `#00A8E8`, `#F5B700`).
 
-## 1. Quick Preview on Browser / Phone
+## Run Locally (with Flutter SDK)
 ```powershell
-cd c:\Project\Kiku\kiku-app
-npm run preview
+cd kiku-app
+flutter create --org com.cokebuddy --project-name cokebuddy_app --platforms=android .
+flutter pub get
+flutter test
+flutter run
 ```
-Open `http://localhost:5173` on desktop or mobile (same WiFi).
-
-## 2. Build Real Android APK (Capacitor + Android Studio)
-```powershell
-cd c:\Project\Kiku\kiku-app
-npm install
-npx cap add android
-npx cap sync android
-```
-Then:
-1. Copy the permissions from `android-permissions-reference.xml` into `android/app/src/main/AndroidManifest.xml`.
-2. Open Android Studio:
-   ```powershell
-   npx cap open android
-   ```
-3. In Android Studio: **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
-4. Install `android/app/build/outputs/apk/debug/app-debug.apk` on your Android phone.
