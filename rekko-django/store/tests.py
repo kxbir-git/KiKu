@@ -53,8 +53,8 @@ class StoreEndToEndTests(TestCase):
         home_resp = self.client.get(reverse("home"))
         self.assertEqual(home_resp.status_code, 200)
         self.assertContains(home_resp, "/static/products/neo-keychain.png")
-        self.assertContains(home_resp, "/static/products/little-guy-tee.png")
-        self.assertContains(home_resp, "/static/products/kiku-cap.png")
+        self.assertNotContains(home_resp, "/static/products/little-guy-tee.png")
+        self.assertNotContains(home_resp, "/static/products/kiku-cap.png")
         self.assertNotContains(home_resp, "Admin Panel")
         self.assertNotContains(home_resp, 'href="/admin/"')
         self.assertContains(home_resp, "Orbitron")
@@ -96,7 +96,7 @@ class StoreEndToEndTests(TestCase):
 
     def test_seed_store_buddies_catalog_and_checkout(self):
         call_command("seed_store")
-        expected_slugs = ("mochi-keychain", "gaming-keychain", "clip-headphones-buddy")
+        expected_slugs = ("neo-keychain", "mochi-keychain", "gaming-keychain")
         home_resp = self.client.get(reverse("home"))
         self.assertEqual(home_resp.status_code, 200)
 
@@ -122,7 +122,6 @@ class StoreEndToEndTests(TestCase):
                 "items": [
                     {"slug": "mochi-keychain", "color": "Sakura Pink", "quantity": 1},
                     {"slug": "gaming-keychain", "color": "Cyber Charcoal", "quantity": 1},
-                    {"slug": "clip-headphones-buddy", "color": "Ink Black + Cobalt", "quantity": 1},
                 ],
             },
             content_type="application/json",

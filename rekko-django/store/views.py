@@ -32,9 +32,10 @@ from .models import (
 
 
 def home(request):
-    featured = Product.objects.filter(is_featured=True, is_coming_soon=False).first()
-    active_products = Product.objects.filter(is_coming_soon=False).order_by("-is_featured", "-created_at")
-    coming_soon = Product.objects.filter(is_coming_soon=True).order_by("-created_at")
+    qs = Product.objects.exclude(category__slug__in=["merch", "apparel"])
+    featured = qs.filter(is_featured=True, is_coming_soon=False).first()
+    active_products = qs.filter(is_coming_soon=False).order_by("-is_featured", "-created_at")
+    coming_soon = qs.filter(is_coming_soon=True).order_by("-created_at")
     sounds = SoundProfile.objects.filter(is_active=True)
     return render(request, "store/home.html", {
         "featured": featured,

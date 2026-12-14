@@ -66,52 +66,12 @@ class Command(BaseCommand):
             },
         )
 
-        Product.objects.get_or_create(
-            slug="clip-headphones-buddy",
-            defaults={
-                "category": buddies,
-                "name": "Clip Headphones Buddy",
-                "tagline": "Clip-on smart OLED companion for over-ear headphones, desk monitors & backpack straps.",
-                "description": "Snap this lightweight smart buddy onto your headphone headband, desk edge, or sling strap. Syncs over BLE to show animated pulse eyes, EQ bars, and silent/gentle call notifications while you listen.",
-                "features": "Universal spring-clip mount for headphones & desk edges\nHeadphone Pulse OLED theme with EQ visualizer eyes\nBLE call/message notifications while wearing headphones\nUSB-C rechargeable 300mAh LiPo battery",
-                "tech_specs": "MCU: ESP32-C3 SuperMini (BLE 5.0)\nDisplay: 0.96\" 128x64 I2C OLED\nMount: Anodized spring clip (fits 12-38mm bands)\nWeight: 26g",
-                "price": 3299,
-                "compare_at_price": 3899,
-                "stock": 45,
-                "colors": "Ink Black + Cobalt,Studio Ivory,Cyber Indigo,Vermilion Trim",
-                "accent_hex": "#3B82F6",
-                "is_featured": False,
-                "is_coming_soon": False,
-            },
-        )
-
-        Product.objects.get_or_create(
-            slug="little-guy-tee",
-            defaults={
-                "category": merch,
-                "name": "Little Guy Tee",
-                "tagline": "Heavyweight cotton tee with REKKO mascot.",
-                "price": 2499,
-                "stock": 0,
-                "is_coming_soon": True,
-            },
-        )
-
-        Product.objects.get_or_create(
-            slug="kiku-cap",
-            defaults={
-                "category": merch,
-                "name": "KIKU Cap",
-                "tagline": "Structured 6-panel everyday cap.",
-                "price": 1999,
-                "stock": 0,
-                "is_coming_soon": True,
-            },
-        )
+        # Keep store focused exclusively on CokeBuddy Keychains
+        Product.objects.exclude(category__slug="keychains").delete()
 
         Coupon.objects.get_or_create(
             code="KIKUFREE",
             defaults={"free_shipping": True, "discount_percent": 0, "active": True},
         )
 
-        self.stdout.write(self.style.SUCCESS("Seeded KIKU store data!"))
+        self.stdout.write(self.style.SUCCESS("Seeded CokeBuddy keychain store data!"))
