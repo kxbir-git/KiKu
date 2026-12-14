@@ -167,32 +167,32 @@ cd c:\Project\Kiku\rekko-django
 .\venv\Scripts\python.exe manage.py runserver
 ```
 
-### 2. CokeBuddy Mobile App (Flutter — `kiku-app`)
-Run locally (requires Flutter SDK):
+### 2. CokeBuddy Mobile App (`kiku-app`)
+Browser / Mobile Preview ke liye:
 ```powershell
 cd c:\Project\Kiku\kiku-app
-flutter create --org com.cokebuddy --project-name cokebuddy_app --platforms=android .
-flutter pub get
-flutter test
-flutter run
+npx http-server www -p 8080 -o
+```
+### Android APK / Phone par run karne ke liye:
+```powershell
+cd c:\Project\Kiku\kiku-app
+npx cap sync android
+npx cap open android
 ```
 
 ---
 
 ## Free Android APK Build (`kiku-app`)
 
-### Option A: Cloud Build via GitHub Actions (100% Free — No Local SDK Needed)
-This repository includes [`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml), which automatically runs `flutter analyze`, `flutter test`, and builds the release APK on GitHub's free runners whenever `kiku-app/` changes.
+### Option A: Cloud Build via GitHub Actions (100% Free — No Android Studio Needed)
+This repository includes [`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml), which automatically builds the Android APK on GitHub's free runners whenever `kiku-app/` changes.
 
-1. Open your GitHub repository → **Actions** tab → **Build CokeBuddy Flutter APK**.
+1. Open your GitHub repository → **Actions** tab → **Build CokeBuddy Android APK**.
 2. Or download the direct APK from **Releases**: `https://github.com/kxbir-git/KiKu/releases/latest/download/CokeBuddy.apk`.
 
-### Option B: Local Flutter Release Build
-```powershell
-cd c:\Project\Kiku\kiku-app
-flutter build apk --release
-```
-Output path: `kiku-app\build\app\outputs\flutter-apk\app-release.apk`
+### Option B: Local Build with Android Studio (Free)
+In Android Studio after `npx cap open android`: **Build → Build Bundle(s) / APK(s) → Build APK(s)**.  
+Output path: `kiku-app\android\app\build\outputs\apk\debug\app-debug.apk`
 
 ---
 
@@ -204,5 +204,5 @@ Output path: `kiku-app\build\app\outputs\flutter-apk\app-release.apk`
   2. On [Render.com](https://render.com), choose **New + → Blueprint** and connect `kxbir-git/KiKu`.
   3. Render automatically runs `migrate --noinput` and `seed_store` with `DATABASE_URL` connected so all orders, products, coupons, and ringtones persist permanently.
   4. *(Alternative)* Set `DATABASE_URL` in `rekko-django/.env` to any free PostgreSQL connection string (e.g., Neon or Supabase) and run `.\venv\Scripts\python.exe manage.py migrate`.
-- **Mobile App (`kiku-app`):** Uses **Hive** (`lib/core/storage/hive_store.dart`) for instant `<16ms` offline loading of custom 128×64 animations, themes, and motion/power presets.
+- **Mobile App (`kiku-app`):** Stores Custom UIs, 72 OLED animations, ringtones, power profiles, and motion calibration offline in `localStorage`.
 
