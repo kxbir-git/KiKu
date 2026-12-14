@@ -58,8 +58,8 @@ class _OledPreviewWidgetState extends State<OledPreviewWidget> with SingleTicker
               painter: _OledPainter(
                 t: _ctrl.value,
                 mode: widget.mode,
-                primary: widget.primaryColor.withOpacity((widget.brightnessPercent / 100.0).clamp(0.25, 1.0)),
-                secondary: widget.secondaryColor.withOpacity((widget.brightnessPercent / 100.0).clamp(0.25, 1.0)),
+                primary: widget.primaryColor.withValues(alpha: (widget.brightnessPercent / 100.0).clamp(0.25, 1.0)),
+                secondary: widget.secondaryColor.withValues(alpha: (widget.brightnessPercent / 100.0).clamp(0.25, 1.0)),
                 customPixels: widget.customPixels,
               ),
               size: Size.infinite,
@@ -172,7 +172,7 @@ class _OledPainter extends CustomPainter {
           canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx + sign * size.width * 0.16, cy), width: 32, height: 5), const Radius.circular(3)), pMain);
         }
         final bR = 4 + (math.sin(t * math.pi * 2) + 1) * 5;
-        canvas.drawCircle(Offset(cx + 12, cy + 16), bR, Paint()..color = primary.withOpacity(0.5)..style = PaintingStyle.stroke..strokeWidth = 2);
+        canvas.drawCircle(Offset(cx + 12, cy + 16), bR, Paint()..color = primary.withValues(alpha: 0.5)..style = PaintingStyle.stroke..strokeWidth = 2);
         break;
       case OledRenderMode.heart:
         final s = 1.0 + math.sin(t * math.pi * 4) * 0.14;
