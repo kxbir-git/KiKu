@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Kiku — Tech with personality{% endblock %}
+{% block title %}CokeBuddy — Tech with personality{% endblock %}
 
 {% block content %}
 <!-- Hero Section -->
@@ -86,7 +86,7 @@
     CokeBuddy makes typical devices fun to use. Most tech is designed to disappear. Ours is designed to be noticed: chunky enough to hold, press and click, colourful because colour is a feature, and a little bit weird, because the best objects have a personality.
   </p>
   <p class="read-block text-xl sm:text-2xl font-medium leading-snug">
-    We make devices that make you stand out in public. Put one on your keys and watch people ask about it. Neo is the first. More are on the way.
+    We make devices that make you stand out in public. Put one on your keys and watch people ask about it. Neo is the first — featuring a 0.96" OLED display, 70+ built-in animations, 550mAh battery (5+ days backup), USB-C charging, and motion interaction. Small enough to carry everywhere. Big enough to get noticed.
   </p>
 </section>
 
@@ -201,7 +201,7 @@
   <div class="text-center max-w-md space-y-4">
     <h2 class="statement" style="font-size: clamp(42px, 9vw, 120px);">Type it in.</h2>
     <p style="color: var(--soft);">
-      Spell <b style="color: var(--amber);">kiku</b> on the keys above (or your keyboard) to unlock free delivery on your order.
+      Spell <b style="color: var(--amber);">CokeBuddy</b> on the keys above (or your keyboard) to unlock free delivery on your order.
     </p>
     <div id="rewardBox" class="hidden rounded-2xl border border-dashed border-ivory/40 bg-white/10 p-5 space-y-2">
       <div class="font-semibold">Unlocked! Free delivery code:</div>
@@ -211,12 +211,12 @@
 </section>
 {% endif %}
 
-<!-- Next Up: Kiki + Waitlist (Ink Theme) -->
+<!-- Next Up: CokeBuddy + Waitlist (Ink Theme) -->
 {% if not site_settings or site_settings.enable_waitlist %}
 <section data-theme-trigger="ink" style="max-width: var(--wrap); margin: 0 auto; padding: clamp(56px, 8vh, 110px) var(--pad);" class="grid lg:grid-cols-2 gap-12 items-center">
   <div class="space-y-5">
     <div class="mono" style="color: var(--soft);">Coming soon</div>
-    <h2 class="statement" style="font-size: clamp(46px, 9.5vw, 140px);">Next up:<br />Kiki.</h2>
+    <h2 class="statement" style="font-size: clamp(46px, 9.5vw, 140px);">Next up:<br />CokeBuddy.</h2>
     <p class="text-lg max-w-md" style="color: var(--soft);">
       A tiny digital buddy designed to travel with you everyday. We'll show you more when she's ready.
     </p>
@@ -343,8 +343,8 @@
   });
   {% endif %}
 
-  // 4. Interactive "kiku" Keyboard Easter Egg
-  const secret = "kiku";
+  // 4. Interactive "CokeBuddy" Keyboard Easter Egg
+  const secret = "CokeBuddy";
   let typed = "";
   const rewardBox = document.getElementById("rewardBox");
 
