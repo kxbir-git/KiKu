@@ -96,7 +96,7 @@ class StoreEndToEndTests(TestCase):
 
     def test_seed_store_buddies_catalog_and_checkout(self):
         call_command("seed_store")
-        expected_slugs = ("neo-keychain", "mochi-keychain", "gaming-keychain")
+        expected_slugs = ("neo-keychain",)
         home_resp = self.client.get(reverse("home"))
         self.assertEqual(home_resp.status_code, 200)
 
@@ -120,8 +120,7 @@ class StoreEndToEndTests(TestCase):
                 "postal_code": "560001",
                 "payment_method": "COD",
                 "items": [
-                    {"slug": "mochi-keychain", "color": "Sakura Pink", "quantity": 1},
-                    {"slug": "gaming-keychain", "color": "Cyber Charcoal", "quantity": 1},
+                    {"slug": "neo-keychain", "color": "Matte Black", "quantity": 1},
                 ],
             },
             content_type="application/json",

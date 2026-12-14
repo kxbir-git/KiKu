@@ -170,8 +170,8 @@
         {% endif %}
       </div>
 
-      <!-- Thumbnail Strip: 3D 360° + Studio Photo -->
-      <div class="flex items-center gap-2.5 overflow-x-auto pb-1">
+      <!-- Thumbnail Strip: 3D 360° + All Angles + Studio Photo -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-1">
         <button type="button" id="thumb3D" onclick="switchGallery('3d')" class="w-16 h-16 shrink-0 rounded-2xl border-2 border-kikuInk bg-kikuInk text-ivory flex flex-col items-center justify-center transition">
           <span class="font-display font-black text-sm leading-none">3D</span>
           <span class="mono text-[9px] leading-none mt-1">360°</span>
@@ -181,7 +181,11 @@
             <img src="{{ product.image_url }}" alt="{{ product.name }} studio photo" class="w-full h-full object-cover rounded-xl" />
           </button>
         {% endif %}
-        <button type="button" onclick="resetSpin()" class="ml-auto px-3 py-2 rounded-full border border-black/15 bg-white text-[11px] mono hover:border-kikuInk transition">Reset View</button>
+        <button type="button" onclick="setAngle(-6, 0)" class="px-3 py-2 rounded-full border border-black/15 bg-white text-[11px] mono hover:border-kikuInk transition shrink-0">Front</button>
+        <button type="button" onclick="setAngle(-6, -90)" class="px-3 py-2 rounded-full border border-black/15 bg-white text-[11px] mono hover:border-kikuInk transition shrink-0">Side USB-C</button>
+        <button type="button" onclick="setAngle(-6, 180)" class="px-3 py-2 rounded-full border border-black/15 bg-white text-[11px] mono hover:border-kikuInk transition shrink-0">Back</button>
+        <button type="button" onclick="setAngle(-62, 0)" class="px-3 py-2 rounded-full border border-black/15 bg-white text-[11px] mono hover:border-kikuInk transition shrink-0">Top</button>
+        <button type="button" onclick="resetSpin()" class="ml-auto px-3 py-2 rounded-full border border-black/15 bg-white text-[11px] mono hover:border-kikuInk transition shrink-0">Reset</button>
       </div>
     </div>
 
@@ -494,9 +498,19 @@
     if (cube) cube.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
   }
 
+  let pauseSpinUntil = 0;
+  function setAngle(rx, ry) {
+    switchGallery("3d");
+    rotX = rx;
+    rotY = ry;
+    pauseSpinUntil = Date.now() + 3500;
+    renderCube();
+  }
+
   function resetSpin() {
     rotY = -24;
     rotX = -8;
+    pauseSpinUntil = 0;
     renderCube();
     switchGallery("3d");
   }
@@ -520,7 +534,7 @@
 
   // Gentle auto-spin when idle
   setInterval(() => {
-    if (!dragging && !document.getElementById("view3D").classList.contains("hidden")) {
+    if (!dragging && Date.now() > pauseSpinUntil && !document.getElementById("view3D").classList.contains("hidden")) {
       rotY += 0.45;
       renderCube();
     }

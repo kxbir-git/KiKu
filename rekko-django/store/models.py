@@ -186,7 +186,7 @@ class SiteSettings(models.Model):
     enable_waitlist = models.BooleanField(default=True, help_text="Show Coming Soon & Waitlist section")
     enable_cod = models.BooleanField(default=True, help_text="Allow Cash on Delivery at checkout")
     enable_sound_studio = models.BooleanField(default=True, help_text="Show Notification Sounds & Call Ringtone preview")
-    support_email = models.EmailField(default="Kikustore@gmail.com")
+    support_email = models.EmailField(default="kxbir.o@gmail.com")
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

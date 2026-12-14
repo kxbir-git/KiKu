@@ -22,56 +22,19 @@ class Command(BaseCommand):
                 "price": 3499,
                 "compare_at_price": 3999,
                 "stock": 50,
-                "accent_hex": "#ED4027",
+                "colors": "Matte Black,Ink Charcoal,Obsidian Edition",
+                "accent_hex": "#18181b",
                 "is_featured": True,
                 "is_coming_soon": False,
             },
         )
 
-        Product.objects.get_or_create(
-            slug="mochi-keychain",
-            defaults={
-                "category": keychains,
-                "name": "Mochi Keychain",
-                "tagline": "Squishy-curve smart OLED kawaii buddy with animated eyes, BLE alerts & soft buzzer chimes.",
-                "description": "Inspired by soft mochi curves, the Mochi Keychain packs an ESP32-C3, 0.96\" OLED face, and piezo chime into a pocket-friendly rounded shell you can customize over Web Bluetooth.",
-                "features": "0.96\" SSD1306 OLED animated kawaii eyes\nESP32-C3 BLE 5.0 Web Bluetooth control\nSoft-curve 3D-printed Mochi enclosure + split-ring\nCall & WhatsApp/Snap buzzer chimes",
-                "tech_specs": "MCU: ESP32-C3 SuperMini (BLE 5.0)\nDisplay: 0.96\" 128x64 I2C OLED\nBattery: 300mAh 3.7V LiPo + TP4056 USB-C\nDimensions: 38 x 38 x 19 mm",
-                "price": 2999,
-                "compare_at_price": 3499,
-                "stock": 40,
-                "colors": "Sakura Pink,Matcha Cream,Taro Lavender,Ink Black",
-                "accent_hex": "#F472B6",
-                "is_featured": False,
-                "is_coming_soon": False,
-            },
-        )
-
-        Product.objects.get_or_create(
-            slug="gaming-keychain",
-            defaults={
-                "category": keychains,
-                "name": "Gaming Keychain",
-                "tagline": "Retro-cyber mini handheld OLED buddy with tactile D-pad, clicky A/B switches & arcade themes.",
-                "description": "A pocket-sized retro console keychain powered by ESP32-C3. Triggers arcade eye expressions, pixel-art animations, and chiptune piezo alerts straight from your bag or desk.",
-                "features": "Retro handheld shell with tactile D-pad & A/B buttons\n0.96\" OLED pixel-art arcade eyes & animations\nChiptune piezo buzzer ringtones & Find My KIKU\nWeb Bluetooth live theme & face switcher",
-                "tech_specs": "MCU: ESP32-C3 SuperMini (BLE 5.0)\nDisplay: 0.96\" 128x64 I2C OLED\nControls: Tactile micro-switches (D-pad + A/B)\nBattery: 300mAh 3.7V LiPo (USB-C rechargeable)",
-                "price": 3799,
-                "compare_at_price": 4299,
-                "stock": 35,
-                "colors": "Cyber Charcoal,Vermilion Arcade,Amber Retro,Cobalt Byte",
-                "accent_hex": "#22D3EE",
-                "is_featured": False,
-                "is_coming_soon": False,
-            },
-        )
-
-        # Keep store focused exclusively on CokeBuddy Keychains
-        Product.objects.exclude(category__slug="keychains").delete()
+        # Default storefront lists only Neo Keychain; admin can add more from /owner/
+        Product.objects.exclude(slug="neo-keychain").delete()
 
         Coupon.objects.get_or_create(
             code="KIKUFREE",
             defaults={"free_shipping": True, "discount_percent": 0, "active": True},
         )
 
-        self.stdout.write(self.style.SUCCESS("Seeded CokeBuddy keychain store data!"))
+        self.stdout.write(self.style.SUCCESS("Seeded CokeBuddy Neo Keychain store data!"))

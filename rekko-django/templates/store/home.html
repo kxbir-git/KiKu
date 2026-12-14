@@ -241,41 +241,6 @@
 </section>
 {% endif %}
 
-<!-- Sound & Call Ringtone Studio (Ivory Theme) -->
-{% if not site_settings or site_settings.enable_sound_studio %}
-<section id="sounds" data-theme-trigger="ivory" style="max-width: var(--wrap); margin: 0 auto; padding: clamp(48px, 6vw, 84px) var(--pad);">
-  <div class="flex flex-wrap justify-between items-end gap-4 mb-6">
-    <div>
-      <div class="mono mb-2" style="color: var(--soft);">Audio Profiles</div>
-      <h2 class="statement" style="font-size: clamp(40px, 6vw, 76px);">Sounds &amp; Ringtones</h2>
-    </div>
-    <span class="mono text-xs" style="color: var(--soft);">Tap to preview notification &amp; call tones</span>
-  </div>
-
-  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-    {% for s in sounds %}
-      <div class="rounded-2xl border p-4 flex items-center justify-between gap-3 bg-ivory2/70" style="border-color: var(--line);">
-        <div>
-          <div class="font-semibold text-sm">{{ s.name }}</div>
-          <div class="mono text-[10px] mt-0.5" style="color: var(--soft);">
-            {{ s.get_sound_type_display }}{% if s.is_default %} · Default{% endif %}
-          </div>
-        </div>
-        <button
-          type="button"
-          onclick="playKikuSound('{% if s.audio_file %}{{ s.audio_file.url|escapejs }}{% endif %}', '{{ s.synth_tone|escapejs }}')"
-          class="btn-kiku btn-kiku--sm"
-        >
-          ▶ Play
-        </button>
-      </div>
-    {% empty %}
-      <p class="text-sm" style="color: var(--soft);">New sound packs &amp; ringtones coming soon.</p>
-    {% endfor %}
-  </div>
-</section>
-{% endif %}
-
 <!-- Perks Strip -->
 <section data-theme-trigger="ivory" style="max-width: var(--wrap); margin: 0 auto; padding: 0 var(--pad);">
   <ul class="grid sm:grid-cols-2 lg:grid-cols-4 border-t border-b" style="border-color: var(--line);">
