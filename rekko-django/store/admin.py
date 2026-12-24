@@ -19,9 +19,9 @@ from .models import (
     WaitlistSignup,
 )
 
-admin.site.site_header = "KIKU Admin"
-admin.site.site_title = "KIKU Store Admin"
-admin.site.index_title = "KIKU Control Center"
+admin.site.site_header = "CokeBuddy Admin"
+admin.site.site_title = "CokeBuddy Store Admin"
+admin.site.index_title = "CokeBuddy Control Center"
 
 
 @admin.register(Category)
