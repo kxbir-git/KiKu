@@ -3,32 +3,32 @@
 
 {% block content %}
 <!-- Hero Section (Modern Dark Showcase) -->
-<section data-theme-trigger="ivory" style="max-width: 1600px; margin: 0 auto; min-height: clamp(540px, calc(100vh - var(--head-h) - var(--ann-h)), 820px); padding: var(--pad); position: relative;" class="flex flex-col justify-between overflow-hidden">
+<section data-theme-trigger="ivory" style="max-width: var(--wrap); margin: 0 auto; min-height: clamp(460px, 76vh, 700px); padding: clamp(24px, 4vw, 48px) var(--pad); position: relative;" class="flex flex-col justify-between overflow-hidden">
   <div style="position:absolute;inset:0;background:radial-gradient(circle at 22% 35%, rgba(0,168,232,0.14), transparent 46%), radial-gradient(circle at 78% 65%, rgba(237,64,39,0.14), transparent 46%);pointer-events:none;"></div>
 
-  <div class="relative z-10 grid lg:grid-cols-12 gap-8 items-center my-auto py-8">
-    <div class="lg:col-span-7 space-y-5">
-      <div class="inline-flex items-center gap-2.5 py-1.5 pl-2 pr-4 rounded-full border border-white/15 bg-white/5 text-xs font-medium backdrop-blur-md">
-        <span class="px-2.5 py-0.5 rounded-full bg-kikuRed text-white mono text-[10px]">SERIES 01</span>
-        <span class="text-slate-200">Next batch · MID December · 0.96&quot; OLED</span>
+  <div class="relative z-10 grid lg:grid-cols-12 gap-8 items-center my-auto py-4 sm:py-6">
+    <div class="lg:col-span-7 space-y-4">
+      <div class="inline-flex items-center gap-2 py-1 pl-1.5 pr-3.5 rounded-full border border-white/15 bg-white/5 text-[11px] sm:text-xs font-medium backdrop-blur-md">
+        <span class="px-2 py-0.5 rounded-full bg-kikuRed text-white mono text-[10px]">SERIES 01</span>
+        <span class="text-slate-200">Next batch &middot; MID December &middot; 0.96&quot; OLED</span>
       </div>
-      <h1 class="statement" style="font-size: clamp(46px, 8.5vw, 128px);">
+      <h1 class="statement" style="font-size: clamp(34px, 5vw, 68px);">
         Tech<br />with<br /><span style="color:#ED4027;">perso-</span><br />nality.
       </h1>
-      <p class="text-lg sm:text-xl font-medium leading-snug max-w-lg text-slate-300">
+      <p class="text-sm sm:text-base font-medium leading-relaxed max-w-md text-slate-300">
         {{ site_settings.hero_subtext|default:"CokeBuddy makes everyday devices fun to use, and makes sure you stand out in public." }}
       </p>
       <div class="flex flex-wrap gap-3 pt-1">
         <a href="#neo" class="btn-kiku btn-kiku--lg">Shop Neo Keychain</a>
-        <a href="#shop" class="btn-kiku btn-kiku--lg btn-kiku--ghost">Explore 360°</a>
+        <a href="#shop" class="btn-kiku btn-kiku--lg btn-kiku--ghost">Explore 360&deg;</a>
       </div>
     </div>
 
     <div class="lg:col-span-5 flex justify-center">
-      <div class="relative w-full max-w-[380px] aspect-square rounded-3xl border border-white/15 bg-[#12151C]/90 p-6 flex flex-col items-center justify-center shadow-[0_24px_80px_rgba(0,0,0,0.65)] hero-float">
+      <div class="relative w-full max-w-[300px] sm:max-w-[340px] aspect-square rounded-3xl border border-white/15 bg-[#12151C]/90 p-5 flex flex-col items-center justify-center shadow-[0_24px_80px_rgba(0,0,0,0.65)] hero-float">
         <img src="/static/products/neo-keychain.png" alt="CokeBuddy Neo Keychain" class="w-4/5 h-4/5 object-contain drop-shadow-[0_18px_36px_rgba(0,168,232,0.28)]" />
-        <div class="mt-3 flex items-center gap-2 mono text-[11px] text-cyan-300">
-          <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span> 70+ Animations · 550mAh · USB-C
+        <div class="mt-2 flex items-center gap-2 mono text-[10px] text-cyan-300">
+          <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span> 70+ Animations &middot; 550mAh &middot; USB-C
         </div>
       </div>
     </div>
@@ -36,19 +36,19 @@
 </section>
 
 <!-- Spotlight: Neo -->
-<section id="neo" data-theme-trigger="ivory" style="max-width: var(--wrap); margin: 0 auto; padding: clamp(56px, 8vw, 110px) var(--pad);" class="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
-  <div class="rounded-3xl bg-[#12151C] aspect-square grid place-items-center border border-white/10 p-8 relative overflow-hidden">
+<section id="neo" data-theme-trigger="ivory" style="max-width: var(--wrap); margin: 0 auto; padding: clamp(40px, 6vw, 84px) var(--pad);" class="grid lg:grid-cols-2 gap-8 lg:gap-14 items-center">
+  <div class="rounded-3xl bg-[#12151C] aspect-square max-w-[440px] w-full mx-auto grid place-items-center border border-white/10 p-6 sm:p-8 relative overflow-hidden">
     <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 45%, rgba(0,168,232,0.16), transparent 60%);pointer-events:none;"></div>
     <img src="/static/products/neo-keychain.png" alt="CokeBuddy Neo Matte Black" class="w-4/5 h-4/5 object-contain relative z-10" />
     <div class="keycap-3d hidden" id="spotKeycap"><div class="keycap-3d__top" id="spotKeycapTop">NEO</div></div>
   </div>
 
   <div>
-    <div class="mono inline-flex items-center gap-2.5 mb-4" style="color: var(--soft);">
+    <div class="mono inline-flex items-center gap-2.5 mb-3" style="color: var(--soft);">
       <span class="w-2 h-2 rounded-full bg-kikuRed animate-pulse"></span> Just launched
     </div>
-    <h2 class="statement mb-4" style="font-size: clamp(46px, 9vw, 130px);">Neo<br />/pre-order.</h2>
-    <p class="text-lg sm:text-xl font-medium max-w-sm mb-4">
+    <h2 class="statement mb-3" style="font-size: clamp(32px, 4.5vw, 58px);">Neo<br />/pre-order.</h2>
+    <p class="text-sm sm:text-base font-medium max-w-md mb-4 text-slate-300">
       The keychain that gives your everyday carry some personality.
     </p>
 
@@ -80,27 +80,27 @@
 </section>
 
 <!-- Statement + Scroll-Read Story (Red Theme) -->
-<section id="about" data-theme-trigger="red" style="max-width: var(--wrap); margin: 0 auto; padding: clamp(56px, 8vw, 110px) var(--pad) 20px;" class="text-right">
-  <h2 class="statement" style="font-size: clamp(48px, 13vw, 180px);">Stand<br />out in<br />public.</h2>
+<section id="about" data-theme-trigger="red" style="max-width: var(--wrap); margin: 0 auto; padding: clamp(40px, 6vw, 80px) var(--pad) 16px;" class="text-right">
+  <h2 class="statement" style="font-size: clamp(36px, 6vw, 72px);">Stand<br />out in<br />public.</h2>
 </section>
 
-<section data-theme-trigger="red" class="max-w-2xl mx-auto px-6 py-20 space-y-6">
-  <p class="statement" style="font-size: clamp(36px, 5vw, 62px); line-height: 0.95;">
+<section data-theme-trigger="red" class="max-w-2xl mx-auto px-5 sm:px-6 py-12 sm:py-16 space-y-5">
+  <p class="statement" style="font-size: clamp(22px, 3vw, 34px); line-height: 1.05;">
     Your everyday tech doesn't have to be boring. Ours has a personality, and so do you.
   </p>
-  <p class="read-block text-xl sm:text-2xl font-medium leading-snug">
+  <p class="read-block text-base sm:text-lg font-medium leading-relaxed text-slate-300">
     CokeBuddy makes typical devices fun to use. Most tech is designed to disappear. Ours is designed to be noticed: chunky enough to hold, press and click, colourful because colour is a feature, and a little bit weird, because the best objects have a personality.
   </p>
-  <p class="read-block text-xl sm:text-2xl font-medium leading-snug">
-    We make devices that make you stand out in public. Put one on your keys and watch people ask about it. Neo is the first — featuring a 0.96" OLED display, 70+ built-in animations, 550mAh battery (5+ days backup), USB-C charging, and motion interaction. Small enough to carry everywhere. Big enough to get noticed.
+  <p class="read-block text-base sm:text-lg font-medium leading-relaxed text-slate-300">
+    We make devices that make you stand out in public. Put one on your keys and watch people ask about it. Neo is the first &mdash; featuring a 0.96" OLED display, 70+ built-in animations, 550mAh battery (5+ days backup), USB-C charging, and motion interaction. Small enough to carry everywhere. Big enough to get noticed.
   </p>
 </section>
 
 <!-- Shop CokeBuddy Grid (Ivory Theme) -->
-<section id="shop" data-theme-trigger="ivory" style="max-width: var(--wrap); margin: 0 auto; padding: clamp(56px, 8vw, 100px) var(--pad);">
-  <div class="flex flex-wrap justify-between items-end gap-4 mb-9">
-    <h2 class="statement" style="font-size: clamp(40px, 7.5vw, 108px);">Shop CokeBuddy Keychains</h2>
-    <a href="#neo" class="mono border-b-2 border-current pb-1 hover:text-kikuRed">Shop all keychains →</a>
+<section id="shop" data-theme-trigger="ivory" style="max-width: var(--wrap); margin: 0 auto; padding: clamp(40px, 6vw, 80px) var(--pad);">
+  <div class="flex flex-wrap justify-between items-end gap-4 mb-7">
+    <h2 class="statement" style="font-size: clamp(28px, 4vw, 52px);">Shop CokeBuddy Keychains</h2>
+    <a href="#neo" class="mono border-b-2 border-current pb-1 hover:text-kikuRed">Shop all keychains &rarr;</a>
   </div>
 
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -204,9 +204,9 @@
     </div>
   </div>
 
-  <div class="text-center max-w-md space-y-4">
-    <h2 class="statement" style="font-size: clamp(42px, 9vw, 120px);">Type it in.</h2>
-    <p style="color: var(--soft);">
+  <div class="text-center max-w-md space-y-3">
+    <h2 class="statement" style="font-size: clamp(28px, 4.5vw, 52px);">Type it in.</h2>
+    <p class="text-sm sm:text-base" style="color: var(--soft);">
       Spell <b style="color: var(--amber);">CokeBuddy</b> on the keys above (or your keyboard) to unlock free delivery on your order.
     </p>
     <div id="rewardBox" class="hidden rounded-2xl border border-dashed border-ivory/40 bg-white/10 p-5 space-y-2">
@@ -219,11 +219,11 @@
 
 <!-- Next Up: CokeBuddy + Waitlist (Ink Theme) -->
 {% if not site_settings or site_settings.enable_waitlist %}
-<section data-theme-trigger="ink" style="max-width: var(--wrap); margin: 0 auto; padding: clamp(56px, 8vh, 110px) var(--pad);" class="grid lg:grid-cols-2 gap-12 items-center">
-  <div class="space-y-5">
+<section data-theme-trigger="ink" style="max-width: var(--wrap); margin: 0 auto; padding: clamp(40px, 6vw, 80px) var(--pad);" class="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+  <div class="space-y-4">
     <div class="mono" style="color: var(--soft);">Coming soon</div>
-    <h2 class="statement" style="font-size: clamp(46px, 9.5vw, 140px);">Next up:<br />CokeBuddy.</h2>
-    <p class="text-lg max-w-md" style="color: var(--soft);">
+    <h2 class="statement" style="font-size: clamp(30px, 4.5vw, 56px);">Next up:<br />CokeBuddy.</h2>
+    <p class="text-sm sm:text-base max-w-md" style="color: var(--soft);">
       A tiny digital buddy designed to travel with you everyday. We'll show you more when she's ready.
     </p>
 
@@ -233,14 +233,14 @@
         id="waitlistEmail"
         required
         placeholder="you@example.com"
-        class="flex-1 px-5 py-3 rounded-full bg-ivory text-kikuInk text-sm outline-none"
+        class="flex-1 px-4 py-2.5 rounded-full bg-ivory text-kikuInk text-sm outline-none"
       />
       <button type="submit" class="btn-kiku btn-kiku--sm">Join Waitlist</button>
     </form>
     <p id="waitlistMsg" class="text-sm font-medium"></p>
   </div>
 
-  <div class="rounded-3xl border aspect-square grid place-items-center relative overflow-hidden" style="border-color: var(--line); background: rgba(254, 245, 225, 0.05);">
+  <div class="rounded-3xl border aspect-square max-w-[360px] w-full mx-auto grid place-items-center relative overflow-hidden" style="border-color: var(--line); background: rgba(254, 245, 225, 0.05);">
     <div class="text-8xl blur-md select-none">🤖</div>
     <span class="absolute px-4 py-2 rounded-full bg-ivory text-kikuInk mono text-[11px]">Coming soon</span>
   </div>
