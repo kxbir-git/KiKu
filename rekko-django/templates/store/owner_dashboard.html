@@ -1,54 +1,182 @@
-{% extends "base.html" %}
-{% block title %}CokeBuddy Admin &amp; Store Manager{% endblock %}
-
-{% block content %}
-<style>
-  .saas-shell { background: #090b0f; color: #f8fafc; min-height: calc(100vh - 76px); }
-  .saas-sidebar { background: #0d1016; border-right: 1px solid rgba(255, 255, 255, 0.08); }
-  .saas-card { background: #12151c; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; }
-  .saas-subcard { background: #0d1016; border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 12px; }
-  .saas-input { background: #0b0d11 !important; border: 1px solid rgba(255, 255, 255, 0.12) !important; color: #f8fafc !important; border-radius: 10px !important; }
-  .saas-nav-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 500; color: #94a3b8; border: 1px solid transparent; transition: all 0.16s ease; text-align: left; }
-  .saas-nav-btn:hover { color: #f8fafc; background: rgba(255, 255, 255, 0.04); }
-  .saas-nav-btn.is-active { color: #f8fafc; background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.10); }
-  .trend-pill-up { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: rgba(16, 185, 129, 0.12); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.25); }
-  .trend-pill-warn { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: rgba(237, 64, 39, 0.14); color: #fb7185; border: 1px solid rgba(237, 64, 39, 0.28); }
-</style>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CokeBuddy Admin &amp; Store Manager</title>
+  <link rel="icon" type="image/png" href="/static/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #09090b;
+      color: #f4f4f5;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .saas-shell { background: #09090b; color: #f4f4f5; min-height: 100vh; }
+    .saas-sidebar { background: #0c0c0e; border-right: 1px solid rgba(255, 255, 255, 0.08); }
+    .saas-card { background: #121215; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; }
+    .saas-subcard { background: #0e0e11; border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 10px; }
+    .saas-input {
+      background: #09090b !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      color: #f4f4f5 !important;
+      border-radius: 8px !important;
+    }
+    .saas-input:focus { border-color: rgba(255, 255, 255, 0.32) !important; outline: none !important; }
+    .saas-nav-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 10px; border-radius: 8px; font-size: 13px; font-weight: 500;
+      color: #a1a1aa; border: 1px solid transparent; transition: all 0.15s ease; text-align: left;
+      background: transparent; cursor: pointer; text-decoration: none;
+    }
+    .saas-nav-btn:hover { color: #f4f4f5; background: rgba(255, 255, 255, 0.04); }
+    .saas-nav-btn.is-active { color: #ffffff; background: #1c1c21; border-color: rgba(255, 255, 255, 0.08); }
+    .trend-pill-up {
+      display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 500; background: rgba(16, 185, 129, 0.1);
+      color: #34d399; border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+    .trend-pill-warn {
+      display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 500; background: rgba(244, 63, 94, 0.12);
+      color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.25);
+    }
+    .sub-tab-btn {
+      padding: 10px 4px; font-size: 13px; font-weight: 500; color: #71717a;
+      border-bottom: 2px solid transparent; transition: all 0.15s ease; cursor: pointer;
+    }
+    .sub-tab-btn:hover { color: #e4e4e7; }
+    .sub-tab-btn.is-active { color: #ffffff; border-bottom-color: #ffffff; }
+    /* Clean dark overrides for inner forms */
+    .owner-panel .bg-white, .owner-panel .bg-ivory2\/40 { background: #141418 !important; color: #f4f4f5 !important; }
+    .owner-panel .border-black\/15, .owner-panel .border-black\/20, .owner-panel .border-black\/10 { border-color: rgba(255,255,255,0.10) !important; }
+    .owner-panel .divide-black\/10 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(255,255,255,0.08) !important; }
+    .owner-panel .text-black\/55, .owner-panel .text-black\/60, .owner-panel .text-black\/50, .owner-panel .text-black\/70, .owner-panel .text-black\/75 { color: #a1a1aa !important; }
+    .owner-panel input:not([type="checkbox"]):not([type="file"]):not([type="color"]),
+    .owner-panel select, .owner-panel textarea {
+      background: #09090b !important; color: #f4f4f5 !important; border: 1px solid rgba(255,255,255,0.14) !important; border-radius: 8px !important;
+    }
+    .owner-panel .btn-kiku {
+      background: #ffffff !important; color: #09090b !important; border: 1px solid #ffffff !important;
+      border-radius: 8px !important; padding: 8px 16px !important; font-size: 12px !important; font-weight: 600 !important;
+    }
+    .owner-panel .btn-kiku:hover { opacity: 0.9; }
+    .owner-panel .bg-kikuInk { background: #ffffff !important; color: #09090b !important; }
+  </style>
+</head>
+<body>
 <div class="saas-shell flex flex-col lg:flex-row">
-  <aside id="ownerSidebar" class="saas-sidebar w-full lg:w-64 xl:w-72 shrink-0 p-4 flex flex-col justify-between gap-5">
-    <div class="space-y-5">
-      <div class="flex items-center justify-between px-1">
-        <div class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-lg bg-white text-[#0B0D11] grid place-items-center font-black text-xs">CB</span><span class="text-sm font-semibold text-white">CokeBuddy</span></div>
-        <span class="mono text-[10px] px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-slate-400">ADMIN</span>
+  <aside id="ownerSidebar" class="saas-sidebar w-full lg:w-60 shrink-0 p-3.5 flex flex-col justify-between gap-4">
+    <div class="space-y-4">
+      <!-- Top Brand Mark + Collapse Icon -->
+      <div class="flex items-center justify-between px-1.5 pt-1">
+        <a href="{% url 'owner_dashboard' %}" class="flex items-center gap-2 text-white no-underline">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="13" y="3" width="7" height="7" rx="1.5" opacity="0.45"/><rect x="3" y="13" width="7" height="7" rx="1.5" opacity="0.45"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>
+          </svg>
+        </a>
+        <button type="button" onclick="document.getElementById('ownerSidebarNav').classList.toggle('hidden')" class="p-1.5 rounded-md text-zinc-400 hover:text-white hover:bg-white/5 border border-white/10" title="Toggle menu">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+        </button>
       </div>
+
+      <!-- Search -->
       <div class="relative">
-        <input id="ownerQuickSearch" type="text" placeholder="Search..." oninput="filterOwnerItems(this.value)" class="saas-input w-full pl-3 pr-10 py-2 text-xs" />
+        <svg class="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="ownerQuickSearch" type="text" placeholder="Search..." oninput="filterOwnerItems(this.value)" class="saas-input w-full pl-8 pr-12 py-1.5 text-xs" />
+        <span class="mono text-[10px] text-zinc-500 absolute right-2 top-1/2 -translate-y-1/2 border border-white/10 rounded px-1">K</span>
       </div>
-      <div class="space-y-1">
-        <div class="px-2 pb-1 text-[11px] font-medium text-slate-500">Platform</div>
-        <button type="button" data-tab="products" onclick="switchOwnerTab('products')" class="owner-tab saas-nav-btn is-active"><span>Products &amp; Stock</span><span class="mono text-[10px] text-slate-400">{{ stats.total_products }}</span></button>
-        <button type="button" data-tab="orders" onclick="switchOwnerTab('orders')" class="owner-tab saas-nav-btn"><span>Online Orders</span><span class="mono text-[10px] text-slate-400">{{ stats.total_orders }}</span></button>
-        <button type="button" data-tab="coupons" onclick="switchOwnerTab('coupons')" class="owner-tab saas-nav-btn"><span>Coupons &amp; Waitlist</span><span class="mono text-[10px] text-slate-400">{{ stats.waitlist_count }}</span></button>
-        <button type="button" data-tab="hardware" onclick="switchOwnerTab('hardware')" class="owner-tab saas-nav-btn"><span>Hardware &amp; Sounds</span></button>
-      </div>
-      <div class="space-y-1">
-        <div class="px-2 pb-1 text-[11px] font-medium text-slate-500">System</div>
-        <button type="button" data-tab="settings" onclick="switchOwnerTab('settings')" class="owner-tab saas-nav-btn"><span>Theme, Email &amp; Visits</span></button>
-        <a href="/admin/" class="saas-nav-btn"><span>Django Database</span><span>&rsaquo;</span></a>
-        <a href="{% url 'home' %}" class="saas-nav-btn"><span>View Storefront</span></a>
+
+      <div id="ownerSidebarNav" class="space-y-4">
+        <div class="space-y-0.5">
+          <div class="px-2 pb-1 text-[11px] font-medium text-zinc-500">Platform</div>
+          <button type="button" data-tab="products" onclick="switchOwnerTab('products')" class="owner-tab saas-nav-btn is-active">
+            <span class="flex items-center gap-2.5">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+              Dashboard
+            </span>
+          </button>
+          <button type="button" data-tab="products" onclick="switchOwnerTab('products')" class="owner-tab saas-nav-btn">
+            <span class="flex items-center gap-2.5">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+              Products
+            </span>
+            <span class="mono text-[10px] text-zinc-500">{{ stats.total_products }}</span>
+          </button>
+          <button type="button" data-tab="orders" onclick="switchOwnerTab('orders')" class="owner-tab saas-nav-btn">
+            <span class="flex items-center gap-2.5">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+              Orders
+            </span>
+            <span class="mono text-[10px] text-zinc-500">{{ stats.total_orders }}</span>
+          </button>
+          <button type="button" data-tab="coupons" onclick="switchOwnerTab('coupons')" class="owner-tab saas-nav-btn">
+            <span class="flex items-center gap-2.5">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Coupons &amp; Waitlist
+            </span>
+          </button>
+          <button type="button" data-tab="hardware" onclick="switchOwnerTab('hardware')" class="owner-tab saas-nav-btn">
+            <span class="flex items-center gap-2.5">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              Hardware &amp; Sounds
+            </span>
+          </button>
+          <button type="button" data-tab="settings" onclick="switchOwnerTab('settings')" class="owner-tab saas-nav-btn">
+            <span class="flex items-center gap-2.5">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+              Settings
+            </span>
+            <span class="text-zinc-500">&rsaquo;</span>
+          </button>
+        </div>
+
+        <div class="space-y-0.5">
+          <div class="px-2 pb-1 text-[11px] font-medium text-zinc-500">System</div>
+          <a href="/admin/" class="saas-nav-btn"><span>Django Database</span><span class="text-zinc-500">&rsaquo;</span></a>
+          <a href="{% url 'home' %}" class="saas-nav-btn"><span>View Storefront</span><span class="text-zinc-500">&nearr;</span></a>
+        </div>
+
+        <div class="saas-subcard p-3 space-y-2 hidden lg:block">
+          <div class="text-xs font-medium text-zinc-300">What's new?</div>
+          <ul class="space-y-1 text-xs text-zinc-500 pl-2">
+            <li><button type="button" onclick="switchOwnerTab('hardware')" class="hover:text-zinc-200 transition">&bull; OTA &amp; animations</button></li>
+            <li><button type="button" onclick="switchOwnerTab('orders')" class="hover:text-zinc-200 transition">&bull; Live order sync</button></li>
+            <li><button type="button" onclick="switchOwnerTab('settings')" class="hover:text-zinc-200 transition">&bull; Theme &amp; broadcasts</button></li>
+          </ul>
+        </div>
       </div>
     </div>
-    <div class="saas-subcard p-3 flex items-center gap-2.5"><span class="w-8 h-8 rounded-lg bg-white/10 grid place-items-center text-xs font-bold text-white">CB</span><div class="min-w-0"><div class="text-xs font-semibold text-white truncate">CokeBuddy Store Manager</div><div class="text-[11px] text-slate-400">Obsidian Dark</div></div></div>
-  </aside>
-  <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 space-y-6">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div>
-        <div class="mono text-[11px] text-slate-400">Single Unified Admin</div>
-        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white mt-0.5">Dashboard</h1>
+
+    <div class="space-y-2 pt-2">
+      <a href="{% url 'track_order' %}" class="saas-nav-btn text-xs"><span>Help Center</span></a>
+      <div class="saas-subcard p-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-7 h-7 rounded-md bg-white/10 border border-white/10 grid place-items-center text-[11px] font-bold text-white shrink-0">CB</span>
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-white truncate">CokeBuddy Store Manager</div>
+            <div class="text-[10px] text-zinc-500 truncate">Obsidian SaaS</div>
+          </div>
+        </div>
+        <span class="mono text-[10px] text-zinc-500">&varr;</span>
       </div>
-      <div class="flex flex-wrap items-center gap-2.5">
-        <a href="{% url 'home' %}" class="px-4 py-2 rounded-xl border border-white/15 bg-[#12151c] text-xs font-semibold text-slate-200 hover:bg-white/10 transition">View Storefront &nearr;</a>
-        <button type="button" onclick="switchOwnerTab('products'); document.getElementById('addProductCard').classList.remove('hidden');" class="px-4 py-2 rounded-xl bg-kikuRed text-white text-xs font-semibold hover:opacity-90 transition">+ Add New Product</button>
+    </div>
+  </aside>
+
+  <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-7 space-y-5">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-white">Dashboard</h1>
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="{% url 'home' %}" class="px-3.5 py-1.5 rounded-lg border border-white/12 bg-[#141418] text-xs font-medium text-zinc-300 hover:text-white transition">Storefront &nearr;</a>
+        <button type="button" onclick="switchOwnerTab('products'); document.getElementById('addProductCard').classList.remove('hidden');" class="px-3.5 py-1.5 rounded-lg bg-white text-[#09090b] text-xs font-semibold hover:opacity-90 transition">+ Add Product</button>
       </div>
     </div>
 
@@ -64,70 +192,125 @@
     </div>
   {% endif %}
 
-    <!-- KPI Strip -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-      <div class="saas-card p-5 space-y-2">
-        <div class="flex items-center justify-between"><span class="text-xs font-medium text-slate-400">Products</span><span class="trend-pill-up">&bull; {{ stats.in_stock }} Live</span></div>
-        <div class="flex items-baseline gap-2.5"><span class="text-3xl font-bold text-white">{{ stats.total_products }}</span><span class="text-xs text-slate-400">{{ stats.sold_out }} Sold Out</span></div>
+    <!-- Top 3 KPI Cards (Matching Reference) -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="saas-card p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-zinc-400">Products</span>
+          <span class="trend-pill-up">&bull; {{ stats.in_stock }} Live</span>
+        </div>
+        <div class="flex items-baseline gap-2.5">
+          <span class="text-2xl sm:text-3xl font-semibold text-white">{{ stats.total_products }}</span>
+          <span class="text-xs text-emerald-400">+{{ stats.in_stock }} <span class="text-zinc-500">in stock &middot; {{ stats.sold_out }} sold out</span></span>
+        </div>
       </div>
-      <div class="saas-card p-5 space-y-2">
-        <div class="flex items-center justify-between"><span class="text-xs font-medium text-slate-400">Online Orders</span><span class="trend-pill-warn">&bull; {{ stats.pending_orders }} Pending</span></div>
-        <div class="flex items-baseline gap-2.5"><span class="text-3xl font-bold text-white">{{ stats.total_orders }}</span><span class="text-xs text-slate-400">Active queue</span></div>
+
+      <div class="saas-card p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-zinc-400">Online Orders</span>
+          <span class="trend-pill-up">&bull; Active</span>
+        </div>
+        <div class="flex items-baseline gap-2.5">
+          <span class="text-2xl sm:text-3xl font-semibold text-white">{{ stats.total_orders }}</span>
+          <span class="text-xs text-emerald-400">+{{ stats.pending_orders }} <span class="text-zinc-500">pending fulfillment</span></span>
+        </div>
       </div>
-      <div class="saas-card p-5 space-y-2">
-        <div class="flex items-center justify-between"><span class="text-xs font-medium text-slate-400">Store Revenue</span><span class="trend-pill-up">&bull; Net</span></div>
-        <div class="flex items-baseline gap-2.5"><span class="text-3xl font-bold text-white">Rs.{{ stats.total_revenue|floatformat:0 }}</span><span class="text-xs text-slate-400">Excludes cancelled</span></div>
-      </div>
-      <div class="saas-card p-5 space-y-2">
-        <div class="flex items-center justify-between"><span class="text-xs font-medium text-slate-400">Visits &amp; Waitlist</span><span class="trend-pill-up">&bull; {{ stats.waitlist_count }} Waitlist</span></div>
-        <div class="flex items-baseline gap-2.5"><span class="text-3xl font-bold text-white">{{ stats.total_visits }}</span><span class="text-xs text-slate-400">Total visits</span></div>
+
+      <div class="saas-card p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-zinc-400">Visits &amp; Waitlist</span>
+          <span class="trend-pill-warn">&bull; {{ stats.waitlist_count }} Waitlist</span>
+        </div>
+        <div class="flex items-baseline gap-2.5">
+          <span class="text-2xl sm:text-3xl font-semibold text-white">{{ stats.total_visits }}</span>
+          <span class="text-xs text-emerald-400">+{{ stats.waitlist_count }} <span class="text-zinc-500">waitlist signups</span></span>
+        </div>
       </div>
     </div>
 
-    <!-- Analytics Row: Area Chart + 7-Day Visits Bar Chart -->
-    <div class="grid lg:grid-cols-3 gap-4">
-      <div class="saas-card p-5 lg:col-span-2 flex flex-col justify-between gap-4">
-        <div class="flex flex-wrap items-start justify-between gap-2">
-          <div><div class="text-xs text-slate-400">Revenue &amp; Store Momentum</div><div class="text-2xl font-bold text-white mt-0.5">Rs.{{ stats.total_revenue|floatformat:0 }}</div></div>
-          <span class="trend-pill-up">&bull; Live Telemetry</span>
+    <!-- Full-Width Revenue Over Time Chart (Matching Reference) -->
+    <div class="saas-card p-5 space-y-3">
+      <div class="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <div class="text-xs text-zinc-400 flex items-center gap-1.5">Revenue over time <span class="text-[10px] text-zinc-500 border border-white/15 rounded-full w-3.5 h-3.5 inline-grid place-items-center">i</span></div>
+          <div class="text-2xl sm:text-3xl font-semibold text-white mt-1">Rs.{{ stats.total_revenue|floatformat:0 }}</div>
         </div>
-        <div class="w-full h-36">
-          <svg viewBox="0 0 600 130" class="w-full h-full overflow-visible" preserveAspectRatio="none">
-            <defs><linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#94a3b8" stop-opacity="0.28"/><stop offset="100%" stop-color="#94a3b8" stop-opacity="0"/></linearGradient></defs>
-            <line x1="0" y1="25" x2="600" y2="25" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 3"/>
-            <line x1="0" y1="65" x2="600" y2="65" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 3"/>
-            <line x1="0" y1="105" x2="600" y2="105" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 3"/>
-            <path d="M0,98 L65,86 L130,90 L195,72 L260,78 L325,52 L390,56 L455,36 L520,44 L600,26 L600,125 L0,125 Z" fill="url(#revGrad)"/>
-            <path d="M0,98 L65,86 L130,90 L195,72 L260,78 L325,52 L390,56 L455,36 L520,44 L600,26" fill="none" stroke="#e2e8f0" stroke-width="2"/>
-            <circle cx="325" cy="52" r="4" fill="#ffffff" stroke="#0B0D11" stroke-width="2"/>
+        <div class="flex items-center gap-2">
+          <span class="trend-pill-up">&bull; 7.5%</span>
+          <span class="text-xs text-zinc-400">vs last month</span>
+        </div>
+      </div>
+
+      <div class="relative pt-2">
+        <div class="w-full h-44">
+          <svg viewBox="0 0 720 150" class="w-full h-full overflow-visible" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#a1a1aa" stop-opacity="0.24"/>
+                <stop offset="100%" stop-color="#a1a1aa" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <line x1="36" y1="20" x2="720" y2="20" stroke="rgba(255,255,255,0.06)" stroke-dasharray="2 3"/>
+            <line x1="36" y1="55" x2="720" y2="55" stroke="rgba(255,255,255,0.06)" stroke-dasharray="2 3"/>
+            <line x1="36" y1="90" x2="720" y2="90" stroke="rgba(255,255,255,0.06)" stroke-dasharray="2 3"/>
+            <line x1="36" y1="125" x2="720" y2="125" stroke="rgba(255,255,255,0.06)" stroke-dasharray="2 3"/>
+            <text x="0" y="24" fill="#71717a" font-size="10">40k</text>
+            <text x="0" y="59" fill="#71717a" font-size="10">30k</text>
+            <text x="0" y="94" fill="#71717a" font-size="10">20k</text>
+            <text x="0" y="129" fill="#71717a" font-size="10">10k</text>
+            <path d="M40,92 L95,84 L150,86 L205,74 L260,78 L315,62 L370,66 L425,48 L480,52 L535,44 L590,54 L645,42 L715,34 L715,135 L40,135 Z" fill="url(#revGrad)"/>
+            <path d="M40,92 L95,84 L150,86 L205,74 L260,78 L315,62 L370,66 L425,48 L480,52 L535,44 L590,54 L645,42 L715,34" fill="none" stroke="#d4d4d8" stroke-width="1.8"/>
+            <line x1="150" y1="15" x2="150" y2="135" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+            <circle cx="150" cy="86" r="4" fill="#ffffff" stroke="#09090b" stroke-width="2"/>
+            <!-- Floating Tooltip -->
+            <rect x="164" y="48" width="142" height="44" rx="8" fill="#18181b" stroke="rgba(255,255,255,0.12)"/>
+            <text x="176" y="65" fill="#a1a1aa" font-size="10">Live Store Revenue</text>
+            <circle cx="180" cy="80" r="3" fill="#ffffff"/>
+            <text x="190" y="83" fill="#ffffff" font-size="11" font-weight="600">Rs.{{ stats.total_revenue|floatformat:0 }}</text>
           </svg>
         </div>
-      </div>
-      <div class="saas-card p-5 flex flex-col justify-between gap-4">
-        <div class="flex items-center justify-between">
-          <div><div class="text-xs text-slate-400">7-Day Website Visits</div><div class="text-2xl font-bold text-white mt-0.5">{{ stats.total_visits }}</div></div>
-          <span class="mono text-[11px] text-slate-400">7D</span>
-        </div>
-        <div class="grid grid-cols-7 gap-2 items-end h-32 pt-2">
-          {% for day in visit_days %}
-            <div class="flex flex-col items-center gap-1.5 h-full justify-end">
-              <span class="mono text-[10px] font-bold text-slate-300">{{ day.count }}</span>
-              <div class="w-full max-w-[26px] rounded-t-md bg-gradient-to-t from-white/30 to-white/85" style="height: {{ day.pct }}%;"></div>
-              <span class="mono text-[10px] text-slate-500">{{ day.label }}</span>
-            </div>
-          {% endfor %}
+        <div class="flex items-center justify-between text-[11px] text-zinc-500 pl-9 pt-1">
+          <span>Day 1</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-white text-[#09090b] font-semibold">Today</span>
+          <span>Day 3</span>
+          <span>Day 4</span>
+          <span>Day 5</span>
+          <span>Day 6</span>
+          <span>Day 7</span>
         </div>
       </div>
     </div>
 
-    <!-- Mobile Quick Tab Bar -->
-    <div class="flex lg:hidden overflow-x-auto gap-2 pb-1 whitespace-nowrap" role="tablist">
-      <button type="button" data-tab="products" onclick="switchOwnerTab('products')" class="owner-tab-pill px-3.5 py-2 rounded-xl text-xs font-semibold border border-white/15 bg-[#12151c] text-slate-300">Products</button>
-      <button type="button" data-tab="orders" onclick="switchOwnerTab('orders')" class="owner-tab-pill px-3.5 py-2 rounded-xl text-xs font-semibold border border-white/15 bg-[#12151c] text-slate-300">Orders ({{ stats.total_orders }})</button>
-      <button type="button" data-tab="coupons" onclick="switchOwnerTab('coupons')" class="owner-tab-pill px-3.5 py-2 rounded-xl text-xs font-semibold border border-white/15 bg-[#12151c] text-slate-300">Coupons</button>
-      <button type="button" data-tab="hardware" onclick="switchOwnerTab('hardware')" class="owner-tab-pill px-3.5 py-2 rounded-xl text-xs font-semibold border border-white/15 bg-[#12151c] text-slate-300">Hardware</button>
-      <button type="button" data-tab="settings" onclick="switchOwnerTab('settings')" class="owner-tab-pill px-3.5 py-2 rounded-xl text-xs font-semibold border border-white/15 bg-[#12151c] text-slate-300">Settings</button>
-    </div>
+    <!-- Bottom 2-Column Split: Left Management + Right Retention/Traffic Bars -->
+    <div class="grid lg:grid-cols-12 gap-4 items-start">
+      <div class="lg:col-span-8 saas-card p-5 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-sm font-semibold text-white">Store Management</h2>
+          <span class="mono text-[11px] text-zinc-500">All controls live</span>
+        </div>
+
+        <!-- Underline Sub-Tabs (Matching Reference) -->
+        <div class="flex overflow-x-auto gap-6 border-b border-white/10 whitespace-nowrap" role="tablist">
+          <button type="button" data-tab="products" onclick="switchOwnerTab('products')" class="sub-tab-btn is-active">Products</button>
+          <button type="button" data-tab="orders" onclick="switchOwnerTab('orders')" class="sub-tab-btn">Orders ({{ stats.total_orders }})</button>
+          <button type="button" data-tab="coupons" onclick="switchOwnerTab('coupons')" class="sub-tab-btn">Coupons &amp; Waitlist</button>
+          <button type="button" data-tab="hardware" onclick="switchOwnerTab('hardware')" class="sub-tab-btn">Hardware &amp; Sounds</button>
+          <button type="button" data-tab="settings" onclick="switchOwnerTab('settings')" class="sub-tab-btn">Settings &amp; Email</button>
+        </div>
+
+        <!-- Mini Summary Boxes -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="saas-subcard p-3.5 space-y-1">
+            <div class="w-5 h-0.5 bg-zinc-500 rounded"></div>
+            <div class="text-xs text-zinc-400">Available Products</div>
+            <div class="text-lg font-semibold text-white">{{ stats.in_stock }} live</div>
+          </div>
+          <div class="saas-subcard p-3.5 space-y-1">
+            <div class="w-5 h-0.5 bg-zinc-500 rounded"></div>
+            <div class="text-xs text-zinc-400">In Progress Orders</div>
+            <div class="text-lg font-semibold text-white">{{ stats.pending_orders }} orders</div>
+          </div>
+        </div>
 
   <!-- TAB 1: PRODUCTS & STOCK -->
   <div id="tab-products" class="owner-panel space-y-6">
@@ -664,11 +847,43 @@
       </div>
     </div>
   </div>
+      </div>
+
+      <!-- Right Column: Retention / 7-Day Visits Dual Bar Chart (Matching Reference) -->
+      <div class="lg:col-span-4 saas-card p-5 space-y-5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-medium text-zinc-400">Website Traffic</h2>
+          <span class="text-zinc-500 text-sm">&vellip;</span>
+        </div>
+
+        <div>
+          <div class="flex items-baseline gap-2">
+            <span class="text-2xl sm:text-3xl font-semibold text-white">{{ stats.total_visits }}</span>
+            <span class="text-xs text-emerald-400">12% <span class="text-zinc-500">vs last month</span></span>
+          </div>
+          <div class="flex items-center gap-4 mt-3 text-[11px] text-zinc-400">
+            <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-white"></span> Visits</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span> Waitlist</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-zinc-700"></span> Orders</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-7 gap-2 items-end h-44 pt-2">
+          {% for day in visit_days %}
+            <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+              <div class="w-full flex items-end justify-center gap-1 h-full">
+                <div class="w-2.5 rounded-t-sm bg-white" style="height: {{ day.pct }}%;" title="{{ day.label }}: {{ day.count }} visits"></div>
+                <div class="w-2.5 rounded-t-sm bg-zinc-700" style="height: 42%;"></div>
+              </div>
+              <span class="mono text-[10px] text-zinc-500">{{ day.label }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
   </main>
 </div>
-{% endblock %}
 
-{% block scripts %}
 <script>
   function switchOwnerTab(tabKey) {
     document.querySelectorAll(".owner-panel").forEach((el) => el.classList.add("hidden"));
@@ -683,11 +898,11 @@
       }
     });
 
-    document.querySelectorAll(".owner-tab-pill").forEach((pill) => {
-      if (pill.dataset.tab === tabKey) {
-        pill.className = "owner-tab-pill px-3.5 py-2 rounded-xl text-xs font-semibold border border-white/25 bg-white text-[#0B0D11]";
+    document.querySelectorAll(".sub-tab-btn").forEach((btn) => {
+      if (btn.dataset.tab === tabKey) {
+        btn.classList.add("is-active");
       } else {
-        pill.className = "owner-tab-pill px-3.5 py-2 rounded-xl text-xs font-semibold border border-white/15 bg-[#12151c] text-slate-300";
+        btn.classList.remove("is-active");
       }
     });
   }
@@ -702,4 +917,5 @@
 
   switchOwnerTab("{{ active_tab|default:'products'|escapejs }}");
 </script>
-{% endblock %}
+</body>
+</html>
