@@ -13,61 +13,61 @@
   :root,
   html[data-theme="light"],
   html[data-theme="dark"] {
-    --ivory: #FEF5E1;
-    --ivory-2: #F4E9D0;
+    --ivory: #F8FAFC;
+    --ivory-2: #161A23;
     --red: #ED4027;
     --red-dark: #C9321C;
     --amber: #FEB31D;
-    --blue: #154586;
-    --ink: #141414;
+    --blue: #38BDF8;
+    --ink: #F8FAFC;
 
-    --primary: #141414;
+    --primary: #12151C;
     --secondary: #ED4027;
     --accent: #FEB31D;
-    --primary-fg: #FEF5E1;
-    --body-fg: #141414;
-    --body-bg: #FAF6EC;
-    --body-quiet-color: rgba(20, 20, 20, 0.58);
-    --body-loud-color: #141414;
-    --header-color: #FEF5E1;
-    --header-bg: #141414;
-    --header-link-color: #FEF5E1;
-    --breadcrumbs-fg: #141414;
+    --primary-fg: #F8FAFC;
+    --body-fg: #F8FAFC;
+    --body-bg: #0B0D11;
+    --body-quiet-color: #94A3B8;
+    --body-loud-color: #FFFFFF;
+    --header-color: #F8FAFC;
+    --header-bg: #101218;
+    --header-link-color: #F8FAFC;
+    --breadcrumbs-fg: #E2E8F0;
     --breadcrumbs-link-fg: #ED4027;
-    --breadcrumbs-bg: #F4E9D0;
-    --link-fg: #ED4027;
-    --link-hover-color: #C9321C;
-    --link-selected-fg: #141414;
-    --hairline-color: rgba(20, 20, 20, 0.08);
-    --border-color: rgba(20, 20, 20, 0.14);
-    --darkened-bg: #F4E9D0;
-    --selected-bg: #F4E9D0;
-    --selected-row: rgba(237, 64, 39, 0.08);
-    --button-fg: #FEF5E1;
-    --button-bg: #141414;
+    --breadcrumbs-bg: #12151C;
+    --link-fg: #F8FAFC;
+    --link-hover-color: #ED4027;
+    --link-selected-fg: #FFFFFF;
+    --hairline-color: rgba(255, 255, 255, 0.08);
+    --border-color: rgba(255, 255, 255, 0.12);
+    --darkened-bg: #161A23;
+    --selected-bg: #1E2430;
+    --selected-row: rgba(237, 64, 39, 0.14);
+    --button-fg: #FFFFFF;
+    --button-bg: #1E2430;
     --button-hover-bg: #ED4027;
     --default-button-bg: #ED4027;
     --default-button-hover-bg: #C9321C;
-    --close-button-bg: #141414;
+    --close-button-bg: #1E2430;
     --delete-button-bg: #C9321C;
-    --object-tools-fg: #FEF5E1;
-    --object-tools-bg: #141414;
+    --object-tools-fg: #FFFFFF;
+    --object-tools-bg: #1E2430;
     --object-tools-hover-bg: #ED4027;
   }
 
   body {
     font-family: "Inter", system-ui, sans-serif !important;
     background: var(--body-bg) !important;
-    color: var(--ink) !important;
+    color: var(--body-fg) !important;
   }
 
   /* Top Header */
   #header {
-    background: var(--ink) !important;
-    color: var(--ivory) !important;
+    background: var(--header-bg) !important;
+    color: var(--header-color) !important;
     padding: 14px 28px !important;
-    border-bottom: 3px solid var(--red) !important;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45) !important;
   }
 
   #site-name a {
@@ -126,9 +126,9 @@
 
   /* Breadcrumbs */
   div.breadcrumbs {
-    background: var(--ivory-2) !important;
-    color: var(--ink) !important;
-    border-bottom: 1px solid rgba(20, 20, 20, 0.1) !important;
+    background: #101218 !important;
+    color: #94A3B8 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
     font-family: "JetBrains Mono", monospace !important;
     font-size: 11px !important;
     text-transform: uppercase !important;
@@ -138,17 +138,19 @@
 
   /* Sidebar */
   #nav-sidebar {
-    background: #ffffff !important;
-    border-right: 1px solid rgba(20, 20, 20, 0.1) !important;
+    background: #0D1016 !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
   }
   #nav-sidebar .current-model {
-    background: rgba(237, 64, 39, 0.1) !important;
+    background: rgba(237, 64, 39, 0.16) !important;
     font-weight: 600 !important;
   }
   #nav-filter {
-    border-radius: 999px !important;
+    border-radius: 10px !important;
     padding: 7px 14px !important;
-    border: 1.5px solid rgba(20, 20, 20, 0.15) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    background: #0B0D11 !important;
+    color: #F8FAFC !important;
   }
 
   /* Main Content */
@@ -190,28 +192,29 @@
 
   /* Cards & Tables */
   .module, #changelist {
-    background: #ffffff !important;
-    border: 1.5px solid rgba(20, 20, 20, 0.14) !important;
+    background: #12151C !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
     border-radius: 16px !important;
     overflow: hidden !important;
-    box-shadow: 0 4px 16px rgba(20, 20, 20, 0.05) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
     margin-bottom: 22px !important;
   }
 
   .module h2, .module caption, .inline-group h2 {
-    background: var(--ivory-2) !important;
-    color: var(--ink) !important;
+    background: #161A23 !important;
+    color: #F8FAFC !important;
     font-family: "JetBrains Mono", monospace !important;
     font-size: 11px !important;
     font-weight: 700 !important;
     text-transform: uppercase !important;
     letter-spacing: 0.06em !important;
     padding: 12px 16px !important;
-    border-bottom: 1px solid rgba(20, 20, 20, 0.1) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
   }
 
   #result_list thead th {
-    background: #FAF6EC !important;
+    background: #161A23 !important;
+    color: #94A3B8 !important;
     font-family: "JetBrains Mono", monospace !important;
     font-size: 11px !important;
     text-transform: uppercase !important;
@@ -219,7 +222,7 @@
   }
 
   #result_list tbody tr:hover {
-    background: rgba(237, 64, 39, 0.04) !important;
+    background: rgba(255, 255, 255, 0.04) !important;
   }
 
   /* Buttons */
@@ -242,10 +245,10 @@
   /* Inputs */
   input[type="text"], input[type="password"], input[type="email"], input[type="number"], textarea, select {
     border-radius: 10px !important;
-    border: 1.5px solid rgba(20, 20, 20, 0.18) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
     padding: 8px 12px !important;
-    background: #fff !important;
-    color: var(--ink) !important;
+    background: #0B0D11 !important;
+    color: #F8FAFC !important;
   }
 
   input:focus, textarea:focus, select:focus {
@@ -255,11 +258,11 @@
 
   /* Login Card */
   .login #container {
-    border: 2px solid var(--ink) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
     border-radius: 22px !important;
-    box-shadow: 0 12px 36px rgba(20, 20, 20, 0.14) !important;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55) !important;
     overflow: hidden !important;
-    background: #ffffff !important;
+    background: #12151C !important;
     width: min(420px, 92vw) !important;
   }
 
