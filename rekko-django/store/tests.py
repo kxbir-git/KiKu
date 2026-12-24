@@ -413,3 +413,45 @@ class StoreEndToEndTests(TestCase):
         )
         self.assertEqual(login_resp.status_code, 200)
         self.assertTrue(login_resp.json()["authenticated"])
+
+    def test_order_confirmation_email_tracking_id_and_policies(self):
+        from django.core import mail
+
+        mail.outbox.clear()
+        resp = self.client.post(
+            reverse("api_create_order"),
+            data={
+                "full_name": "Aarav Business",
+                "email": "aarav@example.com",
+                "phone": "9876543210",
+                "address": "14 Gomti Nagar",
+                "city": "Lucknow",
+                "postal_code": "226010",
+                "payment_method": "COD",
+                "items": [{"slug": self.neo.slug, "color": "Ink Black", "quantity": 1}],
+            },
+            content_type="application/json",
+        )
+        self.assertEqual(resp.status_code, 201)
+        order_data = resp.json()["order"]
+        tracking_id = order_data["tracking_id"]
+        self.assertTrue(tracking_id.startswith("CB-"))
+
+        # Customer confirmation email + Owner alert email sent
+        self.assertGreaterEqual(len(mail.outbox), 2)
+        customer_mail = mail.outbox[0]
+        self.assertIn("aarav@example.com", customer_mail.to)
+        self.assertIn(tracking_id, customer_mail.subject)
+        self.assertIn(tracking_id, customer_mail.body)
+
+        # Tracking page works by Tracking ID as well as numeric ID
+        track_resp = self.client.get(reverse("track_order"), {"order_id": tracking_id, "contact": "aarav@example.com"})
+        self.assertEqual(track_resp.status_code, 200)
+        self.assertContains(track_resp, tracking_id)
+        self.assertContains(track_resp, "Aarav Business")
+
+        # Policies page loads
+        pol_resp = self.client.get(reverse("policies"))
+        self.assertEqual(pol_resp.status_code, 200)
+        self.assertContains(pol_resp, "Shipping")
+        self.assertContains(pol_resp, "7-Day Returns")

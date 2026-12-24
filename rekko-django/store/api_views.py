@@ -218,6 +218,10 @@ def api_create_order(request):
                 unit_price=product.price,
             )
 
+    from .emails import send_order_confirmation_email
+    base_url = request.build_absolute_uri("/").rstrip("/")
+    send_order_confirmation_email(order, base_url=base_url)
+
     return Response({"order": OrderSerializer(order).data}, status=status.HTTP_201_CREATED)
 
 

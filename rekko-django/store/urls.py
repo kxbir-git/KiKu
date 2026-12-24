@@ -9,6 +9,7 @@ urlpatterns = [
     path("checkout/", views.checkout_view, name="checkout"),
     path("order/<int:order_id>/confirmation/", views.order_confirmation, name="order_confirmation"),
     path("track-order/", views.track_order_view, name="track_order"),
+    path("policies/", views.policies_view, name="policies"),
     path("hardware/", views.hardware_studio, name="hardware_studio"),
     path("health/", views.health_check, name="health_check"),
 

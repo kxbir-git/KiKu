@@ -6,7 +6,7 @@
   <div class="rounded-3xl bg-kikuInk text-ivory p-6 sm:p-8 border-2 border-kikuInk shadow-xl">
     <div class="mono text-[11px] text-kikuAmber">Live Order Status</div>
     <h1 class="statement text-3xl sm:text-4xl mt-1">Track Your CokeBuddy Order</h1>
-    <p class="text-xs text-ivory/75 mt-1">Enter your Order # and the Email or Phone used at checkout.</p>
+    <p class="text-xs text-ivory/75 mt-1">Enter your Order # or Tracking ID (e.g. CB-2026-...) and the Email or Phone used at checkout.</p>
   </div>
 
   <form method="get" action="{% url 'track_order' %}" class="rounded-3xl bg-white border-2 border-black/15 p-6 grid sm:grid-cols-3 gap-3 shadow-sm">
@@ -15,7 +15,7 @@
       name="order_id"
       value="{{ order_id_raw }}"
       required
-      placeholder="Order # (e.g. 12)"
+      placeholder="Order # or Tracking ID"
       class="px-4 py-3 rounded-xl border border-black/20 text-sm"
     />
     <input
@@ -39,9 +39,9 @@
     <div class="rounded-3xl bg-white border-2 border-black/15 p-6 sm:p-8 space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 pb-4">
         <div>
-          <div class="mono text-xs text-black/55">Order #{{ order.id }}</div>
-          <div class="font-bold text-xl mt-0.5">{{ order.full_name }} · {{ order.city }}</div>
-          <div class="text-xs text-black/55">{{ order.created_at|date:"d M Y, H:i" }}</div>
+          <div class="mono text-xs text-black/55">Order #{{ order.id }} &middot; Tracking: <span class="text-white font-bold">{{ order.tracking_id }}</span></div>
+          <div class="font-bold text-xl mt-0.5">{{ order.full_name }} &middot; {{ order.city }}</div>
+          <div class="text-xs text-black/55">{{ order.created_at|date:"d M Y, H:i" }} &middot; {{ order.address }}, {{ order.postal_code }}</div>
         </div>
         <div class="flex items-center gap-2">
           <span class="px-3 py-1.5 rounded-full bg-kikuInk text-ivory mono text-xs font-semibold">{{ order.get_order_status_display }}</span>

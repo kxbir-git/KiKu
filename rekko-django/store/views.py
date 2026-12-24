@@ -65,17 +65,21 @@ def track_order_view(request):
     contact = (request.GET.get("contact") or "").strip().lower()
 
     if order_id_raw or contact:
-        if not order_id_raw.isdigit() or not contact:
-            error = "Please enter both a valid Order # and your Email or Phone."
+        if not order_id_raw or not contact:
+            error = "Please enter both your Order # / Tracking ID and your Email or Phone."
         else:
-            candidate = Order.objects.prefetch_related("items").filter(id=int(order_id_raw)).first()
+            qs = Order.objects.prefetch_related("items")
+            if order_id_raw.isdigit():
+                candidate = qs.filter(id=int(order_id_raw)).first()
+            else:
+                candidate = qs.filter(tracking_id__iexact=order_id_raw).first()
             if candidate and (
                 candidate.email.strip().lower() == contact
                 or candidate.phone.strip().lower() == contact
             ):
                 order = candidate
             else:
-                error = "No matching order found. Double-check your Order # and Email/Phone."
+                error = "No matching order found. Double-check your Order # / Tracking ID and Email/Phone."
 
     return render(
         request,
@@ -96,6 +100,10 @@ def checkout_view(request):
 def order_confirmation(request, order_id):
     order = get_object_or_404(Order, id=order_id)
     return render(request, "store/order_confirmation.html", {"order": order})
+
+
+def policies_view(request):
+    return render(request, "store/policies.html")
 
 
 def hardware_studio(request):
@@ -338,6 +346,7 @@ def owner_product_delete(request, product_id):
 @require_POST
 def owner_order_update(request, order_id):
     order = get_object_or_404(Order, id=order_id)
+    old_status = order.order_status
     new_status = request.POST.get("order_status")
     valid_statuses = {code for code, _ in Order.STATUS_CHOICES}
     if new_status in valid_statuses:
@@ -346,7 +355,10 @@ def owner_order_update(request, order_id):
     if new_payment in ("UNPAID", "PAID"):
         order.payment_status = new_payment
     order.save(update_fields=["order_status", "payment_status"])
-    messages.success(request, f"Order #{order.id} updated ({order.order_status} · {order.payment_status}).")
+    if order.order_status != old_status:
+        from .emails import send_order_status_email
+        send_order_status_email(order, base_url=request.build_absolute_uri("/").rstrip("/"))
+    messages.success(request, f"Order #{order.id} ({order.tracking_id}) updated ({order.order_status} · {order.payment_status}).")
     return _owner_redirect("orders")
 
 
